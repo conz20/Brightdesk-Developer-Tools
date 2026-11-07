@@ -2,7 +2,7 @@
 
 Local developer utilities, SDKs, templates and command-line support for Brightdesk.
 
-<badge>Bootstrap repository — implementation not yet present</badge>
+> **Status:** Bootstrap repository — implementation not yet present.
 
 ## Purpose
 
