@@ -1,49 +1,51 @@
-# Brightdesk-Developer-Tools
+# Brightdesk Developer Tools
 
-Developer SDKs and utilities for the private Brightdesk ecosystem.
+Local developer diagnostics and utilities for Brightdesk repositories.
 
-## Purpose and ownership
+> **Status:** Initial read-only project doctor implemented with seven regression tests. The doctor does not install dependencies, execute project scripts, modify files or access the network. Exact Node.js 24.22.2 CI verification is pending.
 
-Owns developer-facing SDKs, command-line tools, project templates, local development helpers and diagnostics shared across Brightdesk repositories. It does not own customer product features or AI agents.
+## Implemented foundation
 
-## Current verified status
+- `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
+- Reports supported operating system, README presence, package.json validity, exact Node.js engine pins and current runtime, supported dependency lockfiles, package test-script presence, Rust lockfile/toolchain pins and GitHub Actions workflow presence.
+- Supports human-readable output and structured JSON output for automation.
+- Detects malformed manifests, missing required lockfiles, conflicting npm/pnpm/yarn lockfiles and missing Rust toolchain pins when a Cargo project is present.
+- `test/doctor.test.mjs` contains seven regression tests for valid projects, Node version mismatch, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
+- `.github/workflows/quality.yml` uses pinned third-party actions and Node.js 24.22.2.
 
-As of 7 November 2026, this repository has been created and is private. Its root currently contains only this README. No source implementation, package, published release, reusable service or passing test suite has been verified in this repository. The descriptions below are the intended scope, not a claim that these capabilities are already implemented.
+## Commands
 
-## First implementation stage
+From the repository root:
 
-Proposed first deliverables: identify repeated developer tasks, define supported commands and output contracts, document supported operating systems and add tests. No tools or SDKs have been verified yet.
+~~~sh
+npm ci --no-audit --no-fund
+npm run check:node
+npm run check
+npm test
+npm run doctor
+~~~
 
-## Ecosystem connections
+To inspect another project:
 
-The customer-facing desktop experience is coordinated by [Brightdesk Office Suite](https://github.com/connormolloy12/Brightdesk-suite). The ten products remain in their own repositories:
+~~~sh
+node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/project
+node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/project --json
+~~~
 
-- [Brightdesk Pages](https://github.com/connormolloy12/Brightdesk-Pages)
-- [Brightdesk Sheets](https://github.com/connormolloy12/Brightdesk-Sheets)
-- [Brightdesk Decks](https://github.com/connormolloy12/Brightdesk-Decks)
-- [Brightdesk Notes](https://github.com/connormolloy12/Brightdesk-Notes)
-- [Brightdesk Database](https://github.com/connormolloy12/Brightdesk-Database)
-- [Brightdesk Forms](https://github.com/connormolloy12/Brightdesk-Forms)
-- [Brightdesk Lists](https://github.com/connormolloy12/Brightdesk-Lists)
-- [Brightdesk Planner](https://github.com/connormolloy12/Brightdesk-Planner)
-- [Brightdesk To Do](https://github.com/connormolloy12/Brightdesk-To-Do)
-- [Brightdesk Workspace](https://github.com/connormolloy12/Brightdesk-Workspace)
+The JSON report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
 
-[Brightdesk-AI](https://github.com/connormolloy12/Brightdesk-AI) is the separate private engineering control plane. This repository must not depend on AI being available at runtime. AI-specific models, prompts, agent orchestration and AI tests belong in Brightdesk-AI.
+## Safety and limits
 
-The shared architecture and dependency rules are documented in the [Brightdesk developer ecosystem architecture](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/DEVELOPER_ECOSYSTEM_ARCHITECTURE.md).
+- The doctor is read-only. It reads local metadata only.
+- It does not run `npm install`, tests, Cargo, shell scripts or other project commands.
+- It does not access GitHub, remote URLs, credentials, environment secrets or private logs.
+- It does not prove a project builds, its tests pass, its installers work or its features are implemented.
+- Platform detection identifies the current operating system; it does not certify native builds on that platform.
+- Missing Node.js metadata or unsupported package managers are reported as warnings or failures rather than guessed.
+- It is an initial diagnostics command, not a complete SDK, template system, updater or autonomous repair tool.
 
-## Engineering rules
+## Next acceptance gates
 
-- Preserve existing implementations and programming languages across the ecosystem; do not standardise by deleting or rewriting language choices.
-- Keep Rust supported where the component requires native/core functionality.
-- Use versioned, documented interfaces. Shared repositories must not depend on product repositories.
-- Add tests before implementing new behaviour and run the repository's full checks before proposing integration.
-- Keep repositories private and use least-privilege access.
-- Review third-party licences before adding code, fonts, icons or other assets.
-- Do not add paid services, metered APIs or paid build infrastructure without separate approval.
-- Do not publish a release or merge integration changes automatically.
+Add focused commands only when repeated developer work is demonstrated across repositories. Each command needs a documented input/output contract, read-only or explicit-write behavior, supported platforms and regression tests. Preserve each repository's existing languages and build tools. Do not make this repository a second release authority or introduce paid services.
 
-## Planned repository
-
-[Brightdesk-Release-Tools](https://github.com/connormolloy12/Brightdesk-Release-Tools) is still awaiting creation. It is not a dependency for this repository's first implementation stage.
+AI-specific prompts, orchestration and autonomous development workflows remain in Brightdesk-AI.
