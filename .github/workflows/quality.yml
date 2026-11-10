@@ -13,7 +13,7 @@ permissions:
 jobs:
   quality:
     name: Verify read-only repository diagnostics
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     steps:
       - name: Check out Brightdesk Developer Tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
