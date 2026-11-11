@@ -1,30 +1,29 @@
-# Brightdesk Developer Tools
+# Brightdesk Developer-Tools
 
-Local developer utilities, SDKs, templates and command-line support for Brightdesk.
+## Repository purpose
 
-> **Status:** Bootstrap repository — implementation not yet present.
-
-## Purpose
-
-Make Brightdesk development easier to reproduce and maintain without hiding how product builds, tests or releases work.
+Local developer utilities, repository diagnostics, project templates, and command-line support for Brightdesk engineering.
 
 ## Current status
 
-The verified repository currently contains only this README. No CLI, SDK, templates, package metadata or tests have been confirmed.
+Bootstrap scope recorded; implementation is under development on the existing draft pull request.
 
-## Planned responsibilities
+## Immediate engineering goals
 
-- Repository bootstrap and validation helpers.
-- Local commands for checking Node.js 24.22.2 and Rust toolchains.
-- Product SDKs and documented integration examples.
-- Templates for tests, documentation and safe feature branches.
-- Local diagnostics that redact secrets and private file contents.
-- Developer setup instructions that work without paid services.
+Build a read-only repository doctor, safe diagnostics, documented CLI contracts, and tests before adding any write-capable operations.
 
-## Boundaries
+## Scope and safety boundaries
 
-Build and release authority remains in the owning product or Suite repository. AI-specific autonomous workflows belong in Brightdesk-AI. Do not create a second release system or a broad credential manager here.
+Developer tooling only. Diagnostics must not modify repositories or customer data unless a separately reviewed command explicitly requests it.
 
-## Initial acceptance gate
+## Supported development platforms
 
-Choose one repeated developer task, implement a small CLI with explicit inputs and safe defaults, and add unit and integration tests. Document installation, supported platforms, error handling and data access. Keep every operation local unless the user explicitly enables a supported connection.
+Brightdesk customer software is desktop-only: Windows, macOS, and Linux. This repository does not create Android, iPhone, iPad, or other mobile editions.
+
+## Contribution and completion standard
+
+Work is developed on a feature branch and reviewed through a pull request. Do not merge unverified changes or bypass required checks. Keep tests, documentation, and implementation aligned. Mark work complete only when the relevant current commit has passed its required verification.
+
+## Brightdesk portfolio
+
+This repository is part of the Brightdesk engineering portfolio. The customer suite contains exactly ten products: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and shared engineering repositories are not additional customer products.
