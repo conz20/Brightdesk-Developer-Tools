@@ -2,7 +2,7 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-> **Status:** The read-only project doctor, deterministic pull-request status evaluator, and safe dashboard-history record helpers are implemented. Full GitHub data retrieval, durable GitHub history writes, and the dashboard interface are still pending. The latest quality workflow passed 58 tests with 0 failures and 0 skips on Node.js 24.22.2 (npm 11.19.1).
+> **Status:** The read-only project doctor, deterministic pull-request status evaluator, safe dashboard-history helpers, and an injected read-only GitHub PR queue client are implemented. Local GitHub authentication/transport, live history writes, complete PR detail evidence and the dashboard interface are still pending. The latest quality workflow passed 66 tests with 0 failures and 0 skips on Node.js 24.22.2 (npm 11.19.1).
 
 ## Implemented foundation
 
@@ -16,6 +16,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
 - `createGitHubDashboardHistoryStore(...)` now provides a narrow, testable GitHub-storage adapter contract. It targets only the private Brightdesk-Developer-Tools repository, the dedicated `dashboard-history` branch, and allowlisted dashboard-history paths. The caller-supplied read/write callbacks are still not connected to the live GitHub API; no dashboard records are currently being written remotely.
 - `config/repository-allowlist.json` records the current 26 private repositories, including Brightdesk-Printing. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The 26-entry count is not a fixed code limit; the live inventory refresh and dashboard consumption are still to be connected.
+- `src/github-readonly.mjs` reads open PR queues using GET-only injected requests, paginates results, and returns minimal queue records without titles, descriptions, comments or diffs. It preserves forbidden, inaccessible and rate-limited repository states instead of silently treating them as empty results. The live credential provider/transport and dashboard wiring are not yet connected.
 
 
 ## Current repository portfolio
@@ -49,7 +50,7 @@ The JSON report includes the inspected path, operating system, actual and requir
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The deterministic status evaluator and the history-record schema have regression coverage. The actual GitHub API reader, live portfolio refresh and dashboard wiring for the checked-in allowlist, approval-policy resolver, unresolved-conversation reader, GitHub API callback implementation, refresh controller and accessible interface are not yet implemented. No durable dashboard history is being written to GitHub at this stage.
+The deterministic status evaluator and the history-record schema have regression coverage. The local GitHub credential provider/transport, live portfolio refresh using the checked-in allowlist, single-PR detail reader, review-policy resolver, unresolved-conversation GraphQL reader, security-finding adapter, history-store GitHub callbacks, refresh controller and accessible interface are not yet implemented. The read-only queue client currently depends on an injected request callback and has no built-in credential handling. No durable dashboard history is being written to GitHub at this stage.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
