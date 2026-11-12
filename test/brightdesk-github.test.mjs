@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createBrightdeskGitHubReadOnlyClient,
   createBrightdeskGitHubReviewThreadReader,
+  createBrightdeskGitHubReviewRestClient,
   loadBrightdeskGitHubRepositoryNames
 } from '../src/brightdesk-github.mjs';
 import { GitHubReadError } from '../src/github-readonly.mjs';
@@ -115,4 +116,24 @@ test('connects review-thread counting to the checked-in Brightdesk allowlist', a
   assert.equal(result.total, 1);
   assert.equal(calls.length, 1);
   assert.ok(calls[0].includes('graphql'));
+});
+
+test('connects the PR evidence REST reader to the checked-in Brightdesk allowlist', async () => {
+  const detail = {
+    number: 12,
+    state: 'open',
+    html_url: 'https://github.com/conz20/Brightdesk-Pages/pull/12',
+    draft: false,
+    mergeable: true,
+    head: { sha: 'a'.repeat(40) },
+    base: { ref: 'main' }
+  };
+  const { run, calls } = fakeRunner([{ stdout: httpResponse(detail) }]);
+  const client = createBrightdeskGitHubReviewRestClient({ run });
+  const result = await client.getPullRequest('conz20/Brightdesk-Pages', 12);
+
+  assert.equal(result.number, 12);
+  assert.ok(calls[0].includes('--method'));
+  assert.ok(calls[0].includes('GET'));
+  assert.ok(calls[0].some(value => value.endsWith('/pulls/12')));
 });
