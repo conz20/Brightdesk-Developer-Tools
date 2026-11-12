@@ -1,7 +1,8 @@
 const PASSING_CONCLUSIONS = new Set(['success']);
 const FAILING_CONCLUSIONS = new Set(['failure', 'timed_out', 'action_required', 'startup_failure', 'stale']);
-const INCOMPLETE_CONCLUSIONS = new Set(['cancelled', 'skipped']);
-const PENDING_STATUSES = new Set(['queued', 'requested', 'waiting', 'pending', 'in_progress']);
+const INCOMPLETE_CONCLUSIONS = new Set(['cancelled', 'canceled', 'skipped']);
+const RESOLVED_FINDING_STATES = new Set(['resolved', 'dismissed', 'fixed', 'closed']);
+const PENDING_STATUSES = new Set(['queued', 'requested', 'waiting', 'pending', 'in_progress', 'startup_in_progress']);
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : '';
@@ -38,28 +39,41 @@ function inspectChecks(checks) {
   let passed = 0;
   let pending = 0;
   let blocked = 0;
+  let unknown = 0;
   const reasons = [];
 
   for (const check of checks) {
-    const status = text(check?.status).toLowerCase();
-    const conclusion = text(check?.conclusion).toLowerCase();
+    if (!check || typeof check !== 'object' || Array.isArray(check)) {
+      unknown += 1;
+      reasons.push('check-state-unknown');
+      continue;
+    }
 
-    if (status !== 'completed' && PENDING_STATUSES.has(status)) {
+    const status = text(check.status).toLowerCase();
+    const conclusion = text(check.conclusion).toLowerCase();
+
+    if (status === 'completed') {
+      if (!conclusion) {
+        unknown += 1;
+        reasons.push('check-result-unknown');
+      } else if (PASSING_CONCLUSIONS.has(conclusion)) {
+        passed += 1;
+      } else {
+        blocked += 1;
+        if (INCOMPLETE_CONCLUSIONS.has(conclusion)) reasons.push('check-' + conclusion);
+        else if (FAILING_CONCLUSIONS.has(conclusion)) reasons.push('check-failed');
+        else reasons.push('check-result-unknown');
+      }
+    } else if (PENDING_STATUSES.has(status)) {
       pending += 1;
-    } else if (status !== 'completed' && !conclusion) {
-      pending += 1;
-    } else if (PASSING_CONCLUSIONS.has(conclusion)) {
-      passed += 1;
     } else {
-      blocked += 1;
-      if (INCOMPLETE_CONCLUSIONS.has(conclusion)) reasons.push('check-' + conclusion);
-      else if (FAILING_CONCLUSIONS.has(conclusion)) reasons.push('check-failed');
-      else reasons.push('check-result-unknown');
+      unknown += 1;
+      reasons.push('check-state-unknown');
     }
   }
 
   return {
-    state: blocked > 0 ? 'blocked' : pending > 0 ? 'pending' : 'passed',
+    state: blocked > 0 ? 'blocked' : unknown > 0 ? 'unknown' : pending > 0 ? 'pending' : 'passed',
     total: checks.length,
     passed,
     pending,
@@ -68,12 +82,21 @@ function inspectChecks(checks) {
   };
 }
 
-function unresolvedHighFindings(findings) {
-  return findings.filter(finding => {
-    const severity = text(finding?.severity).toLowerCase();
-    const resolved = finding?.resolved === true || text(finding?.state).toLowerCase() === 'resolved';
-    return !resolved && (severity === 'critical' || severity === 'high');
-  }).length;
+function inspectSecurityFindings(findings) {
+  let unresolvedHigh = 0;
+  for (const finding of findings) {
+    if (!finding || typeof finding !== 'object' || Array.isArray(finding) || !text(finding.severity)) {
+      return { valid: false, unresolvedHigh: null };
+    }
+
+    const state = text(finding.state).toLowerCase();
+    const resolved = finding.resolved === true || RESOLVED_FINDING_STATES.has(state);
+    const severity = text(finding.severity).toLowerCase();
+    if (!resolved && (severity === 'critical' || severity === 'high')) {
+      unresolvedHigh += 1;
+    }
+  }
+  return { valid: true, unresolvedHigh };
 }
 
 /**
@@ -97,7 +120,7 @@ export function classifyPullRequest(snapshot = {}) {
       ? snapshot.approvalRequirementSatisfied
       : null,
     unresolvedConversations: Number.isInteger(snapshot.unresolvedConversations) ? snapshot.unresolvedConversations : null,
-    unresolvedHighSeverityFindings: Array.isArray(snapshot.securityFindings) ? unresolvedHighFindings(snapshot.securityFindings) : null
+    unresolvedHighSeverityFindings: null
   };
 
   const notInspected = reason => {
@@ -117,6 +140,10 @@ export function classifyPullRequest(snapshot = {}) {
   }
   if (!Array.isArray(snapshot.securityFindings)) return notInspected('security-findings-not-loaded');
 
+  const security = inspectSecurityFindings(snapshot.securityFindings);
+  if (!security.valid) return notInspected('security-findings-invalid');
+  base.unresolvedHighSeverityFindings = security.unresolvedHigh;
+
   const checks = inspectChecks(snapshot.checks);
   base.checkSummary = {
     total: checks.total,
@@ -125,7 +152,6 @@ export function classifyPullRequest(snapshot = {}) {
     blocked: checks.blocked
   };
 
-  const normalizedReviews = snapshot.reviews.map(normalizeReview);
   const latest = latestReviews(snapshot.reviews);
   const currentReviews = latest.filter(review => review.commitId === headSha);
   const currentApprovals = currentReviews.filter(review => review.state === 'APPROVED').length;
@@ -146,6 +172,9 @@ export function classifyPullRequest(snapshot = {}) {
       || base.unresolvedHighSeverityFindings > 0
       || checks.state === 'blocked') {
     return { ...base, status: 'needs-work', reasons: [...new Set(reasons)] };
+  }
+  if (checks.state === 'unknown') {
+    return { ...base, status: 'not-inspected', reasons: [...new Set(reasons)] };
   }
   if (checks.state === 'pending') {
     reasons.push('checks-running');
