@@ -71,12 +71,14 @@ export function createBrightdeskGitHubReviewRestClient({ run, maxPages } = {}) {
  */
 export function createBrightdeskPullRequestEvidenceReader({
   restClient,
-  reviewThreadReader
+  reviewThreadReader,
+  run
 } = {}) {
   let resolvedRestClient = restClient;
   let resolvedThreadReader = reviewThreadReader;
-  if (!resolvedRestClient) resolvedRestClient = createBrightdeskGitHubReviewRestClient();
-  if (!resolvedThreadReader) resolvedThreadReader = createBrightdeskGitHubReviewThreadReader();
+  const options = run === undefined ? {} : { run };
+  if (!resolvedRestClient) resolvedRestClient = createBrightdeskGitHubReviewRestClient(options);
+  if (!resolvedThreadReader) resolvedThreadReader = createBrightdeskGitHubReviewThreadReader(options);
   return createPullRequestEvidenceReader({
     restClient: resolvedRestClient,
     reviewThreadReader: resolvedThreadReader
