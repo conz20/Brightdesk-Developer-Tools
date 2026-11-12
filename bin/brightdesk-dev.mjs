@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { inspectProject } from '../src/doctor.mjs';
+import { createBrightdeskGitHubReadOnlyClient } from '../src/brightdesk-github.mjs';
+import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
 
 function usage() {
   return [
@@ -7,10 +9,12 @@ function usage() {
     '',
     'Usage:',
     '  brightdesk-dev doctor [--root PATH] [--json]',
+    '  brightdesk-dev prs [--json]',
     '  brightdesk-dev --help',
     '',
-    'The doctor command is read-only. It inspects project metadata and local toolchain pins;',
-    'it does not install dependencies, execute project scripts or access the network.'
+    'The doctor command is read-only and inspects local metadata only.',
+    'The prs command requires the GitHub CLI to be installed and authenticated.',
+    'It reads open PR metadata from the approved private Brightdesk repository allowlist.'
   ].join('\n');
 }
 
@@ -50,6 +54,23 @@ function renderText(report) {
 const args = process.argv.slice(2);
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
+} else if (args[0] === 'prs') {
+  const options = args.slice(1);
+  const json = options.length === 1 && options[0] === '--json';
+  if (options.length > 1 || (options.length === 1 && !json)) {
+    console.error('The prs command accepts only --json.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const result = await createBrightdeskGitHubReadOnlyClient().listPortfolioOpenPullRequests();
+      console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestQueue(result));
+      if (!result.complete) process.exitCode = 1;
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
 } else if (args[0] !== 'doctor') {
   console.error('Unknown command: ' + args[0]);
   console.error(usage());
