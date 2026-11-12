@@ -2,7 +2,7 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-> **Status:** The read-only project doctor, deterministic pull-request status evaluator, and safe dashboard-history record helpers are implemented. Full GitHub data retrieval, durable GitHub history writes, and the dashboard interface are still pending. The latest quality workflow passed 45 tests with 0 failures and 0 skips on Node.js 24.22.2 (npm 11.19.1).
+> **Status:** The read-only project doctor, deterministic pull-request status evaluator, and safe dashboard-history record helpers are implemented. Full GitHub data retrieval, durable GitHub history writes, and the dashboard interface are still pending. The latest quality workflow passed 58 tests with 0 failures and 0 skips on Node.js 24.22.2 (npm 11.19.1).
 
 ## Implemented foundation
 
@@ -15,6 +15,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
 - `createGitHubDashboardHistoryStore(...)` now provides a narrow, testable GitHub-storage adapter contract. It targets only the private Brightdesk-Developer-Tools repository, the dedicated `dashboard-history` branch, and allowlisted dashboard-history paths. The caller-supplied read/write callbacks are still not connected to the live GitHub API; no dashboard records are currently being written remotely.
+- `config/repository-allowlist.json` records the current 26 private repositories, including Brightdesk-Printing. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The 26-entry count is not a fixed code limit; the live inventory refresh and dashboard consumption are still to be connected.
 
 
 ## Current repository portfolio
@@ -48,7 +49,7 @@ The JSON report includes the inspected path, operating system, actual and requir
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The deterministic status evaluator and the history-record schema have regression coverage. The actual GitHub API reader, repository inventory loader, approval-policy resolver, unresolved-conversation reader, GitHub history-store adapter, refresh controller and accessible interface are not yet implemented. No durable dashboard history is being written to GitHub at this stage.
+The deterministic status evaluator and the history-record schema have regression coverage. The actual GitHub API reader, live portfolio refresh and dashboard wiring for the checked-in allowlist, approval-policy resolver, unresolved-conversation reader, GitHub API callback implementation, refresh controller and accessible interface are not yet implemented. No durable dashboard history is being written to GitHub at this stage.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
