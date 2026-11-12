@@ -1,15 +1,16 @@
-const APPROVED_PRODUCTS = new Set([
-  'Pages',
-  'Sheets',
-  'Decks',
-  'Notes',
-  'Database',
-  'Forms',
-  'Lists',
-  'Planner',
-  'To Do',
-  'Workspace'
+const APPLICATION_REPOSITORIES = new Map([
+  ['Pages', 'Brightdesk-Pages'],
+  ['Sheets', 'Brightdesk-Sheets'],
+  ['Decks', 'Brightdesk-Decks'],
+  ['Notes', 'Brightdesk-Notes'],
+  ['Database', 'Brightdesk-Database'],
+  ['Forms', 'Brightdesk-Forms'],
+  ['Lists', 'Brightdesk-Lists'],
+  ['Planner', 'Brightdesk-Planner'],
+  ['To Do', 'Brightdesk-To-Do'],
+  ['Workspace', 'Brightdesk-Workspace']
 ]);
+const APPROVED_PRODUCTS = new Set(APPLICATION_REPOSITORIES.keys());
 
 const REPOSITORY_NAME = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const ROLES = new Set(['suite', 'application', 'ai', 'engineering']);
@@ -86,7 +87,10 @@ export function validateRepositoryAllowlist(value, { expectedOwner = 'conz20' } 
     const productName = item.productName ?? null;
     if (item.role === 'application') {
       if (!APPROVED_PRODUCTS.has(productName)) {
-        throw new Error('repository ' + fullName + ' is not one of the ten approved customer products.');
+        throw new Error('repository allowlist must contain exactly the ten approved customer products; ' + fullName + ' is not one of them.');
+      }
+      if (fullName !== value.owner + '/' + APPLICATION_REPOSITORIES.get(productName)) {
+        throw new Error('repository ' + fullName + ' does not match the approved ' + productName + ' product repository.');
       }
       if (applications.has(productName)) {
         throw new Error('duplicate customer product in the allowlist: ' + productName + '.');
@@ -96,8 +100,18 @@ export function validateRepositoryAllowlist(value, { expectedOwner = 'conz20' } 
       throw new Error('only approved application repositories may declare a productName.');
     }
 
-    if (item.role === 'suite') suites += 1;
-    if (item.role === 'ai') aiRepositories += 1;
+    if (item.role === 'suite') {
+      suites += 1;
+      if (fullName !== value.owner + '/Brightdesk-suite') {
+        throw new Error('the Suite role must identify Brightdesk-suite.');
+      }
+    }
+    if (item.role === 'ai') {
+      aiRepositories += 1;
+      if (fullName !== value.owner + '/Brightdesk-AI') {
+        throw new Error('the AI role must identify Brightdesk-AI.');
+      }
+    }
 
     repositories.push({
       fullName,
