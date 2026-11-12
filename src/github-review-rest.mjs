@@ -289,6 +289,25 @@ export function createGitHubReviewRestClient({
     );
   }
 
+  async function getBranchProtection(repository, branch) {
+    const { owner, name } = requireRepository(repository, allowlist);
+    const ref = encodeURIComponent(requireBranch(branch));
+    const path = '/repos/' + owner + '/' + name + '/branches/' + ref + '/protection';
+    try {
+      const data = await request(path);
+      return requireObject(data, 'branch protection');
+    } catch (error) {
+      // GitHub returns 404 when classic branch protection is not configured.
+      // Access-denied and all other failures remain unknown and fail closed.
+      if (error instanceof GitHubReviewRestError
+          && error.kind === 'not-found-or-inaccessible'
+          && error.status === 404) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
   async function listCodeScanningAlerts(repository, pullRequestNumber) {
     const { owner, name } = requireRepository(repository, allowlist);
     const number = requirePullRequestNumber(pullRequestNumber);
@@ -304,6 +323,7 @@ export function createGitHubReviewRestClient({
     listCheckRuns,
     getCombinedStatus,
     listBranchRules,
+    getBranchProtection,
     listCodeScanningAlerts
   });
 }
