@@ -12,6 +12,7 @@ function snapshot(overrides = {}) {
     mergeable: true,
     checks: [passingCheck],
     reviews: [currentApproval],
+    approvalRequirementSatisfied: true,
     unresolvedConversations: 0,
     securityFindings: [],
     ...overrides
@@ -55,6 +56,7 @@ test('cancelled and skipped checks are never treated as passing', () => {
 test('does not accept an approval tied to an older head SHA', () => {
   const result = classifyPullRequest(snapshot({
     headSha: 'head-2',
+    approvalRequirementSatisfied: false,
     reviews: [currentApproval]
   }));
   assert.equal(result.status, 'waiting-for-review');
@@ -83,7 +85,39 @@ test('an approved current head with passing checks is ready only for owner revie
 
 test('a current non-blocking review without approval is reviewable, not ready', () => {
   const result = classifyPullRequest(snapshot({
+    approvalRequirementSatisfied: false,
     reviews: [{ reviewer: 'reviewer-a', state: 'COMMENTED', commitId: 'head-1', submittedAt: '2026-11-12T00:00:00Z' }]
   }));
   assert.equal(result.status, 'reviewable');
+});
+
+test('does not treat one approval as sufficient when repository policy requires more', () => {
+  const result = classifyPullRequest(snapshot({ approvalRequirementSatisfied: false }));
+  assert.equal(result.status, 'waiting-for-review');
+  assert.ok(result.reasons.includes('approval-requirement-unmet'));
+});
+
+test('does not mark approval policy as satisfied when that evidence was not loaded', () => {
+  const result = classifyPullRequest(snapshot({ approvalRequirementSatisfied: null }));
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('approval-policy-not-loaded'));
+});
+
+test('does not treat missing check data as a completed CI run', () => {
+  const result = classifyPullRequest(snapshot({ checks: null }));
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('checks-not-loaded'));
+});
+
+test('a newer current-head review supersedes an older approval from the same reviewer', () => {
+  const result = classifyPullRequest(snapshot({
+    approvalRequirementSatisfied: false,
+    reviews: [
+      { reviewer: 'reviewer-a', state: 'APPROVED', commitId: 'head-0', submittedAt: '2026-11-11T00:00:00Z' },
+      { reviewer: 'reviewer-a', state: 'COMMENTED', commitId: 'head-1', submittedAt: '2026-11-12T00:00:00Z' }
+    ]
+  }));
+  assert.equal(result.status, 'reviewable');
+  assert.equal(result.reviewSummary.staleApprovals, 0);
+  assert.ok(!result.reasons.includes('stale-approval'));
 });
