@@ -16,8 +16,8 @@ function inspectRateLimit(value) {
   const status = Number.isInteger(value?.status)
     ? value.status
     : Number(raw.match(/^HTTP\/\S+\s+(\d{3})/im)?.[1] ?? NaN);
-  const separator = raw.search(/\\r?\\n\\r?\\n/);
-  const body = separator >= 0 ? raw.slice(separator).replace(/^\\r?\\n\\r?\\n/, '') : raw;
+  const separator = raw.search(/\r?\n\r?\n/);
+  const body = separator >= 0 ? raw.slice(separator).replace(/^\r?\n\r?\n/, '') : raw;
   let payload = null;
   try {
     payload = JSON.parse(body);
@@ -26,16 +26,16 @@ function inspectRateLimit(value) {
   }
   const graphRateLimit = payload?.data?.rateLimit ?? payload?.rateLimit ?? null;
   const remaining = readHeader(headers, 'x-ratelimit-remaining')
-    ?? raw.match(/x-ratelimit-remaining\\s*:\\s*(\\d+)/i)?.[1]
+    ?? raw.match(/x-ratelimit-remaining\s*:\s*(\d+)/i)?.[1]
     ?? (Number.isInteger(graphRateLimit?.remaining) ? String(graphRateLimit.remaining) : null);
   const resetAtDate = typeof graphRateLimit?.resetAt === 'string'
     ? Date.parse(graphRateLimit.resetAt)
     : NaN;
   const reset = readHeader(headers, 'x-ratelimit-reset')
-    ?? raw.match(/x-ratelimit-reset\\s*:\\s*(\\d+)/i)?.[1]
+    ?? raw.match(/x-ratelimit-reset\s*:\s*(\d+)/i)?.[1]
     ?? (Number.isFinite(resetAtDate) ? String(Math.ceil(resetAtDate / 1000)) : null);
   const retryAfter = readHeader(headers, 'retry-after')
-    ?? raw.match(/retry-after\\s*:\\s*(\\d+)/i)?.[1]
+    ?? raw.match(/retry-after\s*:\s*(\d+)/i)?.[1]
     ?? null;
   const rateLimitMessage = /rate.?limit|secondary rate limit/i.test(raw);
   const graphQLErrorIsRateLimited = Array.isArray(payload?.errors)
