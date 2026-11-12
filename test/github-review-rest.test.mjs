@@ -180,3 +180,15 @@ test('returns null when classic branch protection is not configured', async () =
   assert.ok(calls[0].some(value => value.endsWith('/branches/main/protection')));
   assert.ok(calls[0].includes('GET'));
 });
+
+
+test('preserves the shared rate-limit retry time from the session guard', async () => {
+  const { run } = fakeRunner([
+    { error: Object.assign(new Error('rate limit'), { kind: 'rate-limited', status: 403, retryAt: 1_800_000_060 }) }
+  ]);
+  const client = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run });
+  await assert.rejects(
+    () => client.getPullRequest(repository, 12),
+    error => error.kind === 'rate-limited' && error.retryAt === 1_800_000_060
+  );
+});
