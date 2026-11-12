@@ -45,6 +45,16 @@ function emptyResult(complete, reason) {
   return { complete, inspected: 0, persisted: 0, items: [], reason };
 }
 
+function safeFailure(error, fallback) {
+  const allowed = new Set(['rate-limited', 'forbidden', 'authentication-required']);
+  const reason = allowed.has(error?.kind) ? error.kind : fallback;
+  const result = { reason };
+  if (reason === 'rate-limited' && Number.isSafeInteger(error?.retryAt) && error.retryAt > 0) {
+    result.retryAt = error.retryAt;
+  }
+  return result;
+}
+
 /**
  * Refresh durable dashboard history from a complete owner-approved PR queue.
  *
@@ -73,13 +83,10 @@ export async function refreshDashboardHistory({
   let inspected = 0;
   let persisted = 0;
   let complete = true;
+  let paused = null;
 
   for (const pullRequest of queue.pullRequests) {
-    let evidence;
-    try {
-      evidence = await inspectPullRequest(pullRequest);
-      inspected += 1;
-    } catch {
+    if (paused) {
       complete = false;
       items.push({
         repository: pullRequest.repository,
@@ -87,8 +94,27 @@ export async function refreshDashboardHistory({
         headSha: pullRequest.headSha,
         status: 'not-inspected',
         persisted: false,
-        reason: 'inspection-failed'
+        reason: paused.reason,
+        ...(paused.retryAt === undefined ? {} : { retryAt: paused.retryAt })
       });
+      continue;
+    }
+    let evidence;
+    try {
+      evidence = await inspectPullRequest(pullRequest);
+      inspected += 1;
+    } catch (error) {
+      complete = false;
+      const failure = safeFailure(error, 'inspection-failed');
+      items.push({
+        repository: pullRequest.repository,
+        pullRequestNumber: pullRequest.number,
+        headSha: pullRequest.headSha,
+        status: 'not-inspected',
+        persisted: false,
+        ...failure
+      });
+      if (failure.reason === 'rate-limited') paused = failure;
       continue;
     }
 
@@ -170,16 +196,18 @@ export async function refreshDashboardHistory({
         path: typeof saved?.path === 'string' ? saved.path : null,
         reasons: classification.reasons ?? []
       });
-    } catch {
+    } catch (error) {
       complete = false;
+      const failure = safeFailure(error, 'history-write-failed');
       items.push({
         repository: pullRequest.repository,
         pullRequestNumber: pullRequest.number,
         headSha: pullRequest.headSha,
         status: classification.status,
         persisted: false,
-        reason: 'history-write-failed'
+        ...failure
       });
+      if (failure.reason === 'rate-limited') paused = failure;
     }
   }
 
