@@ -7,6 +7,8 @@ import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
 import { loadDashboardHistoryView } from '../src/dashboard-history-view.mjs';
 import { runGitHubCli } from '../src/github-cli-request.mjs';
 import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
+import { createDashboardCache } from '../src/dashboard-cache.mjs';
+import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
 
 function usage() {
   return [
@@ -14,6 +16,9 @@ function usage() {
     '',
     'Usage:',
     '  brightdesk-dev doctor [--root PATH] [--json]',
+    '  brightdesk-dev prs [--json] [--cache]',
+    '  brightdesk-dev prs [--json] --cached',
+    '  brightdesk-dev prs [--json] --clear-cache',
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
     '  brightdesk-dev --help',
     '',
@@ -21,7 +26,8 @@ function usage() {
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
-    'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.'
+    'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
+    'Use --cache to save a complete minimal queue locally, --cached to read it offline, and --clear-cache to remove it.'
   ].join('\n');
 }
 
@@ -63,20 +69,63 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
-  const allowed = new Set(['--json', '--history', '--refresh-history']);
+  const allowed = new Set([
+    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache'
+  ]);
   const valid = options.every(option => allowed.has(option))
     && new Set(options).size === options.length;
   const json = options.includes('--json');
   const refreshHistory = options.includes('--refresh-history');
   const showHistory = options.includes('--history');
-  if (!valid || (refreshHistory && showHistory)) {
-    console.error('The prs command accepts --json, --history or --refresh-history; history modes cannot be combined.');
+  const saveCache = options.includes('--cache');
+  const showCached = options.includes('--cached');
+  const clearCache = options.includes('--clear-cache');
+  const historyModeCount = [refreshHistory, showHistory].filter(Boolean).length;
+  const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
+  if (!valid || historyModeCount > 1 || cacheModeCount > 1
+      || (historyModeCount > 0 && cacheModeCount > 0)) {
+    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history or --refresh-history. --json may be combined with any mode.');
     console.error(usage());
     process.exitCode = 2;
   } else {
     try {
       const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
-      if (refreshHistory) {
+      const localCache = () => createDashboardCache({
+        allowlistedRepositories: loadBrightdeskGitHubRepositoryNames()
+      });
+      if (clearCache) {
+        const result = await localCache().clearQueue();
+        console.log(json
+          ? JSON.stringify(result, null, 2)
+          : result.cleared
+            ? 'Local pull-request queue cache cleared.'
+            : 'No local pull-request queue cache was present.');
+      } else if (showCached) {
+        const result = await localCache().loadQueue();
+        if (result.state === 'missing') {
+          console.error('No local PR cache exists. Run brightdesk-dev prs --cache while online.');
+          process.exitCode = 1;
+        } else if (result.state === 'invalid') {
+          console.error('The local PR cache is invalid. Refresh it with --cache or remove it with --clear-cache.');
+          process.exitCode = 1;
+        } else {
+          const metadata = {
+            cacheStatus: result.state,
+            savedAt: result.savedAt,
+            ageMs: result.ageMs
+          };
+          console.log(json
+            ? JSON.stringify({ localCache: metadata, queue: result.data }, null, 2)
+            : [
+              'Local cache: ' + result.state.toUpperCase()
+                + (result.state === 'stale' ? ' — this is not current GitHub state.' : ''),
+              'Saved: ' + result.savedAt,
+              'Age: ' + Math.round(result.ageMs / 1000) + ' seconds',
+              '',
+              formatPullRequestQueue(result.data)
+            ].join('\n'));
+        }
+      } else if (refreshHistory) {
         const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await refreshDashboardHistory({
           queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
@@ -145,7 +194,23 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         if (!result.complete) process.exitCode = 1;
       } else {
         const result = await createBrightdeskGitHubReadOnlyClient({ run: githubRun }).listPortfolioOpenPullRequests();
-        console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestQueue(result));
+        const cacheResult = saveCache ? await localCache().saveQueue(result) : null;
+        if (json) {
+          console.log(JSON.stringify(
+            cacheResult ? { ...result, localCache: cacheResult } : result,
+            null,
+            2
+          ));
+        } else {
+          const lines = [formatPullRequestQueue(result)];
+          if (cacheResult) {
+            lines.push('');
+            lines.push(cacheResult.saved
+              ? 'Local queue cache saved at ' + cacheResult.savedAt + '.'
+              : 'Local queue cache not saved because the portfolio result was incomplete.');
+          }
+          console.log(lines.join('\n'));
+        }
         if (!result.complete) process.exitCode = 1;
       }
     } catch (error) {
