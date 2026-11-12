@@ -1,9 +1,8 @@
 #!/usr/bin/env node
 import { inspectProject } from '../src/doctor.mjs';
-import { createBrightdeskGitHubReadOnlyClient } from '../src/brightdesk-github.mjs';
+import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
 import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
-import { createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
 import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
 
 function usage() {
@@ -72,9 +71,10 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   } else {
     try {
       if (refreshHistory) {
+        const evidenceReader = createBrightdeskPullRequestEvidenceReader();
         const result = await refreshDashboardHistory({
           queueClient: createBrightdeskGitHubReadOnlyClient(),
-          inspectPullRequest: pullRequest => createBrightdeskPullRequestEvidenceReader().inspect(pullRequest),
+          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest),
           historyStore: createBrightdeskDashboardHistoryStore()
         });
         const lines = [
