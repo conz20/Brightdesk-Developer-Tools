@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   appendDashboardHistory,
   createDashboardHistoryRecord,
+  createGitHubDashboardHistoryStore,
+  DASHBOARD_HISTORY_BRANCH,
   dashboardHistoryPath,
   serializeDashboardHistory
 } from '../src/dashboard-history.mjs';
@@ -70,7 +72,7 @@ test('rejects timestamps that are not canonical UTC timestamps', () => {
 test('uses a dedicated history branch path scoped to the repository and pull request', () => {
   const record = createDashboardHistoryRecord(input());
   assert.equal(
-    dashboardHistoryPath(record),
+    dashboardHistoryPath(record, allowlist),
     '.brightdesk/dashboard-history/conz20/Brightdesk-Developer-Tools/pull-7.json'
   );
 });
@@ -123,4 +125,105 @@ test('rejects history from a different repository or pull request', () => {
   const other = createDashboardHistoryRecord(input({ pullRequestNumber: 8, pullRequestUrl: 'https://github.com/conz20/Brightdesk-Developer-Tools/pull/8' }));
   const history = { schemaVersion: 1, repository: record.repository, pullRequestNumber: record.pullRequestNumber, snapshots: [record] };
   assert.throws(() => appendDashboardHistory(history, other), /does not match/);
+});
+
+
+test('history paths reject repositories outside the approved allowlist', () => {
+  const record = createDashboardHistoryRecord(input());
+  assert.throws(() => dashboardHistoryPath(record, ['conz20/Brightdesk-Pages']), /allowlist/);
+});
+
+test('GitHub history store writes only to the private storage repository and history branch', async () => {
+  const writes = [];
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => null,
+    writeFile: async value => {
+      writes.push(value);
+      return { sha: 'saved-blob-sha' };
+    }
+  });
+
+  const result = await store.save(input());
+  assert.equal(result.changed, true);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].repository, 'conz20/Brightdesk-Developer-Tools');
+  assert.equal(writes[0].branch, DASHBOARD_HISTORY_BRANCH);
+  assert.equal(writes[0].path, '.brightdesk/dashboard-history/conz20/Brightdesk-Developer-Tools/pull-7.json');
+  assert.equal(writes[0].sha, null);
+  assert.deepEqual(JSON.parse(writes[0].content).snapshots.length, 1);
+});
+
+test('GitHub history store does not create commits for unchanged refreshes', async () => {
+  const firstRecord = createDashboardHistoryRecord(input());
+  let stored = {
+    schemaVersion: 1,
+    repository: firstRecord.repository,
+    pullRequestNumber: firstRecord.pullRequestNumber,
+    snapshots: [firstRecord]
+  };
+  const writes = [];
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => ({ content: JSON.stringify(stored), sha: 'current-blob-sha' }),
+    writeFile: async value => {
+      writes.push(value);
+      stored = JSON.parse(value.content);
+      return { sha: 'next-blob-sha' };
+    }
+  });
+
+  const result = await store.save(input({ observedAt: '2026-11-12T02:35:00.000Z' }));
+  assert.equal(result.changed, false);
+  assert.equal(writes.length, 0);
+});
+
+test('GitHub history store appends changed states using the previous GitHub blob SHA', async () => {
+  const firstRecord = createDashboardHistoryRecord(input());
+  let stored = {
+    schemaVersion: 1,
+    repository: firstRecord.repository,
+    pullRequestNumber: firstRecord.pullRequestNumber,
+    snapshots: [firstRecord]
+  };
+  const writes = [];
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => ({ content: JSON.stringify(stored), sha: 'previous-blob-sha' }),
+    writeFile: async value => {
+      writes.push(value);
+      stored = JSON.parse(value.content);
+      return { sha: 'updated-blob-sha' };
+    }
+  });
+
+  const result = await store.save(input({
+    observedAt: '2026-11-12T02:40:00.000Z',
+    status: 'needs-work',
+    checkSummary: { total: 3, passed: 2, pending: 0, blocked: 1 }
+  }));
+  assert.equal(result.changed, true);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].sha, 'previous-blob-sha');
+  assert.equal(JSON.parse(writes[0].content).snapshots.length, 2);
+});
+
+test('GitHub history store refuses a different storage repository', () => {
+  assert.throws(() => createGitHubDashboardHistoryStore({
+    storageRepository: 'someone/else',
+    allowlistedRepositories: allowlist,
+    readFile: async () => null,
+    writeFile: async () => ({ sha: 'unused' })
+  }), /storage repository/);
+});
+
+test('GitHub history store refuses incomplete file reads and malformed history', async () => {
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => ({ content: '{bad json', sha: 'blob-sha' }),
+    writeFile: async () => {
+      throw new Error('must not write corrupt history');
+    }
+  });
+  await assert.rejects(() => store.save(input()), /valid JSON/);
 });
