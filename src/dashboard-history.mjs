@@ -51,7 +51,7 @@ function copyCountSummary(value, fields, field) {
 }
 
 function validateRepository(repository) {
-  if (typeof repository !== 'string') {
+  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+[/][A-Za-z0-9_.-]+$/.test(repository)) {
     throw new TypeError('repository must be an owner/name identifier.');
   }
   const parts = repository.split('/');
