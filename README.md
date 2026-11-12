@@ -16,7 +16,7 @@ Brightdesk desktop products and their engineering workflows target Windows 10 an
 
 Develop changes on a feature branch and review them through a pull request. Keep implementation, tests and documentation aligned. Do not merge unverified changes or bypass required checks. Mark work complete only after the relevant current commit has passed its required verification.
 
-> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Exact-head GitHub Actions run [43200790133](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43200790133) passed **156 tests, 0 failures, 0 skips** on Node.js 24.22.2. Live authentication against the owner's local `gh` session remains untested.
+> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Exact-head GitHub Actions run [43200790133](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43200790133) passed **156 tests, 0 failures, 0 skips** on Node.js 24.22.2. Live authentication against the owner's local `gh` session remains untested.
 
 ## Implemented foundation
 
@@ -59,6 +59,9 @@ npm test
 npm run doctor
 node bin/brightdesk-dev.mjs prs
 node bin/brightdesk-dev.mjs prs --json
+node bin/brightdesk-dev.mjs prs --cache
+node bin/brightdesk-dev.mjs prs --cached
+node bin/brightdesk-dev.mjs prs --clear-cache
 node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
@@ -72,6 +75,16 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 ~~~
 
 The JSON report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
+
+### Disposable local pull-request cache
+
+- `brightdesk-dev prs --cache` fetches the live allowlisted PR queue and saves it locally only when the complete portfolio refresh succeeds.
+- `brightdesk-dev prs --cached` reads the saved queue without contacting GitHub. Entries older than five minutes are labelled **STALE** and are never presented as current GitHub state.
+- `brightdesk-dev prs --clear-cache` removes only the queue cache file. It does not delete the cache directory or touch GitHub history.
+- The cache contains only validated repository identifiers, PR numbers and URLs, head SHAs, branch names, draft state, author and timestamps. It excludes titles, descriptions, comments, diffs, CI logs and credentials.
+- Cache files are created with owner-only permissions where the operating system supports POSIX mode bits. Symbolic-link cache paths are rejected. The cache is disposable; GitHub remains the durable history store.
+- An incomplete queue is never saved. A corrupt cache is reported as invalid instead of being treated as an empty portfolio.
+
 
 ## Pull-request review dashboard
 
