@@ -2,7 +2,7 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-> **Status:** The read-only project doctor, deterministic pull-request status evaluator, validated dashboard-history store, restricted GitHub Contents CLI adapter, configured GitHub history-store factory and injected read-only GitHub PR queue client are implemented. The full live PR-detail evidence pipeline, automatic portfolio refresh, refresh controller and dashboard interface are still pending. The latest exact-head quality workflow passed 79 tests with 0 failures and 0 skips on Node.js 24.22.2.
+> **Status:** The read-only project doctor, deterministic pull-request status evaluator, GitHub-backed history store, restricted GitHub Contents adapter, allowlist-wired GET-only GitHub PR queue and `brightdesk-dev prs` command are implemented. The latest exact-head quality workflow passed 95 tests with 0 failures and 0 skips on Node.js 24.22.2. Live authentication against the owner's `gh` session has not yet been smoke-tested.
 
 ## Implemented foundation
 
@@ -17,8 +17,8 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - `createGitHubDashboardHistoryStore(...)` validates and appends the approved history records, suppresses unchanged refreshes and uses the current GitHub blob SHA when updating an existing record.
 - `src/github-contents-adapter.mjs` connects the history store to the installed GitHub CLI. It invokes `gh api` without a shell, checks that the dedicated branch exists, reads and writes only canonical allowlisted history paths in the private `Brightdesk-Developer-Tools` repository, validates base64 content and blob SHAs, and surfaces write conflicts rather than retrying or overwriting silently.
 - `src/brightdesk-dashboard-history.mjs` loads `config/repository-allowlist.json` and composes the validated allowlist, GitHub Contents adapter and history store into one ready-to-use factory. The private `dashboard-history` branch has been created. The backend can now persist history records when the PR-refresh pipeline calls it; the dashboard is not yet running that pipeline, so no live PR history records have been saved yet.
-- `config/repository-allowlist.json` records the current 26 private repositories, including Brightdesk-Printing. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The 26-entry count is not a fixed code limit; the live inventory refresh and dashboard consumption are still to be connected.
-- `src/github-readonly.mjs` reads open PR queues using GET-only injected requests, paginates results, and returns minimal queue records without titles, descriptions, comments or diffs. It preserves forbidden, inaccessible and rate-limited repository states instead of silently treating them as empty results. The live credential provider/transport and dashboard wiring are not yet connected.
+- `config/repository-allowlist.json` records the current 26 private repositories, including Brightdesk-Printing. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The allowlist is consumed dynamically; its count is not hard-coded.
+- `src/github-readonly.mjs`, `src/github-cli-request.mjs` and `src/brightdesk-github.mjs` connect the approved allowlist to a GET-only `gh api` transport for open PR queues. The client paginates, preserves forbidden/inaccessible/rate-limited states and emits only minimal PR metadata; it does not fetch titles, descriptions, comments or diffs. CI tests use an injected CLI runner, so a real authenticated `gh` session still needs a smoke test.
 
 
 ## Current repository portfolio
@@ -37,6 +37,8 @@ npm run check:node
 npm run check
 npm test
 npm run doctor
+node bin/brightdesk-dev.mjs prs
+node bin/brightdesk-dev.mjs prs --json
 ~~~
 
 To inspect another project:
@@ -52,7 +54,7 @@ The JSON report includes the inspected path, operating system, actual and requir
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The deterministic status evaluator, validated history schema, GitHub Contents CLI adapter and allowlist-wired GitHub history-store factory are implemented and covered by the private-runner test suite. The private `dashboard-history` branch is ready. The read-only PR queue client still depends on an injected request callback; the live PR-detail reader, review-policy resolver, unresolved-conversation GraphQL reader, security-finding adapter, automatic refresh controller and accessible dashboard interface remain to be implemented. No live PR history records are saved yet because automatic portfolio refresh is not connected.
+The deterministic status evaluator, validated GitHub history store, restricted GitHub Contents CLI adapter, portfolio allowlist integration and GET-only open-PR queue are implemented and covered by the private-runner test suite. The `dashboard-history` branch has been created and documented. `brightdesk-dev prs` now requests the live open-PR queue using the locally installed and authenticated GitHub CLI; this command has passed mock-runner CI tests, but a real account authentication smoke test remains outstanding. The full PR-detail reader, review-policy resolver, unresolved-conversation GraphQL reader, security-finding adapter, automatic refresh/history writer controller, disposable cache and accessible dashboard interface remain to be implemented. No live PR history records have been saved yet.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
@@ -84,13 +86,13 @@ The dashboard is a local, operator-only engineering tool for reviewing Brightdes
 
 ### Implementation and acceptance
 
-1. Implement the GitHub API reader and current Brightdesk repository allowlist integration, using least-privilege credentials.
-2. Connect the implemented status evaluator to live pull-request, review, check, mergeability, approval-policy and unresolved-conversation evidence. Treat any missing permission or partial response as not-inspected.
-3. Connect the history-record helpers to an isolated GitHub-backed store on a dedicated data branch. Enforce and test the exact allowed path; use duplicate-write protection and bounded history.
-4. Add an accessible local portfolio queue, repository view and pull-request detail view with clear status explanations.
-5. Add rate-limit-aware refresh and a disposable local cache with safe clearing.
-6. Verify that monitored repositories cannot be modified and that no pull-request content is executed.
-7. Verify operation on Windows, macOS and Linux using the repository's approved toolchains and no-cost local/self-hosted infrastructure.
+1. Complete a real authenticated smoke test of the GET-only open-PR queue using the owner's approved GitHub CLI session; keep monitored-repository access read-only.
+2. Connect the status evaluator to complete live pull-request, review, check, mergeability, approval-policy and unresolved-conversation evidence. Treat missing permissions or partial responses as not-inspected.
+3. Connect automatic refresh to the GitHub-backed history store so minimal snapshots are saved on the `dashboard-history` branch, with duplicate-write protection and bounded retention.
+4. Add the single-PR detail reader, review-policy resolver, unresolved-conversation reader and available security-finding integration.
+5. Add an accessible local portfolio queue, repository view and pull-request detail interface with clear status explanations.
+6. Add rate-limit-aware refresh and a disposable local cache with safe clearing.
+7. Verify that monitored repositories cannot be modified and that no pull-request content is executed; then verify supported operation on Windows, macOS and Linux.
 
 The dashboard is an engineering aid, not an authority to merge. It may identify a pull request as ready for owner review only when the current evidence supports that conclusion. The owner remains responsible for reviewing the actual changes and explicitly approving any merge. Repository existence, a high score, an approval on an old commit, a skipped check or an incomplete data fetch must never be reported as proof that a pull request is safe to merge.
 
