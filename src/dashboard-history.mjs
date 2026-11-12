@@ -51,8 +51,12 @@ function copyCountSummary(value, fields, field) {
 }
 
 function validateRepository(repository) {
-  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repository)) {
     throw new TypeError('repository must be an owner/name identifier.');
+  }
+  const [owner, name] = repository.split('/');
+  if (!owner || !name || owner === '.' || owner === '..' || name === '.' || name === '..') {
+    throw new TypeError('repository contains an unsafe path segment.');
   }
 }
 
@@ -169,7 +173,16 @@ function validateHistory(history, record) {
       throw new TypeError('history snapshot contains unsupported or sensitive fields.');
     }
     createDashboardHistoryRecord({
-      ...snapshot,
+      repository: snapshot.repository,
+      pullRequestNumber: snapshot.pullRequestNumber,
+      pullRequestUrl: snapshot.pullRequestUrl,
+      headSha: snapshot.headSha,
+      observedAt: snapshot.observedAt,
+      status: snapshot.status,
+      checkSummary: snapshot.checks,
+      reviewSummary: snapshot.reviews,
+      unresolvedConversations: snapshot.unresolvedConversations,
+      unresolvedHighSeverityFindings: snapshot.unresolvedHighSeverityFindings,
       allowlistedRepositories: [history.repository]
     });
     const timestamp = Date.parse(snapshot.observedAt);
