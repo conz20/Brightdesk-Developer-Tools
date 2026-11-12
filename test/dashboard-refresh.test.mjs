@@ -206,3 +206,83 @@ test('rejects invalid dependencies and invalid observation times', async () => {
     now: () => new Date(Number.NaN)
   }), /valid UTC observation time/);
 });
+
+
+test('stops making further GitHub calls when inspection reaches the shared rate limit', async () => {
+  const source = queue();
+  const second = {
+    repository: 'conz20/Brightdesk-Notes',
+    number: 3,
+    url: 'https://github.com/conz20/Brightdesk-Notes/pull/3',
+    headSha: 'c'.repeat(40),
+    draft: false,
+    author: 'conz20',
+    updatedAt: '2026-11-12T00:00:00Z'
+  };
+  source.pullRequests.push(second);
+  source.repositories.push({ repository: second.repository, complete: true, pullRequests: [second] });
+  const calls = [];
+  const result = await refreshDashboardHistory({
+    queueClient: { listPortfolioOpenPullRequests: async () => source },
+    inspectPullRequest: async pullRequest => {
+      calls.push(pullRequest.repository);
+      throw Object.assign(new Error('private API detail'), {
+        kind: 'rate-limited',
+        status: 403,
+        retryAt: 1_800_000_060
+      });
+    },
+    historyStore: { save: async () => { throw new Error('must not write'); } }
+  });
+
+  assert.equal(result.complete, false);
+  assert.equal(calls.length, 1);
+  assert.equal(result.items[0].reason, 'rate-limited');
+  assert.equal(result.items[0].retryAt, 1_800_000_060);
+  assert.equal(result.items[1].reason, 'rate-limited');
+  assert.equal(result.items[1].retryAt, 1_800_000_060);
+  assert.equal(JSON.stringify(result).includes('private API detail'), false);
+});
+
+test('stops inspecting additional PRs if GitHub history writes reach the rate limit', async () => {
+  const source = queue();
+  const second = {
+    repository: 'conz20/Brightdesk-Notes',
+    number: 3,
+    url: 'https://github.com/conz20/Brightdesk-Notes/pull/3',
+    headSha: 'c'.repeat(40),
+    draft: false,
+    author: 'conz20',
+    updatedAt: '2026-11-12T00:00:00Z'
+  };
+  source.pullRequests.push(second);
+  source.repositories.push({ repository: second.repository, complete: true, pullRequests: [second] });
+  const inspections = [];
+  const writes = [];
+  const result = await refreshDashboardHistory({
+    queueClient: { listPortfolioOpenPullRequests: async () => source },
+    inspectPullRequest: async pullRequest => {
+      inspections.push(pullRequest.repository);
+      return completeEvidence({ headSha: pullRequest.headSha });
+    },
+    historyStore: {
+      save: async record => {
+        writes.push(record.repository);
+        throw Object.assign(new Error('private write detail'), {
+          kind: 'rate-limited',
+          status: 403,
+          retryAt: 1_800_000_030
+        });
+      }
+    }
+  });
+
+  assert.equal(result.complete, false);
+  assert.deepEqual(inspections, ['conz20/Brightdesk-Pages']);
+  assert.deepEqual(writes, ['conz20/Brightdesk-Pages']);
+  assert.equal(result.items[0].reason, 'rate-limited');
+  assert.equal(result.items[0].retryAt, 1_800_000_030);
+  assert.equal(result.items[1].reason, 'rate-limited');
+  assert.equal(result.items[1].retryAt, 1_800_000_030);
+  assert.equal(JSON.stringify(result).includes('private write detail'), false);
+});
