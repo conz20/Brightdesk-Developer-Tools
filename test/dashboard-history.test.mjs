@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  appendDashboardHistory,
+  createDashboardHistoryRecord,
+  dashboardHistoryPath,
+  serializeDashboardHistory
+} from '../src/dashboard-history.mjs';
+
+const allowlist = ['conz20/Brightdesk-Developer-Tools', 'conz20/Brightdesk-Pages'];
+
+function input(overrides = {}) {
+  return {
+    repository: 'conz20/Brightdesk-Developer-Tools',
+    allowlistedRepositories: allowlist,
+    pullRequestNumber: 7,
+    pullRequestUrl: 'https://github.com/conz20/Brightdesk-Developer-Tools/pull/7',
+    headSha: 'a'.repeat(40),
+    observedAt: '2026-11-12T02:30:00.000Z',
+    status: 'ready-for-owner-review',
+    checkSummary: { total: 3, passed: 3, pending: 0, blocked: 0 },
+    reviewSummary: { currentApprovals: 1, staleApprovals: 0, currentChangesRequested: 0, currentComments: 0 },
+    unresolvedConversations: 0,
+    unresolvedHighSeverityFindings: 0,
+    ...overrides
+  };
+}
+
+test('stores only the approved minimal dashboard metadata', () => {
+  const record = createDashboardHistoryRecord(input({
+    title: 'must not be stored',
+    description: 'must not be stored',
+    comments: ['must not be stored'],
+    diff: 'must not be stored',
+    token: 'must not be stored'
+  }));
+  assert.deepEqual(Object.keys(record), [
+    'schemaVersion', 'repository', 'pullRequestNumber', 'pullRequestUrl', 'headSha',
+    'observedAt', 'status', 'checks', 'reviews', 'unresolvedConversations',
+    'unresolvedHighSeverityFindings'
+  ]);
+  assert.equal(JSON.stringify(record).includes('must not be stored'), false);
+});
+
+test('rejects repositories outside the explicit allowlist', () => {
+  assert.throws(
+    () => createDashboardHistoryRecord(input({ repository: 'someone/else' })),
+    /not in the approved repository allowlist/
+  );
+});
+
+test('rejects unsafe or incomplete pull-request identifiers', () => {
+  assert.throws(() => createDashboardHistoryRecord(input({ pullRequestNumber: 0 })), /pullRequestNumber/);
+  assert.throws(() => createDashboardHistoryRecord(input({ headSha: 'not-a-commit' })), /headSha/);
+  assert.throws(() => createDashboardHistoryRecord(input({ pullRequestUrl: 'https://example.com/pr/7' })), /pullRequestUrl/);
+});
+
+test('rejects unsupported statuses and malformed count summaries', () => {
+  assert.throws(() => createDashboardHistoryRecord(input({ status: 'safe-to-merge' })), /status/);
+  assert.throws(() => createDashboardHistoryRecord(input({
+    checkSummary: { total: 2, passed: 3, pending: 0, blocked: 0 }
+  })), /checkSummary/);
+});
+
+test('rejects timestamps that are not canonical UTC timestamps', () => {
+  assert.throws(() => createDashboardHistoryRecord(input({ observedAt: 'tomorrow' })), /observedAt/);
+  assert.throws(() => createDashboardHistoryRecord(input({ observedAt: '2026-11-12T12:00:00+10:00' })), /observedAt/);
+});
+
+test('uses a dedicated history branch path scoped to the repository and pull request', () => {
+  const record = createDashboardHistoryRecord(input());
+  assert.equal(
+    dashboardHistoryPath(record),
+    '.brightdesk/dashboard-history/conz20/Brightdesk-Developer-Tools/pull-7.json'
+  );
+});
+
+test('appends a meaningful state change and ignores an unchanged refresh timestamp', () => {
+  const first = createDashboardHistoryRecord(input());
+  const initial = { schemaVersion: 1, repository: first.repository, pullRequestNumber: first.pullRequestNumber, snapshots: [first] };
+  const sameState = createDashboardHistoryRecord(input({ observedAt: '2026-11-12T02:35:00.000Z' }));
+  const unchanged = appendDashboardHistory(initial, sameState);
+  assert.equal(unchanged.changed, false);
+  assert.equal(unchanged.history.snapshots.length, 1);
+
+  const changed = createDashboardHistoryRecord(input({
+    observedAt: '2026-11-12T02:40:00.000Z',
+    status: 'needs-work',
+    checkSummary: { total: 3, passed: 2, pending: 0, blocked: 1 }
+  }));
+  const appended = appendDashboardHistory(initial, changed);
+  assert.equal(appended.changed, true);
+  assert.equal(appended.history.snapshots.length, 2);
+  assert.equal(appended.history.snapshots[1].status, 'needs-work');
+});
+
+test('retains only the newest records when the configured history limit is reached', () => {
+  const first = createDashboardHistoryRecord(input());
+  const initial = { schemaVersion: 1, repository: first.repository, pullRequestNumber: first.pullRequestNumber, snapshots: [first] };
+  let history = initial;
+  for (let index = 1; index <= 4; index += 1) {
+    const record = createDashboardHistoryRecord(input({
+      observedAt: `2026-11-12T02:3${index}:00.000Z`,
+      status: index % 2 === 0 ? 'needs-work' : 'reviewable',
+      checkSummary: { total: 3, passed: 2, pending: 0, blocked: 1 }
+    }));
+    history = appendDashboardHistory(history, record, { limit: 3 }).history;
+  }
+  assert.equal(history.snapshots.length, 3);
+  assert.equal(history.snapshots[0].observedAt, '2026-11-12T02:33:00.000Z');
+});
+
+test('serializes history as stable readable JSON with a final newline', () => {
+  const record = createDashboardHistoryRecord(input());
+  const history = { schemaVersion: 1, repository: record.repository, pullRequestNumber: record.pullRequestNumber, snapshots: [record] };
+  const serialized = serializeDashboardHistory(history);
+  assert.equal(serialized.endsWith('\n'), true);
+  assert.deepEqual(JSON.parse(serialized), history);
+});
+
+test('rejects history from a different repository or pull request', () => {
+  const record = createDashboardHistoryRecord(input());
+  const other = createDashboardHistoryRecord(input({ pullRequestNumber: 8, pullRequestUrl: 'https://github.com/conz20/Brightdesk-Developer-Tools/pull/8' }));
+  const history = { schemaVersion: 1, repository: record.repository, pullRequestNumber: record.pullRequestNumber, snapshots: [record] };
+  assert.throws(() => appendDashboardHistory(history, other), /does not match/);
+});
