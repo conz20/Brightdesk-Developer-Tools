@@ -1,3 +1,5 @@
+export const DASHBOARD_HISTORY_BRANCH = 'dashboard-history';
+const DASHBOARD_HISTORY_REPOSITORY = 'conz20/Brightdesk-Developer-Tools';
 const HISTORY_SCHEMA_VERSION = 1;
 const DEFAULT_HISTORY_LIMIT = 100;
 const ALLOWED_STATUSES = new Set([
@@ -110,9 +112,12 @@ export function createDashboardHistoryRecord(input) {
   };
 }
 
-export function dashboardHistoryPath(record) {
+export function dashboardHistoryPath(record, allowlistedRepositories) {
   requireObject(record, 'record');
   validateRepository(record.repository);
+  if (!Array.isArray(allowlistedRepositories) || !allowlistedRepositories.includes(record.repository)) {
+    throw new Error('repository is not in the approved repository allowlist for dashboard history paths.');
+  }
   const pullRequestNumber = requireCount(record.pullRequestNumber, 'pullRequestNumber');
   if (pullRequestNumber < 1) {
     throw new TypeError('pullRequestNumber must be greater than zero.');
@@ -189,4 +194,103 @@ export function serializeDashboardHistory(history) {
     pullRequestNumber: history.pullRequestNumber
   });
   return JSON.stringify(history, null, 2) + '\n';
+}
+
+
+/**
+ * Create a narrow GitHub-backed history-store adapter.
+ *
+ * readFile({ repository, branch, path }) must return null for a missing file,
+ * otherwise { content: string, sha: string }.
+ * writeFile({ repository, branch, path, sha, content }) must create/update
+ * that exact file and return the created blob SHA.
+ *
+ * This adapter deliberately accepts callbacks instead of a general GitHub
+ * client. The caller is responsible for using read-only credentials for
+ * monitored repositories and write credentials only for this private store.
+ */
+export function createGitHubDashboardHistoryStore({
+  storageRepository = DASHBOARD_HISTORY_REPOSITORY,
+  allowlistedRepositories,
+  readFile,
+  writeFile,
+  historyLimit = DEFAULT_HISTORY_LIMIT
+} = {}) {
+  if (storageRepository !== DASHBOARD_HISTORY_REPOSITORY) {
+    throw new Error('dashboard history storage repository must be the private Brightdesk-Developer-Tools repository.');
+  }
+  if (!Array.isArray(allowlistedRepositories) || !allowlistedRepositories.includes(storageRepository)) {
+    throw new Error('storage repository must be included in the approved repository allowlist.');
+  }
+  if (typeof readFile !== 'function' || typeof writeFile !== 'function') {
+    throw new TypeError('readFile and writeFile callbacks are required.');
+  }
+  requireCount(historyLimit, 'historyLimit');
+  if (historyLimit < 1) throw new TypeError('historyLimit must be greater than zero.');
+
+  return Object.freeze({
+    async save(input) {
+      const record = createDashboardHistoryRecord({
+        ...input,
+        allowlistedRepositories
+      });
+      const path = dashboardHistoryPath(record, allowlistedRepositories);
+      const location = {
+        repository: storageRepository,
+        branch: DASHBOARD_HISTORY_BRANCH,
+        path
+      };
+
+      const existingFile = await readFile(location);
+      let history;
+      let sha = null;
+
+      if (existingFile === null || existingFile === undefined) {
+        history = {
+          schemaVersion: HISTORY_SCHEMA_VERSION,
+          repository: record.repository,
+          pullRequestNumber: record.pullRequestNumber,
+          snapshots: []
+        };
+      } else {
+        if (!existingFile || typeof existingFile !== 'object'
+            || typeof existingFile.content !== 'string'
+            || typeof existingFile.sha !== 'string'
+            || !existingFile.sha.trim()) {
+          throw new Error('GitHub dashboard history read returned incomplete file data.');
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(existingFile.content);
+        } catch {
+          throw new Error('GitHub dashboard history file must contain valid JSON.');
+        }
+        validateHistory(parsed, record);
+        sha = existingFile.sha;
+        history = parsed;
+      }
+
+      const appended = appendDashboardHistory(history, record, { limit: historyLimit });
+      if (!appended.changed) {
+        return { changed: false, path, branch: DASHBOARD_HISTORY_BRANCH, sha };
+      }
+
+      const content = serializeDashboardHistory(appended.history);
+      const saved = await writeFile({
+        ...location,
+        sha,
+        content
+      });
+      if (!saved || typeof saved.sha !== 'string' || !saved.sha.trim()) {
+        throw new Error('GitHub dashboard history write did not return a blob SHA.');
+      }
+
+      return {
+        changed: true,
+        path,
+        branch: DASHBOARD_HISTORY_BRANCH,
+        sha: saved.sha
+      };
+    }
+  });
 }
