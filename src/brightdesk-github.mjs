@@ -8,6 +8,7 @@ import { createGitHubReadOnlyClient } from './github-readonly.mjs';
 import { createGitHubCliReadOnlyRequest } from './github-cli-request.mjs';
 import { createGitHubReviewThreadReader } from './github-review-threads.mjs';
 import { createGitHubReviewRestClient } from './github-review-rest.mjs';
+import { createPullRequestEvidenceReader } from './pull-request-evidence.mjs';
 
 /**
  * Return the validated repository names from the current checked-in allowlist.
@@ -62,4 +63,22 @@ export function createBrightdeskGitHubReviewRestClient({ run, maxPages } = {}) {
   if (run !== undefined) options.run = run;
   if (maxPages !== undefined) options.maxPages = maxPages;
   return createGitHubReviewRestClient(options);
+}
+
+/**
+ * Create the evidence inspector from the allowlist-wired REST and thread readers.
+ * Inject clients in tests; production defaults to the authenticated local gh CLI.
+ */
+export function createBrightdeskPullRequestEvidenceReader({
+  restClient,
+  reviewThreadReader
+} = {}) {
+  let resolvedRestClient = restClient;
+  let resolvedThreadReader = reviewThreadReader;
+  if (!resolvedRestClient) resolvedRestClient = createBrightdeskGitHubReviewRestClient();
+  if (!resolvedThreadReader) resolvedThreadReader = createBrightdeskGitHubReviewThreadReader();
+  return createPullRequestEvidenceReader({
+    restClient: resolvedRestClient,
+    reviewThreadReader: resolvedThreadReader
+  });
 }
