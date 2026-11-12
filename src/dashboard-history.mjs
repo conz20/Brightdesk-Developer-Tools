@@ -51,10 +51,16 @@ function copyCountSummary(value, fields, field) {
 }
 
 function validateRepository(repository) {
-  if (typeof repository !== 'string' || !/^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$/.test(repository)) {
+  if (typeof repository !== 'string') {
     throw new TypeError('repository must be an owner/name identifier.');
   }
-  const [owner, name] = repository.split('/');
+  const parts = repository.split('/');
+  if (parts.length !== 2
+      || !/^[A-Za-z0-9_.-]+$/.test(parts[0])
+      || !/^[A-Za-z0-9_.-]+$/.test(parts[1])) {
+    throw new TypeError('repository must be an owner/name identifier.');
+  }
+  const [owner, name] = parts;
   if (!owner || !name || owner === '.' || owner === '..' || name === '.' || name === '..') {
     throw new TypeError('repository contains an unsafe path segment.');
   }
