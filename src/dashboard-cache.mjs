@@ -111,7 +111,7 @@ function validateCompleteQueue(value, allowlistedRepositories) {
         || !Array.isArray(item.pullRequests)
         || !allowlistedRepositories.includes(item.repository)
         || seen.has(item.repository)) {
-      throw new TypeError('dashboard cache contains an incomplete or unapproved repository queue.');
+      throw new TypeError('dashboard cache contains an incomplete repository queue or a repository outside the approved allowlist.');
     }
     seen.add(item.repository);
     const pullRequests = item.pullRequests.map(pullRequest => (
