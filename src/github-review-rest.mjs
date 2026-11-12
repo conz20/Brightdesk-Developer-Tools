@@ -211,6 +211,9 @@ export function createGitHubReviewRestClient({
       response = parseIncludedResponse(result?.stdout);
     } catch (error) {
       if (error instanceof GitHubReviewRestError) throw error;
+      if (error?.kind === 'rate-limited') {
+        throw new GitHubReviewRestError('rate-limited', error.status ?? 403, error.retryAt ?? null);
+      }
       const status = statusFromError(error);
       if (status !== null) throw errorForStatus(status, error?.headers);
       throw new GitHubReviewRestError('unavailable');
