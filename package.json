@@ -12,7 +12,7 @@
   },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/doctor.mjs && node --check src/pull-request-status.mjs && node --check src/pull-request-evidence.mjs && node --check src/dashboard-history.mjs && node --check src/dashboard-refresh.mjs && node --check src/brightdesk-dashboard-history.mjs && node --check src/github-contents-adapter.mjs && node --check src/repository-allowlist.mjs && node --check src/github-readonly.mjs && node --check src/github-cli-request.mjs && node --check src/github-review-threads.mjs && node --check src/github-review-rest.mjs && node --check src/brightdesk-github.mjs && node --check src/pull-request-queue-view.mjs && node --check bin/brightdesk-dev.mjs",
+    "check": "node --check src/doctor.mjs && node --check src/pull-request-status.mjs && node --check src/pull-request-evidence.mjs && node --check src/dashboard-history.mjs && node --check src/dashboard-refresh.mjs && node --check src/brightdesk-dashboard-history.mjs && node --check src/github-contents-adapter.mjs && node --check src/repository-allowlist.mjs && node --check src/github-readonly.mjs && node --check src/github-cli-request.mjs && node --check src/github-review-threads.mjs && node --check src/github-review-rest.mjs && node --check src/github-rate-limit.mjs && node --check src/brightdesk-github.mjs && node --check src/pull-request-queue-view.mjs && node --check bin/brightdesk-dev.mjs",
     "doctor": "node bin/brightdesk-dev.mjs doctor",
     "test": "node --test"
   }
