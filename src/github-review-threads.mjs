@@ -141,7 +141,8 @@ export function createGitHubReviewThreadReader({
       let result;
       try {
         result = await run(args);
-      } catch {
+      } catch (error) {
+        if (error?.kind === 'rate-limited') throw error;
         throw new Error('GitHub GraphQL query failed; check access to the approved repository.');
       }
 
