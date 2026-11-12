@@ -280,3 +280,87 @@ test('does not allow the history adapter to be created with an empty allowlist',
     writeFile: async () => ({ sha: 'unused' })
   }), /allowlist/);
 });
+
+
+test('loads and validates shared dashboard history from the private GitHub store', async () => {
+  const record = createDashboardHistoryRecord(input());
+  const stored = {
+    schemaVersion: 1,
+    repository: record.repository,
+    pullRequestNumber: record.pullRequestNumber,
+    snapshots: [record]
+  };
+  const reads = [];
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async location => {
+      reads.push(location);
+      return { content: JSON.stringify(stored), sha: 'history-blob-sha' };
+    },
+    writeFile: async () => {
+      throw new Error('load must not write');
+    }
+  });
+
+  const result = await store.load({ repository: record.repository, pullRequestNumber: record.pullRequestNumber });
+  assert.deepEqual(result, stored);
+  assert.equal(reads.length, 1);
+  assert.equal(reads[0].repository, 'conz20/Brightdesk-Developer-Tools');
+  assert.equal(reads[0].branch, DASHBOARD_HISTORY_BRANCH);
+  assert.equal(reads[0].path, '.brightdesk/dashboard-history/conz20/Brightdesk-Developer-Tools/pull-7.json');
+});
+
+test('returns null when no GitHub dashboard history exists for the requested PR', async () => {
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => null,
+    writeFile: async () => { throw new Error('load must not write'); }
+  });
+  const result = await store.load({ repository: 'conz20/Brightdesk-Pages', pullRequestNumber: 9 });
+  assert.equal(result, null);
+});
+
+test('refuses to load history for repositories outside the current allowlist', async () => {
+  let reads = 0;
+  const store = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => { reads += 1; return null; },
+    writeFile: async () => ({ sha: 'unused' })
+  });
+  await assert.rejects(
+    () => store.load({ repository: 'someone/else', pullRequestNumber: 1 }),
+    /allowlist/
+  );
+  assert.equal(reads, 0);
+});
+
+test('rejects malformed or mismatched GitHub history when loading', async () => {
+  const record = createDashboardHistoryRecord(input());
+  const malformedStore = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => ({ content: '{bad json', sha: 'history-blob-sha' }),
+    writeFile: async () => { throw new Error('load must not write'); }
+  });
+  await assert.rejects(
+    () => malformedStore.load({ repository: record.repository, pullRequestNumber: record.pullRequestNumber }),
+    /valid JSON/
+  );
+
+  const mismatchedStore = createGitHubDashboardHistoryStore({
+    allowlistedRepositories: allowlist,
+    readFile: async () => ({
+      content: JSON.stringify({
+        schemaVersion: 1,
+        repository: 'conz20/Brightdesk-Pages',
+        pullRequestNumber: 2,
+        snapshots: [record]
+      }),
+      sha: 'history-blob-sha'
+    }),
+    writeFile: async () => { throw new Error('load must not write'); }
+  });
+  await assert.rejects(
+    () => mismatchedStore.load({ repository: record.repository, pullRequestNumber: record.pullRequestNumber }),
+    /does not match/
+  );
+});
