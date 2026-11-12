@@ -94,3 +94,32 @@ test('validates the injected clock and runner', () => {
   assert.throws(() => createGitHubRateLimitAwareRunner({ run: null }), /run must be a function/);
   assert.throws(() => createGitHubRateLimitAwareRunner({ now: 'not-a-clock', run: async () => ({}) }), /now must be a function/);
 });
+
+
+test('reads the GraphQL rateLimit field and blocks follow-up calls until resetAt', async () => {
+  let now = 1_800_000_000_000;
+  let calls = 0;
+  const resetAt = new Date(1_800_000_060_000).toISOString();
+  const runner = createGitHubRateLimitAwareRunner({
+    now: () => now,
+    run: async () => {
+      calls += 1;
+      return {
+        stdout: JSON.stringify({
+          data: { rateLimit: { remaining: 0, resetAt } },
+          errors: []
+        })
+      };
+    }
+  });
+
+  await runner(['api', 'graphql']);
+  await assert.rejects(
+    () => runner(['api', 'repos/conz20/Brightdesk-Pages/pulls']),
+    error => error.kind === 'rate-limited' && error.retryAt === 1_800_000_060
+  );
+  assert.equal(calls, 1);
+  now = 1_800_000_060_000;
+  await runner(['api', 'repos/conz20/Brightdesk-Pages/pulls']);
+  assert.equal(calls, 2);
+});
