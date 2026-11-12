@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import {
+  parseRepositoryAllowlist,
+  validateRepositoryAllowlist,
+  getAllowedRepositoryNames
+} from '../src/repository-allowlist.mjs';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const inventoryPath = path.join(root, '..', 'config', 'repository-allowlist.json');
+const rawInventory = fs.readFileSync(inventoryPath, 'utf8');
+const currentInventory = parseRepositoryAllowlist(rawInventory);
+
+test('records the current 26 private Brightdesk repositories without making 26 a code limit', () => {
+  assert.equal(currentInventory.repositories.length, 26);
+  assert.equal(getAllowedRepositoryNames(currentInventory).length, 26);
+  assert.equal(currentInventory.repositories.every(item => item.visibility === 'private'), true);
+});
+
+test('keeps exactly the ten approved customer products separate from engineering repositories', () => {
+  const products = currentInventory.repositories
+    .filter(item => item.role === 'application')
+    .map(item => item.productName)
+    .sort();
+  assert.deepEqual(products, [
+    'Database', 'Decks', 'Forms', 'Lists', 'Notes',
+    'Pages', 'Planner', 'Sheets', 'To Do', 'Workspace'
+  ]);
+  assert.equal(currentInventory.repositories.filter(item => item.role === 'suite').length, 1);
+  assert.equal(currentInventory.repositories.filter(item => item.role === 'ai').length, 1);
+  assert.equal(currentInventory.repositories.filter(item => item.role === 'engineering').length, 14);
+});
+
+test('rejects repositories outside the approved owner namespace', () => {
+  const altered = structuredClone(currentInventory);
+  altered.repositories[0].fullName = 'someone/Brightdesk-suite';
+  assert.throws(() => validateRepositoryAllowlist(altered), /approved owner/);
+});
+
+test('rejects duplicate repository names regardless of case', () => {
+  const altered = structuredClone(currentInventory);
+  altered.repositories.push({ ...altered.repositories[0], fullName: altered.repositories[0].fullName.toUpperCase() });
+  assert.throws(() => validateRepositoryAllowlist(altered), /duplicate repository/);
+});
+
+test('rejects a product set that is missing one of the ten approved applications', () => {
+  const altered = structuredClone(currentInventory);
+  altered.repositories = altered.repositories.filter(item => item.productName !== 'To Do');
+  assert.throws(() => validateRepositoryAllowlist(altered), /exactly the ten approved customer products/);
+});
+
+test('rejects extra customer products', () => {
+  const altered = structuredClone(currentInventory);
+  altered.repositories.push({
+    fullName: 'conz20/Brightdesk-Mail',
+    role: 'application',
+    productName: 'Mail',
+    visibility: 'private'
+  });
+  assert.throws(() => validateRepositoryAllowlist(altered), /exactly the ten approved customer products/);
+});
+
+test('rejects public or unclassified repositories', () => {
+  const publicRepo = structuredClone(currentInventory);
+  publicRepo.repositories[0].visibility = 'public';
+  assert.throws(() => validateRepositoryAllowlist(publicRepo), /must be private/);
+
+  const unclassified = structuredClone(currentInventory);
+  unclassified.repositories[0].role = 'misc';
+  assert.throws(() => validateRepositoryAllowlist(unclassified), /unsupported repository role/);
+});
+
+test('rejects malformed inventory JSON with a useful error', () => {
+  assert.throws(() => parseRepositoryAllowlist('{broken'), /valid JSON/);
+});
