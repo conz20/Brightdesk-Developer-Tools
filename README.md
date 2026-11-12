@@ -16,7 +16,7 @@ Brightdesk desktop products and their engineering workflows target Windows 10 an
 
 Develop changes on a feature branch and review them through a pull request. Keep implementation, tests and documentation aligned. Do not merge unverified changes or bypass required checks. Mark work complete only after the relevant current commit has passed its required verification.
 
-> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, sequential refresh coordinator, rate-limit circuit breaker and explicit `brightdesk-dev prs --refresh-history` command are implemented. Exact-head GitHub Actions run [43199895186](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43199895186) passed **150 tests, 0 failures, 0 skips** on Node.js 24.22.2. Live authentication against the owner's local `gh` session remains untested.
+> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Exact-head GitHub Actions run [43200790133](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43200790133) passed **156 tests, 0 failures, 0 skips** on Node.js 24.22.2. Live authentication against the owner's local `gh` session remains untested.
 
 ## Implemented foundation
 
@@ -29,6 +29,7 @@ Develop changes on a feature branch and review them through a pull request. Keep
 - The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
 - `createGitHubDashboardHistoryStore(...)` validates, loads and appends approved history records. Reads validate schema and repository/PR identity; writes suppress unchanged refreshes, retain bounded snapshots and use the current GitHub blob SHA.
+- `src/dashboard-history-view.mjs` reads the latest saved snapshot for each open PR through the GitHub history store. It returns only status/count metadata, does not request PR comments or diffs, and stops further history reads when the shared rate-limit circuit breaker activates.
 - `src/dashboard-refresh.mjs` coordinates a complete portfolio queue, per-PR evidence inspection, deterministic classification and sequential GitHub history writes. It rejects a changed PR head, skips incomplete evidence, and never persists zero-filled summaries for drafts, conflicts or uninspected PRs. It stops further requests when GitHub's shared rate-limit guard activates, reports a safe retry time and is connected to the explicit `brightdesk-dev prs --refresh-history` command. No live history refresh has yet been run with the owner's authenticated local GitHub CLI.
 - `src/github-contents-adapter.mjs` connects the history store to the installed GitHub CLI. It invokes `gh api` without a shell, checks that the dedicated branch exists, reads and writes only canonical allowlisted history paths in the private `Brightdesk-Developer-Tools` repository, validates base64 content and blob SHAs, and surfaces write conflicts rather than retrying or overwriting silently.
 - `src/brightdesk-dashboard-history.mjs` loads `config/repository-allowlist.json` and composes the validated allowlist, GitHub Contents adapter and history store into one ready-to-use factory. The private `dashboard-history` branch exists. The store can read and write validated metadata records there; no live PR history records have been saved yet.
@@ -58,6 +59,9 @@ npm test
 npm run doctor
 node bin/brightdesk-dev.mjs prs
 node bin/brightdesk-dev.mjs prs --json
+node bin/brightdesk-dev.mjs prs --history
+node bin/brightdesk-dev.mjs prs --history --json
+node bin/brightdesk-dev.mjs prs --refresh-history
 ~~~
 
 To inspect another project:
@@ -73,7 +77,7 @@ The JSON report includes the inspected path, operating system, actual and requir
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store and shared rate-limit circuit breaker are implemented. `brightdesk-dev prs` is read-only; `brightdesk-dev prs --refresh-history` is the explicit command to inspect PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. The history store can also retrieve validated snapshots from that branch. Both paths are covered by tests, but live authenticated `gh` reads/writes have not yet been performed. No live PR history records have been saved. Remaining work is the accessible local portfolio/repository/detail interface, a disposable local cache, and live/cross-platform authentication smoke tests.
+The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer and shared rate-limit circuit breaker are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from private GitHub storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. Both history paths are covered by tests, but live authenticated `gh` reads/writes have not yet been performed. No live PR history records have been saved. Remaining work is the accessible local portfolio/repository/detail interface, a disposable local cache, and live/cross-platform authentication smoke tests.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
