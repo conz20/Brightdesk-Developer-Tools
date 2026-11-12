@@ -50,7 +50,7 @@ test('reads and decodes an allowlisted history file from the dedicated branch', 
 
   assert.deepEqual(result, { content: json, sha: 'a'.repeat(40) });
   assert.equal(calls.length, 2);
-  assert.ok(calls[0].includes('git/ref/heads/dashboard-history'));
+  assert.ok(calls[0].some(arg => arg.includes('git/ref/heads/dashboard-history')));
   assert.ok(calls[1].some(arg => arg.includes('contents/.brightdesk/dashboard-history/')));
 });
 
