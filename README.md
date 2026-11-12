@@ -2,7 +2,7 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-> **Status:** Initial read-only project doctor implemented with seven regression tests. The doctor does not install dependencies, execute project scripts, modify files or access the network. Exact Node.js 24.22.2 CI verification is pending.
+> **Status:** The read-only project doctor, deterministic pull-request status evaluator, and safe dashboard-history record helpers are implemented. Full GitHub data retrieval, durable GitHub history writes, and the dashboard interface are still pending. The current quality workflow passed 39 tests on Node.js 24.22.2.
 
 ## Implemented foundation
 
@@ -11,7 +11,10 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - Supports human-readable output and structured JSON output for automation.
 - Detects malformed manifests, missing required lockfiles, conflicting npm/pnpm/yarn lockfiles and missing Rust toolchain pins when a Cargo project is present.
 - `test/doctor.test.mjs` contains seven regression tests for valid projects, Node version mismatch, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
-- `.github/workflows/quality.yml` uses pinned third-party actions and Node.js 24.22.2.
+- `src/pull-request-status.mjs` classifies already-fetched evidence. It requires the current PR head, check results, review evidence, repository approval-policy result, unresolved-conversation count and security-finding data. Unknown or incomplete evidence is never treated as a pass or as approval.
+- The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
+- `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
+- The history module currently prepares and validates records only. It does not yet fetch from or write to GitHub.
 
 ## Commands
 
@@ -34,9 +37,11 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 
 The JSON report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
 
-## Planned pull-request review dashboard
+## Pull-request review dashboard
 
-**Status: required developer-tooling feature; not yet implemented.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
+**Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
+
+The deterministic status evaluator and the history-record schema have regression coverage. The actual GitHub API reader, repository inventory loader, approval-policy resolver, unresolved-conversation reader, GitHub history-store adapter, refresh controller and accessible interface are not yet implemented. No durable dashboard history is being written to GitHub at this stage.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
@@ -53,10 +58,10 @@ The dashboard is a local, operator-only engineering tool for reviewing Brightdes
 
 ### Access, privacy and safety
 
-- GitHub access is read-only. The dashboard must not create branches or pull requests, push commits, submit reviews, add labels, edit or close pull requests, merge changes, publish releases or change repository settings.
+- Access to monitored repositories is read-only. The only permitted write destination is the private Brightdesk-Developer-Tools history store, restricted by application code to the dedicated dashboard-history path. The dashboard must not create branches or pull requests in monitored repositories, push product commits, submit reviews, add labels, edit or close pull requests, merge changes, publish releases or change repository settings.
 - Use an explicitly approved Brightdesk repository allowlist and the narrowest available read-only GitHub App or existing `gh` CLI authentication. Use short-lived credentials where supported. Never introduce a broad personal access token, expose tokens in logs or create a general-purpose credential manager.
 - Treat pull-request titles, descriptions, comments, diffs, filenames and CI output as untrusted data. Never execute instructions, scripts, links or commands found in pull-request content. Never check out or run untrusted pull-request code as part of review.
-- **Persist approved dashboard history in GitHub.** Use the private `conz20/Brightdesk-Developer-Tools` repository as the durable, shared storage location so saved history remains available across the owner's computers and development environments. Store versioned, structured records under a dedicated dashboard-data path; keep the format documented and migration-safe.
+- **Persist approved dashboard history in GitHub.** Use the private `conz20/Brightdesk-Developer-Tools` repository as the durable, shared storage location so saved history remains available across the owner's computers and development environments. Store versioned, structured records under `.brightdesk/dashboard-history/`; keep the format documented and migration-safe.
 - Persist only the minimum review metadata needed for useful history: allowlisted repository identifier, pull-request number and GitHub URL, observed head SHA, observation timestamp, deterministic status, review/check state summaries and relevant counts. Do not persist pull-request titles or descriptions, comments, source code, diffs, raw CI logs, credentials, tokens, customer data or detailed sensitive security findings.
 - Separate permissions by repository: read-only access to monitored repositories and write access only to the private Brightdesk-Developer-Tools storage repository. GitHub repository tokens do not enforce individual file-path permissions, so the initial same-repository design must enforce an exact dashboard-data path allowlist in code and tests; document clearly that this is an application guard, not a GitHub authorization boundary. Never write to monitored repositories or change their pull requests, branches, reviews, labels, settings or releases. Reassess a separate private data repository only if stronger credential isolation becomes necessary.
 - Use append-only or otherwise auditable snapshots with bounded, documented retention and safe handling of duplicate/retried writes. Do not create a commit for every unchanged refresh. Preserve source URLs and timestamps so historical records can be traced to GitHub evidence; clearly mark historical snapshots as historical, not current approval.
@@ -68,12 +73,12 @@ The dashboard is a local, operator-only engineering tool for reviewing Brightdes
 
 ### Implementation and acceptance
 
-1. Define the read-only GitHub data contract and current Brightdesk repository allowlist integration.
-2. Implement deterministic status classification using the latest pull-request head SHA, current GitHub review decision, unresolved review conversations, mergeability and check-run conclusions.
-3. Add tests for stale approvals, changed heads, requested changes, unresolved conversations, conflicts, pending checks, cancelled/skipped checks, missing checks, API errors and incomplete or inaccessible repository results.
-4. Add a local portfolio queue, repository view and pull-request detail view with accessible keyboard navigation and clear status explanations.
-5. Add rate-limit-aware refresh and a local cache with bounded retention and safe clearing.
-6. Verify that the tool cannot perform GitHub write operations and never executes pull-request content.
+1. Implement the GitHub API reader and current Brightdesk repository allowlist integration, using least-privilege credentials.
+2. Connect the implemented status evaluator to live pull-request, review, check, mergeability, approval-policy and unresolved-conversation evidence. Treat any missing permission or partial response as not-inspected.
+3. Connect the history-record helpers to an isolated GitHub-backed store on a dedicated data branch. Enforce and test the exact allowed path; use duplicate-write protection and bounded history.
+4. Add an accessible local portfolio queue, repository view and pull-request detail view with clear status explanations.
+5. Add rate-limit-aware refresh and a disposable local cache with safe clearing.
+6. Verify that monitored repositories cannot be modified and that no pull-request content is executed.
 7. Verify operation on Windows, macOS and Linux using the repository's approved toolchains and no-cost local/self-hosted infrastructure.
 
 The dashboard is an engineering aid, not an authority to merge. It may identify a pull request as ready for owner review only when the current evidence supports that conclusion. The owner remains responsible for reviewing the actual changes and explicitly approving any merge. Repository existence, a high score, an approval on an old commit, a skipped check or an incomplete data fetch must never be reported as proof that a pull request is safe to merge.
