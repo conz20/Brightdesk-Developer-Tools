@@ -4,6 +4,7 @@ import {
   createBrightdeskGitHubReadOnlyClient,
   createBrightdeskGitHubReviewThreadReader,
   createBrightdeskGitHubReviewRestClient,
+  createBrightdeskPullRequestEvidenceReader,
   loadBrightdeskGitHubRepositoryNames
 } from '../src/brightdesk-github.mjs';
 import { GitHubReadError } from '../src/github-readonly.mjs';
@@ -136,4 +137,44 @@ test('connects the PR evidence REST reader to the checked-in Brightdesk allowlis
   assert.ok(calls[0].includes('--method'));
   assert.ok(calls[0].includes('GET'));
   assert.ok(calls[0].some(value => value.endsWith('/pulls/12')));
+});
+
+test('connects the current-head evidence inspector to the approved GitHub readers', async () => {
+  const { run: restRun } = fakeRunner([{
+    stdout: httpResponse({
+      number: 12,
+      state: 'open',
+      html_url: 'https://github.com/conz20/Brightdesk-Pages/pull/12',
+      draft: false,
+      mergeable: true,
+      head: { sha: 'a'.repeat(40) },
+      base: { ref: 'main' }
+    })
+  }]);
+  const restClient = createBrightdeskGitHubReviewRestClient({ run: restRun });
+  const threadResponse = {
+    data: {
+      repository: {
+        pullRequest: {
+          reviewThreads: {
+            nodes: [],
+            pageInfo: { hasNextPage: false, endCursor: null }
+          }
+        }
+      }
+    }
+  };
+  const { run: threadRun } = fakeRunner([{ stdout: JSON.stringify(threadResponse) }]);
+  const threadReader = createBrightdeskGitHubReviewThreadReader({ run: threadRun });
+  const reader = createBrightdeskPullRequestEvidenceReader({ restClient, reviewThreadReader: threadReader });
+  const result = await reader.inspect({
+    repository: 'conz20/Brightdesk-Pages',
+    number: 12,
+    url: 'https://github.com/conz20/Brightdesk-Pages/pull/12',
+    headSha: 'a'.repeat(40)
+  });
+
+  assert.equal(result.headSha, 'a'.repeat(40));
+  assert.equal(result.mergeable, true);
+  assert.ok(result.checks);
 });
