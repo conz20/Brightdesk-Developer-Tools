@@ -157,7 +157,7 @@ test('maps access and rate-limit errors to safe structured failures', async () =
 test('does not accept malformed list responses or silently truncate paginated results', async () => {
   const malformed = fakeRunner([{ stdout: httpResponse({ unexpected: true }) }]);
   const malformedClient = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run: malformed.run });
-  await assert.rejects(() => malformedClient.listReviews(repository, 2), /invalid GitHub list response/);
+  await assert.rejects(() => malformedClient.listReviews(repository, 2), /invalid or incomplete response/);
 
   const fullPage = Array.from({ length: 100 }, (_, index) => ({ id: index + 1, state: 'APPROVED' }));
   const limited = fakeRunner([{ stdout: httpResponse(fullPage) }]);
