@@ -1,0 +1,38 @@
+import {
+  getAllowedRepositoryNames
+} from './repository-allowlist.mjs';
+import {
+  loadBrightdeskRepositoryAllowlist
+} from './brightdesk-dashboard-history.mjs';
+import { createGitHubReadOnlyClient } from './github-readonly.mjs';
+import { createGitHubCliReadOnlyRequest } from './github-cli-request.mjs';
+
+/**
+ * Return the validated repository names from the current checked-in allowlist.
+ * The list is data-driven; no fixed repository count is embedded here.
+ */
+export function loadBrightdeskGitHubRepositoryNames() {
+  const inventory = loadBrightdeskRepositoryAllowlist();
+  return getAllowedRepositoryNames(inventory);
+}
+
+/**
+ * Create the live read-only pull-request queue client for Brightdesk.
+ * It uses the checked-in private repository allowlist and local gh CLI auth.
+ * The client exposes only GET requests to the approved open-PR queue endpoint.
+ */
+export function createBrightdeskGitHubReadOnlyClient({
+  run,
+  maxPages
+} = {}) {
+  const allowlistedRepositories = loadBrightdeskGitHubRepositoryNames();
+  const requestOptions = { allowlistedRepositories };
+  if (run !== undefined) requestOptions.run = run;
+
+  const request = createGitHubCliReadOnlyRequest(requestOptions);
+  return createGitHubReadOnlyClient({
+    allowlistedRepositories,
+    request,
+    ...(maxPages === undefined ? {} : { maxPages })
+  });
+}
