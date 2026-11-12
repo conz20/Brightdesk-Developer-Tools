@@ -4,6 +4,7 @@ import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEviden
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
 import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
 import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
+import { loadDashboardHistoryView } from '../src/dashboard-history-view.mjs';
 import { runGitHubCli } from '../src/github-cli-request.mjs';
 import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
 
@@ -13,12 +14,13 @@ function usage() {
     '',
     'Usage:',
     '  brightdesk-dev doctor [--root PATH] [--json]',
-    '  brightdesk-dev prs [--json] [--refresh-history]',
+    '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
+    'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.'
   ].join('\n');
 }
@@ -61,13 +63,14 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
-  const allowed = new Set(['--json', '--refresh-history']);
+  const allowed = new Set(['--json', '--history', '--refresh-history']);
   const valid = options.every(option => allowed.has(option))
     && new Set(options).size === options.length;
   const json = options.includes('--json');
   const refreshHistory = options.includes('--refresh-history');
-  if (!valid) {
-    console.error('The prs command accepts --json and --refresh-history once each.');
+  const showHistory = options.includes('--history');
+  if (!valid || (refreshHistory && showHistory)) {
+    console.error('The prs command accepts --json, --history or --refresh-history; history modes cannot be combined.');
     console.error(usage());
     process.exitCode = 2;
   } else {
@@ -101,6 +104,42 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
             lines.push('  Paused by GitHub rate limit.');
             if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
           } else if (item.reason) lines.push('  Not saved: ' + item.reason);
+        }
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
+        if (!result.complete) process.exitCode = 1;
+      } else if (showHistory) {
+        const result = await loadDashboardHistoryView({
+          queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
+          historyStore: createBrightdeskDashboardHistoryStore({ run: githubRun })
+        });
+        const lines = [
+          'Brightdesk saved pull-request history',
+          'History read complete: ' + (result.complete ? 'yes' : 'no'),
+          'PR histories checked: ' + result.checked,
+          ''
+        ];
+        if (result.reason === 'rate-limited') {
+          lines.push('GitHub rate limit reached.');
+          if (Number.isSafeInteger(result.retryAt)) {
+            lines.push('Retry after: ' + new Date(result.retryAt * 1000).toISOString());
+          }
+          lines.push('');
+        }
+        for (const item of result.items) {
+          lines.push(item.repository + ' #' + item.pullRequestNumber);
+          if (item.historyStatus === 'loaded') {
+            lines.push('  Latest saved status: ' + item.latest.status);
+            lines.push('  Observed: ' + item.latest.observedAt);
+            lines.push('  Saved snapshots: ' + item.snapshotCount);
+          } else if (item.historyStatus === 'not-recorded') {
+            lines.push('  No saved history yet.');
+          } else if (item.historyStatus === 'rate-limited') {
+            lines.push('  Paused by GitHub rate limit.');
+            if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
+          } else {
+            lines.push('  Saved history unavailable.');
+          }
+          lines.push('');
         }
         console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
         if (!result.complete) process.exitCode = 1;
