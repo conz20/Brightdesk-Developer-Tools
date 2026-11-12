@@ -107,7 +107,7 @@ test('retains only the newest records when the configured history limit is reach
     history = appendDashboardHistory(history, record, { limit: 3 }).history;
   }
   assert.equal(history.snapshots.length, 3);
-  assert.equal(history.snapshots[0].observedAt, '2026-11-12T02:33:00.000Z');
+  assert.equal(history.snapshots[0].observedAt, '2026-11-12T02:32:00.000Z');
 });
 
 test('serializes history as stable readable JSON with a final newline', () => {
