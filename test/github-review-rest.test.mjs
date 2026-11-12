@@ -168,3 +168,15 @@ test('does not accept malformed list responses or silently truncate paginated re
   });
   await assert.rejects(() => limitedClient.listReviews(repository, 2), /page limit/);
 });
+
+test('returns null when classic branch protection is not configured', async () => {
+  const { run, calls } = fakeRunner([
+    { error: Object.assign(new Error('not protected'), { status: 404 }) }
+  ]);
+  const client = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run });
+  const result = await client.getBranchProtection(repository, 'main');
+
+  assert.equal(result, null);
+  assert.ok(calls[0].some(value => value.endsWith('/branches/main/protection')));
+  assert.ok(calls[0].includes('GET'));
+});
