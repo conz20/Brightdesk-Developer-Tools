@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   quality:
-    name: Verify read-only repository diagnostics
+    name: Verify Brightdesk developer tools
     runs-on: [self-hosted, macOS, ARM64]
     steps:
       - name: Check out Brightdesk Developer Tools
@@ -26,9 +26,9 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verify the required Node.js runtime
         run: npm run check:node
-      - name: Check CLI and diagnostic syntax
+      - name: Check CLI and implementation syntax
         run: npm run check
-      - name: Run doctor regression tests
+      - name: Run developer-tool regression tests
         run: npm test
       - name: Verify JSON diagnostic output
         run: node bin/brightdesk-dev.mjs doctor --root . --json > doctor-report.json

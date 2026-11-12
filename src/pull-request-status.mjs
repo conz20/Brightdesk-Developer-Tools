@@ -31,7 +31,7 @@ function latestReviews(reviews) {
 }
 
 function inspectChecks(checks) {
-  if (!Array.isArray(checks) || checks.length === 0) {
+  if (checks.length === 0) {
     return { state: 'not-run', total: 0, passed: 0, pending: 0, blocked: 0, reasons: [] };
   }
 
@@ -77,11 +77,13 @@ function unresolvedHighFindings(findings) {
 }
 
 /**
- * Classify a pull request using a single, already-fetched evidence snapshot.
- * This function is deterministic and performs no I/O, network access or writes.
+ * Classify one already-fetched pull-request evidence snapshot.
+ * No I/O, network access or writes occur in this function.
  *
  * Required inputs: headSha, mergeable, checks, reviews,
- * unresolvedConversations and securityFindings.
+ * approvalRequirementSatisfied, unresolvedConversations and securityFindings.
+ * approvalRequirementSatisfied must come from current repository review-policy
+ * evidence; an individual approval is not a substitute for that evidence.
  */
 export function classifyPullRequest(snapshot = {}) {
   const headSha = text(snapshot.headSha) || null;
@@ -91,6 +93,9 @@ export function classifyPullRequest(snapshot = {}) {
     reasons,
     checkSummary: { total: 0, passed: 0, pending: 0, blocked: 0 },
     reviewSummary: { currentApprovals: 0, staleApprovals: 0, currentChangesRequested: 0, currentComments: 0 },
+    approvalRequirementSatisfied: typeof snapshot.approvalRequirementSatisfied === 'boolean'
+      ? snapshot.approvalRequirementSatisfied
+      : null,
     unresolvedConversations: Number.isInteger(snapshot.unresolvedConversations) ? snapshot.unresolvedConversations : null,
     unresolvedHighSeverityFindings: Array.isArray(snapshot.securityFindings) ? unresolvedHighFindings(snapshot.securityFindings) : null
   };
@@ -104,7 +109,9 @@ export function classifyPullRequest(snapshot = {}) {
   if (snapshot.draft === true) return { ...base, status: 'draft' };
   if (snapshot.mergeable === false) return { ...base, status: 'conflicted', reasons: ['merge-conflict'] };
   if (snapshot.mergeable !== true) return notInspected('mergeability-unknown');
+  if (!Array.isArray(snapshot.checks)) return notInspected('checks-not-loaded');
   if (!Array.isArray(snapshot.reviews)) return notInspected('reviews-not-loaded');
+  if (typeof snapshot.approvalRequirementSatisfied !== 'boolean') return notInspected('approval-policy-not-loaded');
   if (!Number.isInteger(snapshot.unresolvedConversations) || snapshot.unresolvedConversations < 0) {
     return notInspected('review-conversations-not-loaded');
   }
@@ -124,11 +131,12 @@ export function classifyPullRequest(snapshot = {}) {
   const currentApprovals = currentReviews.filter(review => review.state === 'APPROVED').length;
   const currentChangesRequested = currentReviews.filter(review => review.state === 'CHANGES_REQUESTED').length;
   const currentComments = currentReviews.filter(review => review.state === 'COMMENTED').length;
-  const staleApprovals = normalizedReviews.filter(review => review.state === 'APPROVED' && review.commitId !== headSha).length;
+  const staleApprovals = latest.filter(review => review.state === 'APPROVED' && review.commitId !== headSha).length;
 
   base.reviewSummary = { currentApprovals, staleApprovals, currentChangesRequested, currentComments };
   if (staleApprovals > 0) reasons.push('stale-approval');
   if (currentChangesRequested > 0) reasons.push('changes-requested');
+  if (!snapshot.approvalRequirementSatisfied) reasons.push('approval-requirement-unmet');
   if (snapshot.unresolvedConversations > 0) reasons.push('unresolved-conversations');
   if (base.unresolvedHighSeverityFindings > 0) reasons.push('unresolved-high-severity-finding');
   reasons.push(...checks.reasons);
@@ -147,7 +155,7 @@ export function classifyPullRequest(snapshot = {}) {
     reasons.push('checks-not-run');
     return { ...base, status: 'ci-not-run', reasons: [...new Set(reasons)] };
   }
-  if (currentApprovals === 0) {
+  if (!snapshot.approvalRequirementSatisfied) {
     return {
       ...base,
       status: currentComments > 0 ? 'reviewable' : 'waiting-for-review',

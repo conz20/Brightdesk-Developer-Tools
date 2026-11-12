@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Read-only cross-platform diagnostics for Brightdesk development repositories.",
+  "description": "Read-only cross-platform diagnostics and deterministic pull-request review logic for Brightdesk development repositories.",
   "engines": { "node": "24.22.2" },
   "bin": { "brightdesk-dev": "./bin/brightdesk-dev.mjs" },
   "scripts": {
     "check:node": "node scripts/check-node-version.mjs",
-    "check": "node --check src/doctor.mjs && node --check bin/brightdesk-dev.mjs",
+    "check": "node --check src/doctor.mjs && node --check src/pull-request-status.mjs && node --check bin/brightdesk-dev.mjs",
     "doctor": "node bin/brightdesk-dev.mjs doctor",
     "test": "node --test"
   }
