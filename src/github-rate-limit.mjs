@@ -8,12 +8,14 @@ function readHeader(headers, name) {
 
 function inspectRateLimit(value) {
   const headers = value?.headers ?? {};
-  const status = Number.isInteger(value?.status) ? value.status : null;
   const raw = [
     typeof value?.stdout === 'string' ? value.stdout : '',
     typeof value?.stderr === 'string' ? value.stderr : '',
     typeof value?.message === 'string' ? value.message : ''
   ].join('\n');
+  const status = Number.isInteger(value?.status)
+    ? value.status
+    : Number(raw.match(/^HTTP\/\S+\s+(\d{3})/im)?.[1] ?? NaN);
   const remaining = readHeader(headers, 'x-ratelimit-remaining')
     ?? raw.match(/x-ratelimit-remaining\s*:\s*(\d+)/i)?.[1]
     ?? null;
@@ -26,7 +28,7 @@ function inspectRateLimit(value) {
   const rateLimitMessage = /rate.?limit|secondary rate limit/i.test(raw);
   const limited = status === 429
     || (status === 403 && (remaining === '0' || rateLimitMessage))
-    || (remaining === '0' && rateLimitMessage);
+    || remaining === '0';
 
   return { limited, reset, retryAfter, status };
 }
