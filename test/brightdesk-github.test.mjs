@@ -175,6 +175,6 @@ test('connects the current-head evidence inspector to the approved GitHub reader
   });
 
   assert.equal(result.headSha, 'a'.repeat(40));
-  assert.equal(result.mergeable, true);
-  assert.ok(result.checks);
+  assert.equal(result.mergeable, false);
+  assert.equal(Object.hasOwn(result, 'checks'), false);
 });
