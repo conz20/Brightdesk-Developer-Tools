@@ -121,3 +121,37 @@ test('a newer current-head review supersedes an older approval from the same rev
   assert.equal(result.reviewSummary.staleApprovals, 0);
   assert.ok(!result.reasons.includes('stale-approval'));
 });
+
+
+test('does not accept a successful conclusion when the check status is unknown', () => {
+  const result = classifyPullRequest(snapshot({
+    checks: [{ name: 'quality', status: 'unknown-state', conclusion: 'success' }]
+  }));
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('check-state-unknown'));
+});
+
+test('does not treat a completed check without a conclusion as passing', () => {
+  const result = classifyPullRequest(snapshot({
+    checks: [{ name: 'quality', status: 'completed', conclusion: null }]
+  }));
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('check-result-unknown'));
+});
+
+test('resolved or dismissed high-severity findings do not block review', () => {
+  for (const finding of [
+    { severity: 'high', state: 'resolved' },
+    { severity: 'high', state: 'dismissed' },
+    { severity: 'critical', state: 'fixed' }
+  ]) {
+    const result = classifyPullRequest(snapshot({ securityFindings: [finding] }));
+    assert.equal(result.status, 'ready-for-owner-review');
+  }
+});
+
+test('malformed security findings make the snapshot incomplete', () => {
+  const result = classifyPullRequest(snapshot({ securityFindings: [{}] }));
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('security-findings-invalid'));
+});
