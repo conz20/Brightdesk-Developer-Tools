@@ -166,7 +166,7 @@ test('does not accept malformed list responses or silently truncate paginated re
     run: limited.run,
     maxPages: 1
   });
-  await assert.rejects(() => limitedClient.listReviews(repository, 2), /page limit/);
+  await assert.rejects(() => limitedClient.listReviews(repository, 2), /pagination exceeded the configured safety limit/);
 });
 
 test('returns null when classic branch protection is not configured', async () => {
