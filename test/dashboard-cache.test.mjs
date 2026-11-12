@@ -107,7 +107,7 @@ test('stores only the allowlisted minimal open-PR metadata and reads it back', a
   assert.equal(Object.hasOwn(loaded.data.pullRequests[0], 'diff'), false);
 
   const info = await fs.stat(path.join(directory, 'pull-request-queue.json'));
-  assert.equal((info.mode & 0o777), 0o600);
+  if (process.platform !== 'win32') assert.equal((info.mode & 0o777), 0o600);
 });
 
 test('does not cache incomplete repository inventories', async t => {
@@ -179,7 +179,15 @@ test('refuses a symbolic-link cache file without touching its target', async t =
   await fs.mkdir(directory);
   const target = path.join(parent, 'outside.json');
   await fs.writeFile(target, '{"keep":true}\n');
-  await fs.symlink(target, path.join(directory, 'pull-request-queue.json'));
+  try {
+    await fs.symlink(target, path.join(directory, 'pull-request-queue.json'));
+  } catch (error) {
+    if (process.platform === 'win32' && ['EPERM', 'EACCES', 'ENOTSUP', 'UNKNOWN'].includes(error?.code)) {
+      t.skip('The Windows account does not permit creating symbolic links.');
+      return;
+    }
+    throw error;
+  }
 
   const cache = createDashboardCache({
     directory,
