@@ -2,6 +2,20 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
+## Repository purpose and scope
+
+This repository contains operator-facing engineering tools: repository diagnostics, safe development utilities, reusable developer templates and command-line support. It helps keep Brightdesk development reproducible without replacing the build, test or release authority of any product repository.
+
+This is engineering tooling only. It does not add a customer product, customer-facing runtime dependency or a second AI control plane. Brightdesk-AI remains the separate private home for Brightdesk's AI development and orchestration work.
+
+## Supported platforms
+
+Brightdesk desktop products and their engineering workflows target Windows 10 and Windows 11, macOS, and Linux. This repository does not create Android, iPhone, iPad or other mobile editions. Platform support must be verified by relevant platform-specific tests; a platform label or local detection result is not proof of a successful native build.
+
+## Contribution and completion standard
+
+Develop changes on a feature branch and review them through a pull request. Keep implementation, tests and documentation aligned. Do not merge unverified changes or bypass required checks. Mark work complete only after the relevant current commit has passed its required verification.
+
 > **Status:** The read-only project doctor, deterministic pull-request status evaluator, GitHub-backed history store, restricted GitHub Contents adapter, allowlist-wired GET-only GitHub PR queue and `brightdesk-dev prs` command are implemented. The latest exact-head quality workflow passed 95 tests with 0 failures and 0 skips on Node.js 24.22.2. Live authentication against the owner's `gh` session has not yet been smoke-tested.
 
 ## Implemented foundation
