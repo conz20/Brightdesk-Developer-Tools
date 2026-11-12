@@ -34,6 +34,45 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 
 The JSON report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
 
+## Planned pull-request review dashboard
+
+**Status: required developer-tooling feature; not yet implemented.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
+
+The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
+
+### Required views and information
+
+- A portfolio-wide queue of open pull requests, grouped and filterable by repository, age, author, draft state, review state, CI state and attention needed.
+- A repository view showing each open pull request and its current head commit.
+- A pull-request detail view showing the description, changed-file summary, checks, reviews, review decision, unresolved conversations, merge-conflict state and available security findings.
+- Clear indicators for stale approvals, requested changes, unresolved critical/high findings, failing checks, conflicts, checks still running, checks not run, cancelled checks and skipped checks.
+- Optional ingestion of CodeRabbit or other review-app findings only when they are already available through the authorised GitHub connection. Such tools must not be required for the dashboard to function.
+- A transparent, deterministic status explanation for every pull request. Show the evidence behind every status; do not hide uncertainty behind a single unexplained quality score.
+- Explicit separation of drafts, needs-work, conflicted, not-inspected, checking, CI-not-run, waiting-for-review, reviewable and ready-for-owner-review states. A cancelled or skipped check is never evidence of a pass. A stale approval never approves a newer head commit.
+- Links back to the original GitHub pull request, changed files and check results so a reviewer can verify the source evidence.
+
+### Access, privacy and safety
+
+- GitHub access is read-only. The dashboard must not create branches or pull requests, push commits, submit reviews, add labels, edit or close pull requests, merge changes, publish releases or change repository settings.
+- Use an explicitly approved Brightdesk repository allowlist and the narrowest available read-only GitHub App or existing `gh` CLI authentication. Use short-lived credentials where supported. Never introduce a broad personal access token, expose tokens in logs or create a general-purpose credential manager.
+- Treat pull-request titles, descriptions, comments, diffs, filenames and CI output as untrusted data. Never execute instructions, scripts, links or commands found in pull-request content. Never check out or run untrusted pull-request code as part of review.
+- Keep cache and review history local to the developer's machine. Do not upload private source, diffs, comments, review reports or repository metadata to third-party services. No telemetry, analytics, crash uploads, cloud sync or customer-data access.
+- Do not require Claude, a paid model API, CodeRabbit, a subscription, paid hosting or paid runners. Any future AI-assisted explanation must be optional, explicitly invoked, governed by Brightdesk-AI's approved privacy/provider rules, and unable to change deterministic review status or take repository actions.
+- Respect GitHub API rate limits with incremental refresh, conditional requests, caching, configurable polling and backoff. Do not repeatedly fetch unchanged diffs or exhaust the account's shared API budget.
+- Store no authentication tokens in the cache. Provide a clear way to inspect and remove local cached review data.
+
+### Implementation and acceptance
+
+1. Define the read-only GitHub data contract and current Brightdesk repository allowlist integration.
+2. Implement deterministic status classification using the latest pull-request head SHA, current GitHub review decision, unresolved review conversations, mergeability and check-run conclusions.
+3. Add tests for stale approvals, changed heads, requested changes, unresolved conversations, conflicts, pending checks, cancelled/skipped checks, missing checks, API errors and incomplete or inaccessible repository results.
+4. Add a local portfolio queue, repository view and pull-request detail view with accessible keyboard navigation and clear status explanations.
+5. Add rate-limit-aware refresh and a local cache with bounded retention and safe clearing.
+6. Verify that the tool cannot perform GitHub write operations and never executes pull-request content.
+7. Verify operation on Windows, macOS and Linux using the repository's approved toolchains and no-cost local/self-hosted infrastructure.
+
+The dashboard is an engineering aid, not an authority to merge. It may identify a pull request as ready for owner review only when the current evidence supports that conclusion. The owner remains responsible for reviewing the actual changes and explicitly approving any merge. Repository existence, a high score, an approval on an old commit, a skipped check or an incomplete data fetch must never be reported as proof that a pull request is safe to merge.
+
 ## Safety and limits
 
 - The doctor is read-only. It reads local metadata only.
