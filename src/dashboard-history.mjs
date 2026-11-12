@@ -2,6 +2,12 @@ export const DASHBOARD_HISTORY_BRANCH = 'dashboard-history';
 const DASHBOARD_HISTORY_REPOSITORY = 'conz20/Brightdesk-Developer-Tools';
 const HISTORY_SCHEMA_VERSION = 1;
 const DEFAULT_HISTORY_LIMIT = 100;
+const MAX_HISTORY_LIMIT = 100;
+const HISTORY_RECORD_KEYS = [
+  'schemaVersion', 'repository', 'pullRequestNumber', 'pullRequestUrl', 'headSha',
+  'observedAt', 'status', 'checks', 'reviews', 'unresolvedConversations',
+  'unresolvedHighSeverityFindings'
+];
 const ALLOWED_STATUSES = new Set([
   'draft',
   'needs-work',
@@ -138,15 +144,39 @@ function validateHistory(history, record) {
   if (history.repository !== record.repository || history.pullRequestNumber !== record.pullRequestNumber) {
     throw new Error('history does not match the repository and pull request.');
   }
+  validateRepository(history.repository);
+  requireCount(history.pullRequestNumber, 'history.pullRequestNumber');
+  if (history.pullRequestNumber < 1) {
+    throw new TypeError('history.pullRequestNumber must be greater than zero.');
+  }
   if (!Array.isArray(history.snapshots)) {
     throw new TypeError('history snapshots must be an array.');
   }
+  if (history.snapshots.length > MAX_HISTORY_LIMIT) {
+    throw new TypeError('history must contain between 1 and 100 snapshots.');
+  }
+
+  let previousTimestamp = -1;
   for (const snapshot of history.snapshots) {
     if (!snapshot || snapshot.schemaVersion !== HISTORY_SCHEMA_VERSION
         || snapshot.repository !== history.repository
         || snapshot.pullRequestNumber !== history.pullRequestNumber) {
       throw new TypeError('history contains a mismatched snapshot.');
     }
+    const keys = Object.keys(snapshot).sort();
+    const expectedKeys = [...HISTORY_RECORD_KEYS].sort();
+    if (JSON.stringify(keys) !== JSON.stringify(expectedKeys)) {
+      throw new TypeError('history snapshot contains unsupported or sensitive fields.');
+    }
+    createDashboardHistoryRecord({
+      ...snapshot,
+      allowlistedRepositories: [history.repository]
+    });
+    const timestamp = Date.parse(snapshot.observedAt);
+    if (!Number.isFinite(timestamp) || timestamp <= previousTimestamp) {
+      throw new TypeError('history snapshot timestamps must be valid and strictly increasing.');
+    }
+    previousTimestamp = timestamp;
   }
 }
 
@@ -156,8 +186,8 @@ export function appendDashboardHistory(history, record, { limit = DEFAULT_HISTOR
     throw new TypeError('record schemaVersion is not supported.');
   }
   requireCount(limit, 'limit');
-  if (limit < 1) {
-    throw new TypeError('limit must be greater than zero.');
+  if (limit < 1 || limit > MAX_HISTORY_LIMIT) {
+    throw new TypeError('history limit must be between 1 and 100.');
   }
 
   validateHistory(history, record);
@@ -168,8 +198,8 @@ export function appendDashboardHistory(history, record, { limit = DEFAULT_HISTOR
     return { history, changed: false };
   }
 
-  if (latest && Date.parse(record.observedAt) < Date.parse(latest.observedAt)) {
-    throw new Error('record observedAt cannot be older than the latest history snapshot.');
+  if (latest && Date.parse(record.observedAt) <= Date.parse(latest.observedAt)) {
+    throw new Error('record observedAt must be later than the latest history snapshot.');
   }
 
   const next = [...snapshots, record].slice(-limit);
@@ -188,6 +218,9 @@ export function serializeDashboardHistory(history) {
   requireObject(history, 'history');
   if (history.schemaVersion !== HISTORY_SCHEMA_VERSION || !Array.isArray(history.snapshots)) {
     throw new TypeError('history is not a supported dashboard history document.');
+  }
+  if (history.snapshots.length < 1 || history.snapshots.length > MAX_HISTORY_LIMIT) {
+    throw new TypeError('history must contain between 1 and 100 snapshots.');
   }
   validateHistory(history, {
     repository: history.repository,
