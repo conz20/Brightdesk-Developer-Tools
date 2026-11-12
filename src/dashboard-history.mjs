@@ -324,7 +324,7 @@ export function createGitHubDashboardHistoryStore({
 
       const appended = appendDashboardHistory(history, record, { limit: historyLimit });
       if (!appended.changed) {
-        return { changed: false, path, branch: DASHBOARD_HISTORY_BRANCH, sha };
+        return { changed: false, repository: storageRepository, path, branch: DASHBOARD_HISTORY_BRANCH, sha };
       }
 
       const content = serializeDashboardHistory(appended.history);
@@ -339,6 +339,7 @@ export function createGitHubDashboardHistoryStore({
 
       return {
         changed: true,
+        repository: storageRepository,
         path,
         branch: DASHBOARD_HISTORY_BRANCH,
         sha: saved.sha
