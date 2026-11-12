@@ -122,3 +122,25 @@ test('rejects malformed HTTP response headers and non-JSON response bodies', asy
     query: { state: 'open', per_page: 100, page: 1 }
   }), /JSON/);
 });
+
+
+test('returns the shared rate-limit retry time to the open-PR queue client', async () => {
+  const request = createGitHubCliReadOnlyRequest({
+    allowlistedRepositories: ['conz20/Brightdesk-Pages'],
+    run: async () => {
+      throw Object.assign(new Error('GitHub API rate limit reached'), {
+        kind: 'rate-limited',
+        status: 403,
+        retryAt: 1_800_000_060
+      });
+    }
+  });
+  const result = await request({
+    method: 'GET',
+    path: '/repos/conz20/Brightdesk-Pages/pulls',
+    query: { state: 'open', per_page: 100, page: 1 }
+  });
+  assert.equal(result.status, 403);
+  assert.equal(result.headers['x-ratelimit-remaining'], '0');
+  assert.equal(result.headers['x-ratelimit-reset'], '1800000060');
+});
