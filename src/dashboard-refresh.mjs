@@ -75,7 +75,16 @@ export async function refreshDashboardHistory({
   const queue = await queueClient.listPortfolioOpenPullRequests();
   validateQueueResult(queue);
   if (!queue.complete) {
-    return emptyResult(false, 'portfolio-incomplete');
+    const limitedRepository = Array.isArray(queue.repositories)
+      ? queue.repositories.find(item => item?.error?.kind === 'rate-limited')
+      : null;
+    const retryAt = Number.isSafeInteger(limitedRepository?.error?.retryAt)
+      ? limitedRepository.error.retryAt
+      : undefined;
+    return {
+      ...emptyResult(false, limitedRepository ? 'rate-limited' : 'portfolio-incomplete'),
+      ...(retryAt === undefined ? {} : { retryAt })
+    };
   }
 
   const observedAt = validateObservationTime(now);
