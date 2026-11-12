@@ -182,7 +182,7 @@ test('continues sequential GitHub history writes after one file conflict', async
   source.repositories.push({ repository: 'conz20/Brightdesk-Notes', complete: true, pullRequests: [source.pullRequests[1]] });
   const writes = [];
   let first = true;
-  const dependencies = setup({ result: source });
+  const dependencies = setup({ result: source, evidence: pullRequest => completeEvidence({ headSha: pullRequest.headSha }) });
   dependencies.historyStore.save = async record => {
     writes.push(record.repository);
     if (first) {
