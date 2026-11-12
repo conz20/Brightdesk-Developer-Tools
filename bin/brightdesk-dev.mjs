@@ -2,6 +2,9 @@
 import { inspectProject } from '../src/doctor.mjs';
 import { createBrightdeskGitHubReadOnlyClient } from '../src/brightdesk-github.mjs';
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
+import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
+import { createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
+import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
 
 function usage() {
   return [
@@ -9,12 +12,13 @@ function usage() {
     '',
     'Usage:',
     '  brightdesk-dev doctor [--root PATH] [--json]',
-    '  brightdesk-dev prs [--json]',
+    '  brightdesk-dev prs [--json] [--refresh-history]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
-    'It reads open PR metadata from the approved private Brightdesk repository allowlist.'
+    'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
+    'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.'
   ].join('\n');
 }
 
@@ -56,16 +60,42 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
-  const json = options.length === 1 && options[0] === '--json';
-  if (options.length > 1 || (options.length === 1 && !json)) {
-    console.error('The prs command accepts only --json.');
+  const allowed = new Set(['--json', '--refresh-history']);
+  const valid = options.every(option => allowed.has(option))
+    && new Set(options).size === options.length;
+  const json = options.includes('--json');
+  const refreshHistory = options.includes('--refresh-history');
+  if (!valid) {
+    console.error('The prs command accepts --json and --refresh-history once each.');
     console.error(usage());
     process.exitCode = 2;
   } else {
     try {
-      const result = await createBrightdeskGitHubReadOnlyClient().listPortfolioOpenPullRequests();
-      console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestQueue(result));
-      if (!result.complete) process.exitCode = 1;
+      if (refreshHistory) {
+        const result = await refreshDashboardHistory({
+          queueClient: createBrightdeskGitHubReadOnlyClient(),
+          inspectPullRequest: pullRequest => createBrightdeskPullRequestEvidenceReader().inspect(pullRequest),
+          historyStore: createBrightdeskDashboardHistoryStore()
+        });
+        const lines = [
+          'Brightdesk GitHub pull-request history refresh',
+          'Refresh complete: ' + (result.complete ? 'yes' : 'no'),
+          'Pull requests inspected: ' + result.inspected,
+          'History records written: ' + result.persisted,
+          ''
+        ];
+        for (const item of result.items) {
+          lines.push(item.repository + ' #' + item.pullRequestNumber + ' — ' + item.status);
+          if (item.persisted) lines.push('  Saved: ' + (item.path ?? 'GitHub history'));
+          else if (item.reason) lines.push('  Not saved: ' + item.reason);
+        }
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
+        if (!result.complete) process.exitCode = 1;
+      } else {
+        const result = await createBrightdeskGitHubReadOnlyClient().listPortfolioOpenPullRequests();
+        console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestQueue(result));
+        if (!result.complete) process.exitCode = 1;
+      }
     } catch (error) {
       console.error(error.message);
       process.exitCode = 1;
