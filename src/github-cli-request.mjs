@@ -9,12 +9,12 @@ const QUERY_KEYS = ['state', 'per_page', 'page'];
 function statusFromError(error) {
   if (Number.isInteger(error?.status)) return error.status;
   if (Number.isInteger(error?.statusCode)) return error.statusCode;
-  const message = String(error?.stderr ?? error?.message ?? '');
+  const message = String(error?.stderr ?? error?.stdout ?? error?.message ?? '');
   const match = message.match(/HTTP\s+(\d{3})/i);
   return match ? Number(match[1]) : null;
 }
 
-async function runGitHubCli(args) {
+export async function runGitHubCli(args) {
   try {
     const result = await execFileAsync('gh', args, {
       encoding: 'utf8',
@@ -25,13 +25,25 @@ async function runGitHubCli(args) {
     });
     return { stdout: result.stdout };
   } catch (error) {
+    const stdout = typeof error?.stdout === 'string' ? error.stdout : '';
+    if (/^HTTP\\/\\S+\\s+\\d{3}/i.test(stdout)) {
+      return { stdout, stderr: typeof error?.stderr === 'string' ? error.stderr : '' };
+    }
     const status = statusFromError(error);
     if (status !== null && status >= 400 && status < 600) {
-      const message = String(error?.stderr ?? error?.message ?? '');
+      const message = [error?.stderr, error?.stdout, error?.message].filter(Boolean).join(' ');
+      const headers = {};
+      const remaining = message.match(/x-ratelimit-remaining\\s*:\\s*(\\d+)/i);
+      const reset = message.match(/x-ratelimit-reset\\s*:\\s*(\\d+)/i);
+      const retryAfter = message.match(/retry-after\\s*:\\s*(\\d+)/i);
+      if (remaining) headers['x-ratelimit-remaining'] = remaining[1];
+      if (reset) headers['x-ratelimit-reset'] = reset[1];
+      if (retryAfter) headers['retry-after'] = retryAfter[1];
       return {
         status,
         data: null,
-        headers: /rate.?limit/i.test(message) ? { 'x-ratelimit-remaining': '0' } : {}
+        headers,
+        stderr: message
       };
     }
     throw new Error('GitHub CLI request failed; check that gh is installed and authenticated.');
@@ -144,6 +156,13 @@ export function createGitHubCliReadOnlyRequest({ allowlistedRepositories, run = 
         status,
         data: null,
         headers: /rate.?limit/i.test(message) ? { 'x-ratelimit-remaining': '0' } : {}
+      };
+    }
+    if (response && Number.isInteger(response.status) && response.status >= 400) {
+      return {
+        status: response.status,
+        data: null,
+        headers: response.headers ?? {}
       };
     }
     return parseIncludedResponse(response?.stdout);
