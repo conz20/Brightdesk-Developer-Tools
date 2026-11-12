@@ -146,7 +146,7 @@ test('connects the current-head evidence inspector to the approved GitHub reader
       state: 'open',
       html_url: 'https://github.com/conz20/Brightdesk-Pages/pull/12',
       draft: false,
-      mergeable: true,
+      mergeable: false,
       head: { sha: 'a'.repeat(40) },
       base: { ref: 'main' }
     })
