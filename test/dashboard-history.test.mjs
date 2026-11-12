@@ -227,3 +227,56 @@ test('GitHub history store refuses incomplete file reads and malformed history',
   });
   await assert.rejects(() => store.save(input()), /valid JSON/);
 });
+
+
+test('rejects unsafe repository path segments even when the allowlist contains them', () => {
+  assert.throws(() => createDashboardHistoryRecord(input({
+    repository: 'conz20/..',
+    pullRequestUrl: 'https://github.com/conz20/../pull/7',
+    allowlistedRepositories: ['conz20/..']
+  })), /repository/);
+});
+
+test('rejects changed history states that reuse the previous observation timestamp', () => {
+  const first = createDashboardHistoryRecord(input());
+  const history = { schemaVersion: 1, repository: first.repository, pullRequestNumber: first.pullRequestNumber, snapshots: [first] };
+  const changed = createDashboardHistoryRecord(input({
+    observedAt: first.observedAt,
+    status: 'needs-work',
+    checkSummary: { total: 3, passed: 2, pending: 0, blocked: 1 }
+  }));
+  assert.throws(() => appendDashboardHistory(history, changed), /later than the latest/);
+});
+
+test('rejects malformed historical snapshots instead of serializing them', () => {
+  const record = createDashboardHistoryRecord(input());
+  const history = {
+    schemaVersion: 1,
+    repository: record.repository,
+    pullRequestNumber: record.pullRequestNumber,
+    snapshots: [{ ...record, status: 'safe-to-merge' }]
+  };
+  assert.throws(() => serializeDashboardHistory(history), /status/);
+});
+
+test('rejects history documents that exceed the maximum retention bound', () => {
+  const record = createDashboardHistoryRecord(input());
+  const history = {
+    schemaVersion: 1,
+    repository: record.repository,
+    pullRequestNumber: record.pullRequestNumber,
+    snapshots: Array.from({ length: 101 }, (_, index) => ({
+      ...record,
+      observedAt: new Date(Date.parse(record.observedAt) + index * 1000).toISOString()
+    }))
+  };
+  assert.throws(() => serializeDashboardHistory(history), /between 1 and 100/);
+});
+
+test('does not allow the history adapter to be created with an empty allowlist', () => {
+  assert.throws(() => createGitHubDashboardHistoryStore({
+    allowlistedRepositories: [],
+    readFile: async () => null,
+    writeFile: async () => ({ sha: 'unused' })
+  }), /allowlist/);
+});
