@@ -7,6 +7,7 @@ import {
 import { createGitHubReadOnlyClient } from './github-readonly.mjs';
 import { createGitHubCliReadOnlyRequest } from './github-cli-request.mjs';
 import { createGitHubReviewThreadReader } from './github-review-threads.mjs';
+import { createGitHubReviewRestClient } from './github-review-rest.mjs';
 
 /**
  * Return the validated repository names from the current checked-in allowlist.
@@ -49,4 +50,16 @@ export function createBrightdeskGitHubReviewThreadReader({ run, maxPages } = {})
   if (run !== undefined) options.run = run;
   if (maxPages !== undefined) options.maxPages = maxPages;
   return createGitHubReviewThreadReader(options);
+}
+
+/**
+ * Create the fixed-endpoint, read-only REST client for PR review evidence.
+ * It uses only repositories in the checked-in owner-approved inventory.
+ */
+export function createBrightdeskGitHubReviewRestClient({ run, maxPages } = {}) {
+  const allowlistedRepositories = loadBrightdeskGitHubRepositoryNames();
+  const options = { allowlistedRepositories };
+  if (run !== undefined) options.run = run;
+  if (maxPages !== undefined) options.maxPages = maxPages;
+  return createGitHubReviewRestClient(options);
 }
