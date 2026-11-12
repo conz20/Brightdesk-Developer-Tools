@@ -6,6 +6,7 @@ import {
 } from './brightdesk-dashboard-history.mjs';
 import { createGitHubReadOnlyClient } from './github-readonly.mjs';
 import { createGitHubCliReadOnlyRequest } from './github-cli-request.mjs';
+import { createGitHubReviewThreadReader } from './github-review-threads.mjs';
 
 /**
  * Return the validated repository names from the current checked-in allowlist.
@@ -35,4 +36,17 @@ export function createBrightdeskGitHubReadOnlyClient({
     request,
     ...(maxPages === undefined ? {} : { maxPages })
   });
+}
+
+/**
+ * Create the read-only GraphQL review-thread reader using the current
+ * owner-approved repository inventory and the operator's authenticated gh CLI.
+ * It retrieves only thread resolution flags, never comment text.
+ */
+export function createBrightdeskGitHubReviewThreadReader({ run, maxPages } = {}) {
+  const allowlistedRepositories = loadBrightdeskGitHubRepositoryNames();
+  const options = { allowlistedRepositories };
+  if (run !== undefined) options.run = run;
+  if (maxPages !== undefined) options.maxPages = maxPages;
+  return createGitHubReviewThreadReader(options);
 }
