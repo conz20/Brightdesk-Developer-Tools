@@ -286,3 +286,22 @@ test('stops inspecting additional PRs if GitHub history writes reach the rate li
   assert.equal(result.items[1].retryAt, 1_800_000_030);
   assert.equal(JSON.stringify(result).includes('private write detail'), false);
 });
+
+
+test('returns retry time when the portfolio queue is stopped by GitHub rate limiting', async () => {
+  const source = queue({ complete: false });
+  source.repositories[0].complete = false;
+  source.repositories[0].error = {
+    kind: 'rate-limited',
+    status: 403,
+    retryAt: 1_800_000_060
+  };
+  const dependencies = setup({ result: source });
+  const result = await refreshDashboardHistory(dependencies);
+
+  assert.equal(result.complete, false);
+  assert.equal(result.reason, 'rate-limited');
+  assert.equal(result.retryAt, 1_800_000_060);
+  assert.equal(dependencies.inspections.length, 0);
+  assert.equal(dependencies.saved.length, 0);
+});
