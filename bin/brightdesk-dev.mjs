@@ -87,10 +87,20 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           'History records written: ' + result.persisted,
           ''
         ];
+        if (result.reason === 'rate-limited') {
+          lines.push('GitHub rate limit reached.');
+          if (Number.isSafeInteger(result.retryAt)) {
+            lines.push('Retry after: ' + new Date(result.retryAt * 1000).toISOString());
+          }
+          lines.push('');
+        }
         for (const item of result.items) {
           lines.push(item.repository + ' #' + item.pullRequestNumber + ' — ' + item.status);
           if (item.persisted) lines.push('  Saved: ' + (item.path ?? 'GitHub history'));
-          else if (item.reason) lines.push('  Not saved: ' + item.reason);
+          else if (item.reason === 'rate-limited') {
+            lines.push('  Paused by GitHub rate limit.');
+            if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
+          } else if (item.reason) lines.push('  Not saved: ' + item.reason);
         }
         console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
         if (!result.complete) process.exitCode = 1;
