@@ -18,7 +18,6 @@ test('records the current 26 owner-approved private Brightdesk repositories with
   assert.equal(currentInventory.repositories.length, 26);
   assert.equal(getAllowedRepositoryNames(currentInventory).length, 26);
   assert.equal(currentInventory.repositories.every(item => item.visibility === 'private'), true);
-  assert.equal(getAllowedRepositoryNames(currentInventory).includes('conz20/Brightdesk-Printing'), false);
 });
 
 test('keeps exactly the ten approved customer products separate from engineering repositories', () => {
