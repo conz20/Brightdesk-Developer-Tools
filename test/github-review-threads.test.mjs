@@ -122,3 +122,15 @@ test('rejects repeated pagination cursors and enforces a safe page limit', async
     maxPages: 101
   }), /maxPages/);
 });
+
+
+test('preserves a shared rate-limit pause instead of hiding it as a generic GraphQL failure', async () => {
+  const { run } = fakeRunner([
+    { error: Object.assign(new Error('rate limit'), { kind: 'rate-limited', status: 403, retryAt: 1_800_000_060 }) }
+  ]);
+  const reader = createGitHubReviewThreadReader({ allowlistedRepositories: allowlist, run });
+  await assert.rejects(
+    () => reader.list('conz20/Brightdesk-Pages', 12),
+    error => error.kind === 'rate-limited' && error.retryAt === 1_800_000_060
+  );
+});
