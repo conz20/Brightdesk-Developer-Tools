@@ -35,6 +35,7 @@ test('reads and decodes an allowlisted history file from the dedicated branch', 
   const { run, calls } = fakeRunner([
     { stdout: JSON.stringify({ ref: 'refs/heads/dashboard-history' }) },
     { stdout: JSON.stringify({
+      type: 'file',
       encoding: 'base64',
       content: Buffer.from(json, 'utf8').toString('base64'),
       sha: 'a'.repeat(40)
