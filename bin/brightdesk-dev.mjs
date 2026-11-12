@@ -105,7 +105,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
             if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
           } else if (item.reason) lines.push('  Not saved: ' + item.reason);
         }
-        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
         if (!result.complete) process.exitCode = 1;
       } else if (showHistory) {
         const result = await loadDashboardHistoryView({
@@ -141,7 +141,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           }
           lines.push('');
         }
-        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
         if (!result.complete) process.exitCode = 1;
       } else {
         const result = await createBrightdeskGitHubReadOnlyClient({ run: githubRun }).listPortfolioOpenPullRequests();
