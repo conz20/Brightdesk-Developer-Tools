@@ -151,12 +151,15 @@ export function createGitHubCliReadOnlyRequest({ allowlistedRepositories, run = 
       if (status === null || status < 400 || status > 599) {
         throw new Error('GitHub CLI request failed; check that gh is installed and authenticated.');
       }
-      const message = String(error?.stderr ?? error?.message ?? '');
-      return {
-        status,
-        data: null,
-        headers: /rate.?limit/i.test(message) ? { 'x-ratelimit-remaining': '0' } : {}
-      };
+      const message = [error?.stderr, error?.stdout, error?.message].filter(Boolean).join(' ');
+      const headers = {};
+      if (/rate.?limit/i.test(message) || error?.kind === 'rate-limited') {
+        headers['x-ratelimit-remaining'] = '0';
+      }
+      if (Number.isSafeInteger(error?.retryAt) && error.retryAt > 0) {
+        headers['x-ratelimit-reset'] = String(error.retryAt);
+      }
+      return { status, data: null, headers };
     }
     if (response && Number.isInteger(response.status) && response.status >= 400) {
       return {
