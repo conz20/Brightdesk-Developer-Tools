@@ -16,7 +16,8 @@ function inspectRateLimit(value) {
   const status = Number.isInteger(value?.status)
     ? value.status
     : Number(raw.match(/^HTTP\/\S+\s+(\d{3})/im)?.[1] ?? NaN);
-  const separator = raw.search(/\r?\n\r?\n/);
+  const hasHttpEnvelope = /^HTTP\/\S+\s+\d{3}/i.test(raw);
+  const separator = hasHttpEnvelope ? raw.search(/\r?\n\r?\n/) : -1;
   const body = separator >= 0 ? raw.slice(separator).replace(/^\r?\n\r?\n/, '') : raw;
   let payload = null;
   try {
