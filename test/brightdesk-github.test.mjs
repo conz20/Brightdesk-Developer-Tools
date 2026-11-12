@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createBrightdeskGitHubReadOnlyClient,
+  createBrightdeskGitHubReviewThreadReader,
   loadBrightdeskGitHubRepositoryNames
 } from '../src/brightdesk-github.mjs';
 import { GitHubReadError } from '../src/github-readonly.mjs';
@@ -91,4 +92,27 @@ test('does not convert inaccessible repositories into successful empty queues', 
     () => client.listOpenPullRequests('conz20/Brightdesk-Pages'),
     error => error instanceof GitHubReadError && error.kind === 'not-found-or-inaccessible'
   );
+});
+
+test('connects review-thread counting to the checked-in Brightdesk allowlist', async () => {
+  const response = {
+    data: {
+      repository: {
+        pullRequest: {
+          reviewThreads: {
+            nodes: [{ isResolved: false, isOutdated: false }],
+            pageInfo: { hasNextPage: false, endCursor: null }
+          }
+        }
+      }
+    }
+  };
+  const { run, calls } = fakeRunner([{ stdout: JSON.stringify(response) }]);
+  const reader = createBrightdeskGitHubReviewThreadReader({ run });
+  const result = await reader.list('conz20/Brightdesk-Pages', 12);
+
+  assert.equal(result.unresolved, 1);
+  assert.equal(result.total, 1);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes('graphql'));
 });
