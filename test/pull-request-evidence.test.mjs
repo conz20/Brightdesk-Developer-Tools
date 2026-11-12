@@ -221,5 +221,5 @@ test('rejects invalid queue entries without contacting GitHub', async () => {
 test('rejects malformed review evidence instead of inventing approval state', async () => {
   const clients = createClients({ listReviews: async () => [{ state: 'APPROVED' }] });
   const reader = createPullRequestEvidenceReader(clients);
-  await assert.rejects(() => reader.inspect(queueItem), /incomplete review evidence/);
+  await assert.rejects(() => reader.inspect(queueItem), /review evidence is incomplete/);
 });
