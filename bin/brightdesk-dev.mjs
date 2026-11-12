@@ -4,6 +4,8 @@ import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEviden
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
 import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
 import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
+import { runGitHubCli } from '../src/github-cli-request.mjs';
+import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
 
 function usage() {
   return [
@@ -70,12 +72,13 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
     process.exitCode = 2;
   } else {
     try {
+      const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
       if (refreshHistory) {
-        const evidenceReader = createBrightdeskPullRequestEvidenceReader();
+        const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await refreshDashboardHistory({
-          queueClient: createBrightdeskGitHubReadOnlyClient(),
+          queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
           inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest),
-          historyStore: createBrightdeskDashboardHistoryStore()
+          historyStore: createBrightdeskDashboardHistoryStore({ run: githubRun })
         });
         const lines = [
           'Brightdesk GitHub pull-request history refresh',
@@ -92,7 +95,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         console.log(json ? JSON.stringify(result, null, 2) : lines.join('\\n'));
         if (!result.complete) process.exitCode = 1;
       } else {
-        const result = await createBrightdeskGitHubReadOnlyClient().listPortfolioOpenPullRequests();
+        const result = await createBrightdeskGitHubReadOnlyClient({ run: githubRun }).listPortfolioOpenPullRequests();
         console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestQueue(result));
         if (!result.complete) process.exitCode = 1;
       }
