@@ -26,16 +26,16 @@ export async function runGitHubCli(args) {
     return { stdout: result.stdout };
   } catch (error) {
     const stdout = typeof error?.stdout === 'string' ? error.stdout : '';
-    if (/^HTTP\\/\\S+\\s+\\d{3}/i.test(stdout)) {
+    if (/^HTTP\/\S+\s+\d{3}/i.test(stdout)) {
       return { stdout, stderr: typeof error?.stderr === 'string' ? error.stderr : '' };
     }
     const status = statusFromError(error);
     if (status !== null && status >= 400 && status < 600) {
       const message = [error?.stderr, error?.stdout, error?.message].filter(Boolean).join(' ');
       const headers = {};
-      const remaining = message.match(/x-ratelimit-remaining\\s*:\\s*(\\d+)/i);
-      const reset = message.match(/x-ratelimit-reset\\s*:\\s*(\\d+)/i);
-      const retryAfter = message.match(/retry-after\\s*:\\s*(\\d+)/i);
+      const remaining = message.match(/x-ratelimit-remaining\s*:\s*(\d+)/i);
+      const reset = message.match(/x-ratelimit-reset\s*:\s*(\d+)/i);
+      const retryAfter = message.match(/retry-after\s*:\s*(\d+)/i);
       if (remaining) headers['x-ratelimit-remaining'] = remaining[1];
       if (reset) headers['x-ratelimit-reset'] = reset[1];
       if (retryAfter) headers['retry-after'] = retryAfter[1];
