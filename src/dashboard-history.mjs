@@ -148,6 +148,11 @@ function comparableState(record) {
 
 function validateHistory(history, record) {
   requireObject(history, 'history');
+  const historyKeys = Object.keys(history).sort();
+  const expectedHistoryKeys = ['pullRequestNumber', 'repository', 'schemaVersion', 'snapshots'].sort();
+  if (JSON.stringify(historyKeys) !== JSON.stringify(expectedHistoryKeys)) {
+    throw new TypeError('history contains unsupported or sensitive top-level fields.');
+  }
   if (history.schemaVersion !== HISTORY_SCHEMA_VERSION) {
     throw new TypeError('history schemaVersion is not supported.');
   }
@@ -281,6 +286,33 @@ export function createGitHubDashboardHistoryStore({
   if (historyLimit < 1) throw new TypeError('historyLimit must be greater than zero.');
 
   return Object.freeze({
+    async load({ repository, pullRequestNumber } = {}) {
+      const path = dashboardHistoryPath(
+        { repository, pullRequestNumber },
+        allowlistedRepositories
+      );
+      const location = {
+        repository: storageRepository,
+        branch: DASHBOARD_HISTORY_BRANCH,
+        path
+      };
+      const existingFile = await readFile(location);
+      if (existingFile === null || existingFile === undefined) return null;
+      if (!existingFile || typeof existingFile !== 'object'
+          || typeof existingFile.content !== 'string'
+          || typeof existingFile.sha !== 'string'
+          || !existingFile.sha.trim()) {
+        throw new Error('GitHub dashboard history read returned incomplete file data.');
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(existingFile.content);
+      } catch {
+        throw new Error('GitHub dashboard history file must contain valid JSON.');
+      }
+      validateHistory(parsed, { repository, pullRequestNumber });
+      return parsed;
+    },
     async save(input) {
       const record = createDashboardHistoryRecord({
         ...input,
