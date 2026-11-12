@@ -27,7 +27,7 @@ function branchResponse() {
   return { stdout: JSON.stringify({ ref: 'refs/heads/' + DASHBOARD_HISTORY_BRANCH }) };
 }
 
-function historyInput() {
+function historyInput(overrides = {}) {
   return {
     repository: 'conz20/Brightdesk-Pages',
     pullRequestNumber: 9,
@@ -38,7 +38,8 @@ function historyInput() {
     checkSummary: { total: 2, passed: 2, pending: 0, blocked: 0 },
     reviewSummary: { currentApprovals: 0, staleApprovals: 0, currentChangesRequested: 0, currentComments: 1 },
     unresolvedConversations: 0,
-    unresolvedHighSeverityFindings: 0
+    unresolvedHighSeverityFindings: 0,
+    ...overrides
   };
 }
 
