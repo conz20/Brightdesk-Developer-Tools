@@ -13,6 +13,8 @@ permissions:
 jobs:
   quality:
     name: Verify Brightdesk developer tools
+    # Never execute contributor-controlled pull-request code on the private self-hosted runner.
+    if: github.actor == github.repository_owner
     runs-on: [self-hosted, macOS, ARM64]
     steps:
       - name: Check out Brightdesk Developer Tools
