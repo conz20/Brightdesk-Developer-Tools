@@ -155,3 +155,13 @@ test('malformed security findings make the snapshot incomplete', () => {
   assert.equal(result.status, 'not-inspected');
   assert.ok(result.reasons.includes('security-findings-invalid'));
 });
+
+
+test('does not mark a pull request ready when a security finding uses an unknown severity', () => {
+  const result = classifyPullRequest(snapshot({
+    securityFindings: [{ severity: 'blocker', state: 'open' }]
+  }));
+
+  assert.equal(result.status, 'not-inspected');
+  assert.ok(result.reasons.includes('security-findings-invalid'));
+});
