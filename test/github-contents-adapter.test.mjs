@@ -30,6 +30,18 @@ function adapter(run) {
   return createGitHubContentsAdapter({ allowlistedRepositories: allowlist, run });
 }
 
+test('rejects foreign-owner repositories in the history allowlist before any GitHub call', async () => {
+  const { run, calls } = fakeRunner([]);
+  assert.throws(() => createGitHubContentsAdapter({
+    allowlistedRepositories: [
+      'conz20/Brightdesk-Developer-Tools',
+      'other-owner/Brightdesk-Pages'
+    ],
+    run
+  }), /owner.*conz20|conz20.*owner/i);
+  assert.equal(calls.length, 0);
+});
+
 test('reads and decodes an allowlisted history file from the dedicated branch', async () => {
   const json = '{"schemaVersion":1}';
   const { run, calls } = fakeRunner([
