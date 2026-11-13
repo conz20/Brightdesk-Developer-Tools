@@ -60,6 +60,9 @@ function validateAllowlist(values) {
       throw new TypeError('allowlistedRepositories contains an invalid repository identifier.');
     }
     const [owner, name] = value.split('/');
+    if (owner !== 'conz20') {
+      throw new TypeError('allowlistedRepositories may contain only repositories owned by conz20.');
+    }
     if (owner === '.' || owner === '..' || name === '.' || name === '..') {
       throw new TypeError('allowlistedRepositories contains an unsafe repository path.');
     }
