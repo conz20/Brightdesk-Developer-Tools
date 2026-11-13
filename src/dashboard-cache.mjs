@@ -282,13 +282,11 @@ export function createDashboardCache({
     if (fileInfo.isSymbolicLink() || !fileInfo.isFile()) {
       throw new Error('The dashboard cache file must be a regular file, not a symbolic link.');
     }
-    if (fileInfo.size < 1 || fileInfo.size > MAX_CACHE_BYTES
-        || (process.platform !== 'win32' && (fileInfo.mode & 0o077) !== 0)) {
-      return { state: 'invalid', savedAt: null, ageMs: null, data: null };
-    }
-
     let fileHandle;
     try {
+      // Open the path with no-follow semantics before trusting path metadata.
+      // A pre-open permission/size rejection would bypass the descriptor check
+      // and leave the replacement-race guard unexercised.
       const flags = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
       fileHandle = await openCacheFile(cacheFile, flags);
       const openedInfo = await fileHandle.stat();
@@ -297,6 +295,10 @@ export function createDashboardCache({
           || openedInfo.ino !== fileInfo.ino
           || openedInfo.size !== fileInfo.size) {
         throw new Error('dashboard cache file changed during verification.');
+      }
+      if (openedInfo.size < 1 || openedInfo.size > MAX_CACHE_BYTES
+          || (process.platform !== 'win32' && (openedInfo.mode & 0o077) !== 0)) {
+        return { state: 'invalid', savedAt: null, ageMs: null, data: null };
       }
 
       const source = await fileHandle.readFile({ encoding: 'utf8' });
