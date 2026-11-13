@@ -38,7 +38,7 @@ test('rejects foreign-owner repositories in the history allowlist before any Git
       'other-owner/Brightdesk-Pages'
     ],
     run
-  }), /owner.*conz20|conz20.*owner/i);
+  }), /owned by conz20/i);
   assert.equal(calls.length, 0);
 });
 
