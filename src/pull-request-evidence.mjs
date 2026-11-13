@@ -98,6 +98,14 @@ function normalizeCommitStatuses(value) {
   });
 }
 
+function assertUnrestrictedStatusCheckSource(sourceId, field) {
+  if (sourceId === undefined || sourceId === null) return;
+  // Classic protection uses -1 to mean that any GitHub App may provide a
+  // matching status. A positive app/integration ID is an explicit restriction.
+  if (field === 'app_id' && sourceId === -1) return;
+  throw new Error('app-restricted required status-check source is not supported.');
+}
+
 function requiredStatusContexts(rules, protection) {
   const contexts = new Set();
   for (const rule of rules) {
@@ -108,6 +116,7 @@ function requiredStatusContexts(rules, protection) {
       if (!entry || typeof entry.context !== 'string' || !entry.context) {
         throw new Error('required status-check policy is incomplete.');
       }
+      assertUnrestrictedStatusCheckSource(entry.integration_id, 'integration_id');
       contexts.add(entry.context);
     }
   }
@@ -125,6 +134,7 @@ function requiredStatusContexts(rules, protection) {
       if (!check || typeof check.context !== 'string' || !check.context) {
         throw new Error('classic required status-check policy is incomplete.');
       }
+      assertUnrestrictedStatusCheckSource(check.app_id, 'app_id');
       contexts.add(check.context);
     }
   }
