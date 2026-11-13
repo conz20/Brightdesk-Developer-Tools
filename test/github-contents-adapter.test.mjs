@@ -108,6 +108,25 @@ test('rejects a malformed base64 GitHub contents response', async () => {
   }), /base64/);
 });
 
+test('rejects invalid UTF-8 in stored history content instead of replacing bytes', async () => {
+  const malformedUtf8 = Buffer.from([0x7b, 0x22, 0x61, 0x22, 0x3a, 0x22, 0xc3, 0x28, 0x22, 0x7d]);
+  const { run } = fakeRunner([
+    { stdout: JSON.stringify({ ref: 'refs/heads/dashboard-history' }) },
+    { stdout: JSON.stringify({
+      type: 'file',
+      encoding: 'base64',
+      content: malformedUtf8.toString('base64'),
+      sha: 'c'.repeat(40)
+    }) }
+  ]);
+
+  await assert.rejects(() => adapter(run).readFile({
+    repository: DASHBOARD_HISTORY_STORAGE_REPOSITORY,
+    branch: DASHBOARD_HISTORY_BRANCH,
+    path: historyPath
+  }), /valid UTF-8/i);
+});
+
 test('rejects oversized stored history content before returning it to the history parser', async () => {
   const oversized = Buffer.alloc(256 * 1024 + 1, 0x61);
   const { run, calls } = fakeRunner([
