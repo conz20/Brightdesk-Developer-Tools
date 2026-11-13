@@ -260,3 +260,61 @@ test('rejects malformed review evidence instead of inventing approval state', as
   const reader = createPullRequestEvidenceReader(clients);
   await assert.rejects(() => reader.inspect(queueItem), /review evidence is incomplete/);
 });
+
+
+test('fails closed when classic protection does not explicitly allow any GitHub App', async () => {
+  const clients = createClients({
+    listCheckRuns: async () => [{ name: 'release-gate', status: 'completed', conclusion: 'success' }],
+    getBranchProtection: async () => ({
+      required_pull_request_reviews: null,
+      required_status_checks: {
+        contexts: ['release-gate'],
+        checks: [{ context: 'release-gate' }]
+      }
+    })
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+
+  await assert.rejects(
+    () => reader.inspect(queueItem),
+    /classic required status-check source is not explicitly unrestricted/
+  );
+});
+
+test('fails closed when legacy classic contexts have no explicit any-App source', async () => {
+  const clients = createClients({
+    listCheckRuns: async () => [{ name: 'release-gate', status: 'completed', conclusion: 'success' }],
+    getBranchProtection: async () => ({
+      required_pull_request_reviews: null,
+      required_status_checks: {
+        contexts: ['release-gate'],
+        checks: []
+      }
+    })
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+
+  await assert.rejects(
+    () => reader.inspect(queueItem),
+    /classic required status-check source is not explicitly unrestricted/
+  );
+});
+
+test('accepts classic required status checks explicitly configured for any GitHub App', async () => {
+  const clients = createClients({
+    listCheckRuns: async () => [{ name: 'release-gate', status: 'completed', conclusion: 'success' }],
+    getBranchProtection: async () => ({
+      required_pull_request_reviews: null,
+      required_status_checks: {
+        contexts: ['release-gate'],
+        checks: [{ context: 'release-gate', app_id: -1 }]
+      }
+    })
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+  const evidence = await reader.inspect(queueItem);
+
+  assert.ok(evidence.checks.some(check =>
+    check.name === 'release-gate' && check.status === 'completed' && check.conclusion === 'success'
+  ));
+});
