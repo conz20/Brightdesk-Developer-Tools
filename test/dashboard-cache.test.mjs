@@ -233,7 +233,7 @@ test('rejects a cache file replaced by a symbolic link after its metadata check'
     directory,
     allowlistedRepositories: REPOSITORIES,
     now: () => new Date('2026-11-13T00:00:00.000Z'),
-    openFile: async (filePath, flags) => {
+    openCacheFile: async (filePath, flags) => {
       await fs.unlink(filePath);
       await fs.symlink(outsidePath, filePath);
       replaced = true;
