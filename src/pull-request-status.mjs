@@ -2,6 +2,7 @@ const PASSING_CONCLUSIONS = new Set(['success']);
 const FAILING_CONCLUSIONS = new Set(['failure', 'timed_out', 'action_required', 'startup_failure', 'stale']);
 const INCOMPLETE_CONCLUSIONS = new Set(['cancelled', 'canceled', 'skipped']);
 const RESOLVED_FINDING_STATES = new Set(['resolved', 'dismissed', 'fixed', 'closed']);
+const KNOWN_SECURITY_SEVERITIES = new Set(['critical', 'high', 'medium', 'low', 'error', 'warning', 'note']);
 const PENDING_STATUSES = new Set(['queued', 'requested', 'waiting', 'pending', 'in_progress', 'startup_in_progress']);
 
 function text(value) {
@@ -92,6 +93,9 @@ function inspectSecurityFindings(findings) {
     const state = text(finding.state).toLowerCase();
     const resolved = finding.resolved === true || RESOLVED_FINDING_STATES.has(state);
     const severity = text(finding.severity).toLowerCase();
+    if (!KNOWN_SECURITY_SEVERITIES.has(severity)) {
+      return { valid: false, unresolvedHigh: null };
+    }
     if (!resolved && (severity === 'critical' || severity === 'high')) {
       unresolvedHigh += 1;
     }
