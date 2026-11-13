@@ -318,3 +318,19 @@ test('accepts classic required status checks explicitly configured for any GitHu
     check.name === 'release-gate' && check.status === 'completed' && check.conclusion === 'success'
   ));
 });
+
+
+test('rejects code-scanning findings with an unknown severity label', async () => {
+  const clients = createClients({
+    listCodeScanningAlerts: async () => [{
+      state: 'open',
+      rule: { security_severity_level: 'blocker' }
+    }]
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+
+  await assert.rejects(
+    () => reader.inspect(queueItem),
+    /code-scanning evidence is incomplete/
+  );
+});
