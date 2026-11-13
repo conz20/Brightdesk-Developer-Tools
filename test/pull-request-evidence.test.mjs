@@ -185,6 +185,43 @@ test('requires status contexts from active repository rules to be present and pa
   assert.ok(evidence.checks.some(check => check.name === 'release-gate' && check.status === 'pending'));
 });
 
+test('fails closed when a required status context is restricted to an unverified GitHub App', async () => {
+  const clients = createClients({
+    listCheckRuns: async () => [{ name: 'release-gate', status: 'completed', conclusion: 'success' }],
+    listBranchRules: async () => [{
+      type: 'required_status_checks',
+      parameters: {
+        required_status_checks: [{ context: 'release-gate', integration_id: 12345 }]
+      }
+    }]
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+
+  await assert.rejects(
+    () => reader.inspect(queueItem),
+    /app-restricted required status-check source is not supported/
+  );
+});
+
+test('fails closed when classic branch protection restricts a required status context to a GitHub App', async () => {
+  const clients = createClients({
+    listCheckRuns: async () => [{ name: 'release-gate', status: 'completed', conclusion: 'success' }],
+    getBranchProtection: async () => ({
+      required_pull_request_reviews: null,
+      required_status_checks: {
+        contexts: ['release-gate'],
+        checks: [{ context: 'release-gate', app_id: 12345 }]
+      }
+    })
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+
+  await assert.rejects(
+    () => reader.inspect(queueItem),
+    /app-restricted required status-check source is not supported/
+  );
+});
+
 test('uses classic branch protection approval counts when present', async () => {
   const clients = createClients({
     getBranchProtection: async () => ({
