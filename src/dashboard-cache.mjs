@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { constants as fsConstants } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -211,7 +212,8 @@ export function createDashboardCache({
   directory = defaultDashboardCacheDirectory(),
   allowlistedRepositories,
   now = () => new Date(),
-  maxAgeMs = 5 * 60 * 1000
+  maxAgeMs = 5 * 60 * 1000,
+  openCacheFile = fs.open
 } = {}) {
   if (typeof directory !== 'string' || !path.isAbsolute(directory)) {
     throw new TypeError('dashboard cache directory must be an absolute path.');
@@ -219,6 +221,7 @@ export function createDashboardCache({
   const resolvedDirectory = path.resolve(directory);
   const repositories = validateAllowlist(allowlistedRepositories);
   if (typeof now !== 'function') throw new TypeError('now must be a function.');
+  if (typeof openCacheFile !== 'function') throw new TypeError('openCacheFile must be a file-opening function.');
   if (!Number.isSafeInteger(maxAgeMs) || maxAgeMs < 1 || maxAgeMs > MAX_CACHE_AGE_MS) {
     throw new TypeError('maxAgeMs must be between 1 millisecond and 1 hour.');
   }
@@ -284,8 +287,24 @@ export function createDashboardCache({
       return { state: 'invalid', savedAt: null, ageMs: null, data: null };
     }
 
+    let fileHandle;
     try {
-      const document = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
+      const flags = fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0);
+      fileHandle = await openCacheFile(cacheFile, flags);
+      const openedInfo = await fileHandle.stat();
+      if (!openedInfo.isFile()
+          || openedInfo.dev !== fileInfo.dev
+          || openedInfo.ino !== fileInfo.ino
+          || openedInfo.size !== fileInfo.size) {
+        throw new Error('dashboard cache file changed during verification.');
+      }
+
+      const source = await fileHandle.readFile({ encoding: 'utf8' });
+      if (Buffer.byteLength(source, 'utf8') < 1
+          || Buffer.byteLength(source, 'utf8') > MAX_CACHE_BYTES) {
+        throw new Error('dashboard cache size is invalid.');
+      }
+      const document = JSON.parse(source);
       if (!isRecord(document)
           || !exactKeys(document, ['schemaVersion', 'savedAt', 'data'])
           || document.schemaVersion !== CACHE_SCHEMA_VERSION
@@ -304,6 +323,10 @@ export function createDashboardCache({
       };
     } catch {
       return { state: 'invalid', savedAt: null, ageMs: null, data: null };
+    } finally {
+      if (fileHandle) {
+        try { await fileHandle.close(); } catch {}
+      }
     }
   }
 
