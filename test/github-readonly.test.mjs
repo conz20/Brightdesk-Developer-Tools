@@ -71,7 +71,7 @@ test('uses GET only and returns a minimal pull-request queue record', async () =
   assert.deepEqual(calls[0].query, { state: 'open', per_page: 100, page: 1 });
 });
 
-test('rejects repositories outside the explicit 26-repository allowlist without making a request', async () => {
+test('rejects repositories outside the explicit 27-repository allowlist without making a request', async () => {
   let called = false;
   const client = createGitHubReadOnlyClient({
     allowlistedRepositories: allowlist,

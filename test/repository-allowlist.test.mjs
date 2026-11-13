@@ -14,9 +14,9 @@ const inventoryPath = path.join(root, '..', 'config', 'repository-allowlist.json
 const rawInventory = fs.readFileSync(inventoryPath, 'utf8');
 const currentInventory = parseRepositoryAllowlist(rawInventory);
 
-test('records the current 26 owner-approved private Brightdesk repositories without making 26 a code limit', () => {
-  assert.equal(currentInventory.repositories.length, 26);
-  assert.equal(getAllowedRepositoryNames(currentInventory).length, 26);
+test('records the current 27 owner-approved private Brightdesk repositories without making 27 a code limit', () => {
+  assert.equal(currentInventory.repositories.length, 27);
+  assert.equal(getAllowedRepositoryNames(currentInventory).length, 27);
   assert.equal(currentInventory.repositories.every(item => item.visibility === 'private'), true);
 });
 
@@ -31,7 +31,8 @@ test('keeps exactly the ten approved customer products separate from engineering
   ]);
   assert.equal(currentInventory.repositories.filter(item => item.role === 'suite').length, 1);
   assert.equal(currentInventory.repositories.filter(item => item.role === 'ai').length, 1);
-  assert.equal(currentInventory.repositories.filter(item => item.role === 'engineering').length, 14);
+  assert.equal(currentInventory.repositories.filter(item => item.role === 'engineering').length, 15);
+  assert.ok(currentInventory.repositories.some(item => item.fullName === 'conz20/Brightdesk-Voice' && item.role === 'engineering'));
 });
 
 test('rejects repositories outside the approved owner namespace', () => {
