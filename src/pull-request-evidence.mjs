@@ -1,6 +1,7 @@
 const SHA_PATTERN = /^[a-f0-9]{40}$/i;
 const RESOLVED_ALERT_STATES = new Set(['fixed', 'dismissed', 'closed']);
 const UNSUPPORTED_REVIEW_RULES = new Set(['workflows', 'required_deployments', 'code_scanning']);
+const KNOWN_SECURITY_SEVERITIES = new Set(['critical', 'high', 'medium', 'low', 'error', 'warning', 'note']);
 
 function requireRecord(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -204,7 +205,7 @@ function normalizeSecurityFindings(value) {
   return value.map(alert => {
     const severity = alert?.rule?.security_severity_level ?? alert?.rule?.severity;
     const state = alert?.state;
-    if (typeof severity !== 'string' || !severity
+    if (typeof severity !== 'string' || !KNOWN_SECURITY_SEVERITIES.has(severity.toLowerCase())
         || typeof state !== 'string' || !state) {
       throw new Error('code-scanning evidence is incomplete.');
     }
