@@ -98,11 +98,19 @@ function normalizeCommitStatuses(value) {
   });
 }
 
-function assertUnrestrictedStatusCheckSource(sourceId, field) {
-  if (sourceId === undefined || sourceId === null) return;
-  // Classic protection uses -1 to mean that any GitHub App may provide a
-  // matching status. A positive app/integration ID is an explicit restriction.
-  if (field === 'app_id' && sourceId === -1) return;
+function assertUnrestrictedRulesetStatusCheckSource(integrationId) {
+  // An omitted ruleset integration ID leaves the check unrestricted by provider.
+  if (integrationId === undefined || integrationId === null) return;
+  throw new Error('app-restricted required status-check source is not supported.');
+}
+
+function assertUnrestrictedClassicStatusCheckSource(appId) {
+  // Classic branch protection only documents -1 as an explicit any-App value.
+  // An omitted app_id may select the App that most recently supplied the check.
+  if (appId === -1) return;
+  if (appId === undefined || appId === null) {
+    throw new Error('classic required status-check source is not explicitly unrestricted.');
+  }
   throw new Error('app-restricted required status-check source is not supported.');
 }
 
@@ -116,7 +124,7 @@ function requiredStatusContexts(rules, protection) {
       if (!entry || typeof entry.context !== 'string' || !entry.context) {
         throw new Error('required status-check policy is incomplete.');
       }
-      assertUnrestrictedStatusCheckSource(entry.integration_id, 'integration_id');
+      assertUnrestrictedRulesetStatusCheckSource(entry.integration_id);
       contexts.add(entry.context);
     }
   }
@@ -126,16 +134,28 @@ function requiredStatusContexts(rules, protection) {
     if (!Array.isArray(classic.contexts) || !Array.isArray(classic.checks)) {
       throw new Error('classic required status-check policy is incomplete.');
     }
-    for (const context of classic.contexts) {
-      if (typeof context !== 'string' || !context) throw new Error('classic required status-check policy is incomplete.');
-      contexts.add(context);
-    }
+
+    const explicitlyAnyAppContexts = new Set();
     for (const check of classic.checks) {
       if (!check || typeof check.context !== 'string' || !check.context) {
         throw new Error('classic required status-check policy is incomplete.');
       }
-      assertUnrestrictedStatusCheckSource(check.app_id, 'app_id');
+      assertUnrestrictedClassicStatusCheckSource(check.app_id);
+      explicitlyAnyAppContexts.add(check.context);
       contexts.add(check.context);
+    }
+
+    // The legacy contexts list can inherit an App restriction from its most
+    // recent provider. Require a matching checks entry that explicitly allows
+    // any App; a name-only context is not proof of an unrestricted source.
+    for (const context of classic.contexts) {
+      if (typeof context !== 'string' || !context) {
+        throw new Error('classic required status-check policy is incomplete.');
+      }
+      if (!explicitlyAnyAppContexts.has(context)) {
+        throw new Error('classic required status-check source is not explicitly unrestricted.');
+      }
+      contexts.add(context);
     }
   }
   return [...contexts];
