@@ -209,3 +209,40 @@ test('reports corrupt cache files without interpreting them as an empty queue', 
   assert.equal(loaded.state, 'invalid');
   assert.equal(loaded.data, null);
 });
+
+
+test('rejects a cache file replaced by a symbolic link after its metadata check', async t => {
+  if (process.platform === 'win32') {
+    return t.skip('The deterministic symlink replacement test runs on the POSIX CI host.');
+  }
+
+  const parent = await makeDirectory(t);
+  const directory = path.join(parent, 'cache');
+  const cachePath = path.join(directory, 'pull-request-queue.json');
+  const outsidePath = path.join(parent, 'outside.json');
+  const initialCache = createDashboardCache({
+    directory,
+    allowlistedRepositories: REPOSITORIES,
+    now: () => new Date('2026-11-13T00:00:00.000Z')
+  });
+  await initialCache.saveQueue(queueResult());
+  await fs.copyFile(cachePath, outsidePath);
+  let replaced = false;
+
+  const cache = createDashboardCache({
+    directory,
+    allowlistedRepositories: REPOSITORIES,
+    now: () => new Date('2026-11-13T00:00:00.000Z'),
+    openFile: async (filePath, flags) => {
+      await fs.unlink(filePath);
+      await fs.symlink(outsidePath, filePath);
+      replaced = true;
+      return fs.open(filePath, flags);
+    }
+  });
+
+  const loaded = await cache.loadQueue();
+  assert.equal(replaced, true);
+  assert.equal(loaded.state, 'invalid');
+  assert.equal(loaded.data, null);
+});
