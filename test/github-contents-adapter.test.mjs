@@ -108,6 +108,26 @@ test('rejects a malformed base64 GitHub contents response', async () => {
   }), /base64/);
 });
 
+test('rejects oversized stored history content before returning it to the history parser', async () => {
+  const oversized = Buffer.alloc(256 * 1024 + 1, 0x61);
+  const { run, calls } = fakeRunner([
+    { stdout: JSON.stringify({ ref: 'refs/heads/dashboard-history' }) },
+    { stdout: JSON.stringify({
+      type: 'file',
+      encoding: 'base64',
+      content: oversized.toString('base64'),
+      sha: 'b'.repeat(40)
+    }) }
+  ]);
+
+  await assert.rejects(() => adapter(run).readFile({
+    repository: DASHBOARD_HISTORY_STORAGE_REPOSITORY,
+    branch: DASHBOARD_HISTORY_BRANCH,
+    path: historyPath
+  }), /no larger than 256 KiB/i);
+  assert.equal(calls.length, 2);
+});
+
 test('creates a history file on the dedicated branch with UTF-8 content encoded as base64', async () => {
   const body = '{"schemaVersion":1}';
   const { run, calls } = fakeRunner([
