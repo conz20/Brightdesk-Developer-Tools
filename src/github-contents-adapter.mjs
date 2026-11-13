@@ -118,7 +118,11 @@ function decodeBase64Content(value) {
   if (decoded.byteLength > MAX_HISTORY_CONTENT_BYTES) {
     throw new TypeError('GitHub history content must be no larger than 256 KiB.');
   }
-  return decoded.toString('utf8');
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(decoded);
+  } catch {
+    throw new TypeError('GitHub history content must contain valid UTF-8 text.');
+  }
 }
 
 function validateBlobSha(value, label) {
