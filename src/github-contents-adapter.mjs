@@ -115,6 +115,9 @@ function decodeBase64Content(value) {
   if (decoded.toString('base64').replace(/=+$/, '') !== compact.replace(/=+$/, '')) {
     throw new TypeError('GitHub contents response contains invalid base64.');
   }
+  if (decoded.byteLength > MAX_HISTORY_CONTENT_BYTES) {
+    throw new TypeError('GitHub history content must be no larger than 256 KiB.');
+  }
   return decoded.toString('utf8');
 }
 
