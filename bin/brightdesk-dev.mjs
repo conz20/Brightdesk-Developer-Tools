@@ -9,6 +9,7 @@ import { runGitHubCli } from '../src/github-cli-request.mjs';
 import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
 import { createDashboardCache } from '../src/dashboard-cache.mjs';
 import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
+import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
 
 function usage() {
   return [
@@ -20,10 +21,12 @@ function usage() {
     '  brightdesk-dev prs [--json] --cached',
     '  brightdesk-dev prs [--json] --clear-cache',
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
+    '  brightdesk-dev auth-check [--json]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
+    'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
@@ -213,6 +216,42 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         }
         if (!result.complete) process.exitCode = 1;
       }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
+} else if (args[0] === 'auth-check') {
+  const options = args.slice(1);
+  const valid = options.every(option => option === '--json')
+    && new Set(options).size === options.length;
+  if (!valid) {
+    console.error('Use auth-check with only the optional --json flag.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const result = await checkGitHubCliAccess({
+        allowlistedRepositories: loadBrightdeskGitHubRepositoryNames()
+      });
+      if (options.includes('--json')) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        const lines = [
+          'Brightdesk GitHub CLI access check',
+          'Identity: ' + (result.identity ?? 'not verified'),
+          'Status: ' + result.status,
+          'Readable repositories: ' + result.readableCount,
+          'Inaccessible or failed: ' + result.inaccessibleCount,
+          ''
+        ];
+        for (const item of result.repositories) {
+          lines.push(item.repository + ' — ' + item.status);
+        }
+        if (result.retryAt) lines.push('', 'Retry after: ' + new Date(result.retryAt * 1000).toISOString());
+        console.log(lines.join('\\n'));
+      }
+      if (!result.complete) process.exitCode = 1;
     } catch (error) {
       console.error(error.message);
       process.exitCode = 1;
