@@ -39,6 +39,18 @@ function isRateLimited(error, status) {
   return /rate.?limit|secondary rate|abuse detection/i.test(message);
 }
 
+async function invokeGitHubCli(run, args) {
+  try {
+    const response = await run(args);
+    if (Number.isInteger(response?.status) && response.status >= 400) {
+      return { response: null, error: response };
+    }
+    return { response, error: null };
+  } catch (error) {
+    return { response: null, error };
+  }
+}
+
 function safeLogin(stdout) {
   if (typeof stdout !== 'string') return null;
   const login = stdout.trim();
@@ -81,20 +93,18 @@ export async function checkGitHubCliAccess({
   const repositories = validateRepositories(allowlistedRepositories);
   if (typeof run !== 'function') throw new TypeError('run must be a GitHub CLI runner function.');
 
-  let identityResponse;
-  try {
-    identityResponse = await run(['api', 'user', '--jq', '.login']);
-  } catch (error) {
-    const status = statusFromError(error);
-    const state = isRateLimited(error, status)
+  const identityCall = await invokeGitHubCli(run, ['api', 'user', '--jq', '.login']);
+  if (identityCall.error) {
+    const status = statusFromError(identityCall.error);
+    const state = isRateLimited(identityCall.error, status)
       ? 'rate-limited'
       : status === 401 || status === null
         ? 'unauthenticated'
         : 'identity-unavailable';
-    return result(state, null, [], error?.retryAt);
+    return result(state, null, [], identityCall.error?.retryAt);
   }
 
-  const identity = safeLogin(identityResponse?.stdout);
+  const identity = safeLogin(identityCall.response?.stdout);
   if (!identity) return result('identity-unavailable', null, []);
   if (identity.toLowerCase() !== OWNER.toLowerCase()) {
     return result('wrong-account', identity, []);
@@ -106,15 +116,9 @@ export async function checkGitHubCliAccess({
 
   for (let index = 0; index < repositories.length; index += 1) {
     const repository = repositories[index];
-    try {
-      const response = await run(['api', 'repos/' + repository, '--jq', '.full_name']);
-      if (safeRepositoryName(response?.stdout) !== repository) {
-        checked.push({ repository, status: 'identity-mismatch' });
-        finalStatus = 'partial';
-        continue;
-      }
-      checked.push({ repository, status: 'readable' });
-    } catch (error) {
+    const repositoryCall = await invokeGitHubCli(run, ['api', 'repos/' + repository, '--jq', '.full_name']);
+    if (repositoryCall.error) {
+      const error = repositoryCall.error;
       const status = statusFromError(error);
       if (isRateLimited(error, status)) {
         checked.push({ repository, status: 'rate-limited' });
@@ -138,7 +142,14 @@ export async function checkGitHubCliAccess({
         status: status === 403 || status === 404 ? 'inaccessible' : 'error'
       });
       finalStatus = 'partial';
+      continue;
     }
+    if (safeRepositoryName(repositoryCall.response?.stdout) !== repository) {
+      checked.push({ repository, status: 'identity-mismatch' });
+      finalStatus = 'partial';
+      continue;
+    }
+    checked.push({ repository, status: 'readable' });
   }
 
   return result(finalStatus, identity, checked, retryAt);
