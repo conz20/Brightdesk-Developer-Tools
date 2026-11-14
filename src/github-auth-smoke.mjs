@@ -68,19 +68,19 @@ function retryAtFromError(error) {
 
 function parseIncludedResponse(response) {
   const stdout = response?.stdout;
-  if (typeof stdout !== 'string' || !/^HTTP\\/\\S+\\s+\\d{3}(?:\\s|$)/i.test(stdout)) {
+  if (typeof stdout !== 'string' || !/^HTTP\/\S+\s+\d{3}(?:\s|$)/i.test(stdout)) {
     return response;
   }
 
-  const separator = stdout.search(/\\r?\\n\\r?\\n/);
+  const separator = stdout.search(/\r?\n\r?\n/);
   if (separator < 0) {
     return { status: null, headers: {}, stdout: '', stderr: 'Invalid included HTTP response.' };
   }
 
   const rawHeaders = stdout.slice(0, separator);
-  const body = stdout.slice(separator).replace(/^\\r?\\n\\r?\\n/, '');
-  const headerLines = rawHeaders.split(/\\r?\\n/);
-  const statusMatch = headerLines.shift()?.match(/^HTTP\\/\\S+\\s+(\\d{3})(?:\\s|$)/i);
+  const body = stdout.slice(separator).replace(/^\r?\n\r?\n/, '');
+  const headerLines = rawHeaders.split(/\r?\n/);
+  const statusMatch = headerLines.shift()?.match(/^HTTP\/\S+\s+(\d{3})(?:\s|$)/i);
   if (!statusMatch) {
     return { status: null, headers: {}, stdout: '', stderr: 'Invalid included HTTP status.' };
   }
