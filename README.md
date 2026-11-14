@@ -22,7 +22,7 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 
 ## Approved Brightdesk version baseline
 
-The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.99.1** where the corresponding tool is used. The canonical rules and migration process live in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/VERSION_COMPATIBILITY.md).
+The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.99.1** where the corresponding tool is used. The canonical rules and migration process live in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/docs/engineering-release-standard-2026-11-07/docs/VERSION_COMPATIBILITY.md).
 
 Cargo projects are detected at the repository root and in the standard `rust/` and `native/` workspace locations. Each manifest is checked against its adjacent `Cargo.lock` and the nearest applicable `rust-toolchain.toml` / `rust-toolchain`; a repository-level toolchain pin correctly applies to a nested workspace. A Cargo `rust-version` value is a minimum supported compiler floor, not a substitute for the selected toolchain pin.
 
