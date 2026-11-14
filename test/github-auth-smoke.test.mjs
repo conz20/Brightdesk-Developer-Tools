@@ -150,12 +150,12 @@ test('does not treat a response for a different repository as successful access'
 
 test('maps the GitHub CLI transport HTTP response form to an inaccessible repository', async () => {
   const fake = runner([
-    { stdout: 'conz20\\n' },
+    { stdout: 'conz20\n' },
     { stdout: '' }
   ]);
   fake.run = async args => {
     fake.calls.push(args);
-    if (fake.calls.length === 1) return { stdout: 'conz20\\n' };
+    if (fake.calls.length === 1) return { stdout: 'conz20\n' };
     return { status: 404, data: null, headers: {}, stderr: 'private diagnostic must not be copied' };
   };
 
