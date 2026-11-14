@@ -1,0 +1,36 @@
+name: Brightdesk Developer Tools quality
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Verify Brightdesk developer tools
+    # Never execute contributor-controlled pull-request code on the private self-hosted runner.
+    if: github.actor == github.repository_owner
+    runs-on: [self-hosted, macOS, ARM64]
+    steps:
+      - name: Check out Brightdesk Developer Tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
+      - name: Set up Node.js 24.22.2
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
+        with:
+          node-version: 24.22.2
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify the required Node.js runtime
+        run: npm run check:node
+      - name: Check CLI and implementation syntax
+        run: npm run check
+      - name: Run developer-tool regression tests
+        run: npm test
+      - name: Verify JSON diagnostic output
+        run: node bin/brightdesk-dev.mjs doctor --root . --json > doctor-report.json

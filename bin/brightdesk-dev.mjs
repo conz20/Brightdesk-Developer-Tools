@@ -1,0 +1,239 @@
+#!/usr/bin/env node
+import { inspectProject } from '../src/doctor.mjs';
+import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
+import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
+import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
+import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
+import { loadDashboardHistoryView } from '../src/dashboard-history-view.mjs';
+import { runGitHubCli } from '../src/github-cli-request.mjs';
+import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
+import { createDashboardCache } from '../src/dashboard-cache.mjs';
+import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
+
+function usage() {
+  return [
+    'Brightdesk Developer Tools',
+    '',
+    'Usage:',
+    '  brightdesk-dev doctor [--root PATH] [--json]',
+    '  brightdesk-dev prs [--json] [--cache]',
+    '  brightdesk-dev prs [--json] --cached',
+    '  brightdesk-dev prs [--json] --clear-cache',
+    '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
+    '  brightdesk-dev --help',
+    '',
+    'The doctor command is read-only and inspects local metadata only.',
+    'The prs command requires the GitHub CLI to be installed and authenticated.',
+    'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
+    'Use --history to read saved snapshots from private GitHub storage.',
+    'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
+    'Use --cache to save a complete minimal queue locally, --cached to read it offline, and --clear-cache to remove it.'
+  ].join('\n');
+}
+
+function parseArgs(args) {
+  const result = { rootDir: process.cwd(), json: false, help: false };
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === '--help' || arg === '-h') result.help = true;
+    else if (arg === '--json') result.json = true;
+    else if (arg === '--root') {
+      const next = args[index + 1];
+      if (!next || next.startsWith('--')) throw new Error('--root requires a directory path.');
+      result.rootDir = next;
+      index += 1;
+    } else {
+      throw new Error('Unknown option: ' + arg);
+    }
+  }
+  return result;
+}
+
+function renderText(report) {
+  const lines = [
+    'Brightdesk project doctor',
+    'Project: ' + report.root,
+    'Platform: ' + (report.platform.name || report.platform.id),
+    'Node.js: ' + report.runtime.actual + (report.runtime.required ? ' (requires ' + report.runtime.required + ')' : ''),
+    ''
+  ];
+  for (const check of report.checks) {
+    lines.push(check.status.toUpperCase().padEnd(5) + ' ' + check.label + ': ' + check.message);
+  }
+  lines.push('', report.ok ? 'Result: checks completed with no failures.' : 'Result: one or more checks failed.');
+  return lines.join('\n');
+}
+
+const args = process.argv.slice(2);
+if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
+  console.log(usage());
+} else if (args[0] === 'prs') {
+  const options = args.slice(1);
+  const allowed = new Set([
+    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache'
+  ]);
+  const valid = options.every(option => allowed.has(option))
+    && new Set(options).size === options.length;
+  const json = options.includes('--json');
+  const refreshHistory = options.includes('--refresh-history');
+  const showHistory = options.includes('--history');
+  const saveCache = options.includes('--cache');
+  const showCached = options.includes('--cached');
+  const clearCache = options.includes('--clear-cache');
+  const historyModeCount = [refreshHistory, showHistory].filter(Boolean).length;
+  const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
+  if (!valid || historyModeCount > 1 || cacheModeCount > 1
+      || (historyModeCount > 0 && cacheModeCount > 0)) {
+    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history or --refresh-history. --json may be combined with any mode.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
+      const localCache = () => createDashboardCache({
+        allowlistedRepositories: loadBrightdeskGitHubRepositoryNames()
+      });
+      if (clearCache) {
+        const result = await localCache().clearQueue();
+        console.log(json
+          ? JSON.stringify(result, null, 2)
+          : result.cleared
+            ? 'Local pull-request queue cache cleared.'
+            : 'No local pull-request queue cache was present.');
+      } else if (showCached) {
+        const result = await localCache().loadQueue();
+        if (result.state === 'missing') {
+          console.error('No local PR cache exists. Run brightdesk-dev prs --cache while online.');
+          process.exitCode = 1;
+        } else if (result.state === 'invalid') {
+          console.error('The local PR cache is invalid. Refresh it with --cache or remove it with --clear-cache.');
+          process.exitCode = 1;
+        } else {
+          const metadata = {
+            cacheStatus: result.state,
+            savedAt: result.savedAt,
+            ageMs: result.ageMs
+          };
+          console.log(json
+            ? JSON.stringify({ localCache: metadata, queue: result.data }, null, 2)
+            : [
+              'Local cache: ' + result.state.toUpperCase()
+                + (result.state === 'stale' ? ' — this is not current GitHub state.' : ''),
+              'Saved: ' + result.savedAt,
+              'Age: ' + Math.round(result.ageMs / 1000) + ' seconds',
+              '',
+              formatPullRequestQueue(result.data)
+            ].join('\n'));
+        }
+      } else if (refreshHistory) {
+        const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
+        const result = await refreshDashboardHistory({
+          queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
+          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest),
+          historyStore: createBrightdeskDashboardHistoryStore({ run: githubRun })
+        });
+        const lines = [
+          'Brightdesk GitHub pull-request history refresh',
+          'Refresh complete: ' + (result.complete ? 'yes' : 'no'),
+          'Pull requests inspected: ' + result.inspected,
+          'History records written: ' + result.persisted,
+          ''
+        ];
+        if (result.reason === 'rate-limited') {
+          lines.push('GitHub rate limit reached.');
+          if (Number.isSafeInteger(result.retryAt)) {
+            lines.push('Retry after: ' + new Date(result.retryAt * 1000).toISOString());
+          }
+          lines.push('');
+        }
+        for (const item of result.items) {
+          lines.push(item.repository + ' #' + item.pullRequestNumber + ' — ' + item.status);
+          if (item.persisted) lines.push('  Saved: ' + (item.path ?? 'GitHub history'));
+          else if (item.reason === 'rate-limited') {
+            lines.push('  Paused by GitHub rate limit.');
+            if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
+          } else if (item.reason) lines.push('  Not saved: ' + item.reason);
+        }
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
+        if (!result.complete) process.exitCode = 1;
+      } else if (showHistory) {
+        const result = await loadDashboardHistoryView({
+          queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
+          historyStore: createBrightdeskDashboardHistoryStore({ run: githubRun })
+        });
+        const lines = [
+          'Brightdesk saved pull-request history',
+          'History read complete: ' + (result.complete ? 'yes' : 'no'),
+          'PR histories checked: ' + result.checked,
+          ''
+        ];
+        if (result.reason === 'rate-limited') {
+          lines.push('GitHub rate limit reached.');
+          if (Number.isSafeInteger(result.retryAt)) {
+            lines.push('Retry after: ' + new Date(result.retryAt * 1000).toISOString());
+          }
+          lines.push('');
+        }
+        for (const item of result.items) {
+          lines.push(item.repository + ' #' + item.pullRequestNumber);
+          if (item.historyStatus === 'loaded') {
+            lines.push('  Latest saved status: ' + item.latest.status);
+            lines.push('  Observed: ' + item.latest.observedAt);
+            lines.push('  Saved snapshots: ' + item.snapshotCount);
+          } else if (item.historyStatus === 'not-recorded') {
+            lines.push('  No saved history yet.');
+          } else if (item.historyStatus === 'rate-limited') {
+            lines.push('  Paused by GitHub rate limit.');
+            if (Number.isSafeInteger(item.retryAt)) lines.push('  Retry after: ' + new Date(item.retryAt * 1000).toISOString());
+          } else {
+            lines.push('  Saved history unavailable.');
+          }
+          lines.push('');
+        }
+        console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
+        if (!result.complete) process.exitCode = 1;
+      } else {
+        const result = await createBrightdeskGitHubReadOnlyClient({ run: githubRun }).listPortfolioOpenPullRequests();
+        const cacheResult = saveCache ? await localCache().saveQueue(result) : null;
+        if (json) {
+          console.log(JSON.stringify(
+            cacheResult ? { ...result, localCache: cacheResult } : result,
+            null,
+            2
+          ));
+        } else {
+          const lines = [formatPullRequestQueue(result)];
+          if (cacheResult) {
+            lines.push('');
+            lines.push(cacheResult.saved
+              ? 'Local queue cache saved at ' + cacheResult.savedAt + '.'
+              : 'Local queue cache not saved because the portfolio result was incomplete.');
+          }
+          console.log(lines.join('\n'));
+        }
+        if (!result.complete) process.exitCode = 1;
+      }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
+} else if (args[0] !== 'doctor') {
+  console.error('Unknown command: ' + args[0]);
+  console.error(usage());
+  process.exitCode = 2;
+} else {
+  try {
+    const options = parseArgs(args.slice(1));
+    if (options.help) {
+      console.log(usage());
+    } else {
+      const report = inspectProject({ rootDir: options.rootDir });
+      console.log(options.json ? JSON.stringify(report, null, 2) : renderText(report));
+      if (!report.ok) process.exitCode = 1;
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+  }
+}
