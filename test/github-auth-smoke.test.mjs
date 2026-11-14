@@ -204,8 +204,8 @@ test('reports the GitHub rate-limit reset from returned HTTP headers', async () 
 
 test('parses included GitHub HTTP headers and jq body for the authenticated owner', async () => {
   const fake = runner([
-    { stdout: 'HTTP/2.0 200 OK\\r\\ncontent-type: text/plain\\r\\n\\r\\nconz20\\n' },
-    { stdout: 'HTTP/2.0 200 OK\\r\\ncontent-type: text/plain\\r\\n\\r\\nconz20/Brightdesk-Pages\\n' }
+    { stdout: 'HTTP/2.0 200 OK\r\ncontent-type: text/plain\r\n\r\nconz20\\n' },
+    { stdout: 'HTTP/2.0 200 OK\r\ncontent-type: text/plain\r\n\r\nconz20/Brightdesk-Pages\\n' }
   ]);
 
   const result = await checkGitHubCliAccess({
