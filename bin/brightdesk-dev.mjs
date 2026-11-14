@@ -249,7 +249,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           lines.push(item.repository + ' — ' + item.status);
         }
         if (result.retryAt) lines.push('', 'Retry after: ' + new Date(result.retryAt * 1000).toISOString());
-        console.log(lines.join('\\n'));
+        console.log(lines.join('\n'));
       }
       if (!result.complete) process.exitCode = 1;
     } catch (error) {
