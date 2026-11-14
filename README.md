@@ -147,3 +147,10 @@ The dashboard is an engineering aid, not an authority to merge. It may identify 
 Add focused commands only when repeated developer work is demonstrated across repositories. Each command needs a documented input/output contract, read-only or explicit-write behavior, supported platforms and regression tests. Preserve each repository's existing languages and build tools. Do not make this repository a second release authority or introduce paid services.
 
 AI-specific prompts, orchestration and autonomous development workflows remain in Brightdesk-AI.
+
+## Latest exact-head verification — 14 November 2026
+
+- The dashboard history-view regression test was brought forward from the current `main` branch. The feature branch now contains the latest `main` commit `d38713fb1c113ff4d97cac9fb7e1f89305527864`; it is no longer behind `main`.
+- Exact code head `5d66d860b8c9b82081172ef0b9dedf9db7f4d921` passed [quality run 43539898182](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43539898182): Node.js 24.22.2, locked dependency installation, runtime verification, syntax checks, **176 tests passed, 0 failed, 0 skipped**, and JSON doctor-output verification.
+- This verifies the CLI, history-view regression coverage and current implementation on that code head. It does not complete the accessible dashboard interface, live authenticated `gh` acceptance, or Windows/Linux acceptance.
+- Keep PR #1 open and draft. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.
