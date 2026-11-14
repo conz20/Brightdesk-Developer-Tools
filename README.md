@@ -16,7 +16,7 @@ Brightdesk desktop products and their engineering workflows target Windows 10 an
 
 Develop changes on a feature branch and review them through a pull request. Keep implementation, tests and documentation aligned. Do not merge unverified changes or bypass required checks. Mark work complete only after the relevant current commit has passed its required verification.
 
-> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest exact-head GitHub Actions run [43416446123](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43416446123) passed **169 tests, 0 failures, 0 skips** on Node.js 24.22.2, including owner-only self-hosted runner policy, foreign-owner history allowlist rejection, bounded history reads and strict UTF-8 decoding. Live authentication against the owner's local `gh` session remains untested.
+> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest exact-head GitHub Actions run [43416446123](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43416446123) passed **169 tests, 0 failures, 0 skips** on Node.js 24.22.2, including owner-only self-hosted runner policy, foreign-owner history allowlist rejection, bounded history reads and strict UTF-8 decoding. Live authentication remains unverified until the owner-only GitHub CLI smoke workflow completes on `main`. It checks the runner's real `gh` identity and read access to the approved repositories, separately from the Brightdesk-AI Actions audit credential.
 
 The private self-hosted quality workflow runs only when the triggering GitHub actor is the repository owner. Contributor-controlled pull-request code from other authors is not executed on the private Mac runner.
 
@@ -76,7 +76,7 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/project --json
 ~~~
 
-The JSON report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
+The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.\n\n`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty.
 
 ### Disposable local pull-request cache
 
