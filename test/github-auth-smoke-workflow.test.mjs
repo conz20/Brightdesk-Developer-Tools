@@ -5,14 +5,16 @@ import { readFile } from 'node:fs/promises';
 const workflow = await readFile(new URL('../.github/workflows/github-cli-auth-smoke.yml', import.meta.url), 'utf8');
 
 test('GitHub CLI smoke workflow is restricted to owner-triggered private macOS runs', () => {
-  assert.match(workflow, /if:\\s*github\\.actor\\s*==\\s*github\\.repository_owner/);
-  assert.match(workflow, /runs-on:\\s*\\[self-hosted,\\s*macOS,\\s*ARM64\\]/);
-  assert.match(workflow, /permissions:\\s*\\n\\s+contents:\\s*read/);
-  assert.doesNotMatch(workflow, /ubuntu-latest|windows-latest|macos-latest/);
+  assert.ok(workflow.includes('if: github.actor == github.repository_owner'));
+  assert.ok(workflow.includes('runs-on: [self-hosted, macOS, ARM64]'));
+  assert.ok(workflow.includes('contents: read'));
+  assert.ok(!workflow.includes('ubuntu-latest'));
+  assert.ok(!workflow.includes('windows-latest'));
+  assert.ok(!workflow.includes('macos-latest'));
 });
 
 test('GitHub CLI smoke workflow only reads approved authentication metadata', () => {
-  assert.match(workflow, /node bin\\/brightdesk-dev\\.mjs auth-check --json/);
-  assert.match(workflow, /workflow_dispatch/);
+  assert.ok(workflow.includes('node bin/brightdesk-dev.mjs auth-check --json'));
+  assert.ok(workflow.includes('workflow_dispatch:'));
   assert.doesNotMatch(workflow, /secrets\\.|GH_TOKEN|GITHUB_TOKEN|--method POST|--method PATCH|--method DELETE/);
 });
