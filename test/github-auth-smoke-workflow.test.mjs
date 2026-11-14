@@ -15,6 +15,8 @@ test('GitHub CLI smoke workflow is restricted to owner-triggered private macOS r
 
 test('GitHub CLI smoke workflow only reads approved authentication metadata', () => {
   assert.ok(workflow.includes('node bin/brightdesk-dev.mjs auth-check --json'));
+  assert.ok(workflow.includes('pull_request:'));
+  assert.ok(workflow.includes('push:'));
   assert.ok(workflow.includes('workflow_dispatch:'));
   assert.doesNotMatch(workflow, /secrets\\.|GH_TOKEN|GITHUB_TOKEN|--method POST|--method PATCH|--method DELETE/);
 });
