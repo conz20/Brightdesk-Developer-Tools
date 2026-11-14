@@ -6,6 +6,7 @@ const PLATFORM_NAMES = new Map([
   ['win32', 'Windows'],
   ['linux', 'Linux']
 ]);
+const BRIGHTDESK_TOOLCHAIN = Object.freeze({ node: '24.22.2', electron: '45.2.1', electronBuilder: '26.18.0', rust: '1.99.1' });
 const LOCKFILES = [
   { name: 'npm', file: 'package-lock.json' },
   { name: 'npm', file: 'npm-shrinkwrap.json' },
@@ -46,6 +47,118 @@ function exactNodeVersion(value) {
   return match ? match[1] : null;
 }
 
+
+function declaredDependency(packageJson, name) {
+  for (const section of ['dependencies', 'devDependencies', 'optionalDependencies']) {
+    const value = packageJson?.[section]?.[name];
+    if (typeof value === 'string') return value;
+  }
+  return null;
+}
+
+function inspectNodeVersionFiles(rootDir, checks) {
+  for (const [file, id] of [['.node-version', 'node-version-file'], ['.nvmrc', 'nvmrc']]) {
+    const filePath = path.join(rootDir, file);
+    if (!fs.existsSync(filePath)) continue;
+    const value = exactNodeVersion(fs.readFileSync(filePath, 'utf8').trim());
+    const status = value === BRIGHTDESK_TOOLCHAIN.node ? 'pass' : 'fail';
+    addCheck(checks, id, file + ' runtime pin', status,
+      status === 'pass'
+        ? file + ' selects Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '.'
+        : file + ' must select exactly Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '.');
+  }
+}
+
+function inspectElectronDependencies(packageJson, lockJson, checks) {
+  const electron = declaredDependency(packageJson, 'electron');
+  const builder = declaredDependency(packageJson, 'electron-builder');
+  if (!electron && !builder) return;
+
+  if (electron) {
+    const status = electron === BRIGHTDESK_TOOLCHAIN.electron ? 'pass' : 'fail';
+    addCheck(checks, 'electron-version', 'Electron version', status,
+      status === 'pass'
+        ? 'Electron ' + BRIGHTDESK_TOOLCHAIN.electron + ' is pinned exactly.'
+        : 'Brightdesk requires Electron ' + BRIGHTDESK_TOOLCHAIN.electron + ' exactly; package.json declares ' + electron + '.');
+  }
+  if (builder) {
+    const status = builder === BRIGHTDESK_TOOLCHAIN.electronBuilder ? 'pass' : 'fail';
+    addCheck(checks, 'electron-builder-version', 'electron-builder version', status,
+      status === 'pass'
+        ? 'electron-builder ' + BRIGHTDESK_TOOLCHAIN.electronBuilder + ' is pinned exactly.'
+        : 'Brightdesk requires electron-builder ' + BRIGHTDESK_TOOLCHAIN.electronBuilder + ' exactly; package.json declares ' + builder + '.');
+  } else if (electron) {
+    addCheck(checks, 'electron-builder-version', 'electron-builder version', 'fail',
+      'An Electron desktop product must declare electron-builder ' + BRIGHTDESK_TOOLCHAIN.electronBuilder + ' exactly.');
+  }
+  if (!electron && builder) {
+    addCheck(checks, 'electron-version', 'Electron version', 'fail',
+      'electron-builder is declared without the required Electron ' + BRIGHTDESK_TOOLCHAIN.electron + ' runtime.');
+  }
+
+  const packages = lockJson?.packages;
+  for (const item of [
+    { dependency: electron, name: 'electron', id: 'electron-lock-version', expected: BRIGHTDESK_TOOLCHAIN.electron },
+    { dependency: builder, name: 'electron-builder', id: 'electron-builder-lock-version', expected: BRIGHTDESK_TOOLCHAIN.electronBuilder }
+  ]) {
+    if (!item.dependency) continue;
+    const actual = packages?.['node_modules/' + item.name]?.version;
+    const status = actual === item.expected ? 'pass' : 'fail';
+    addCheck(checks, item.id, item.name + ' lockfile version', status,
+      status === 'pass'
+        ? item.name + ' ' + item.expected + ' is resolved in package-lock.json.'
+        : 'package-lock.json must resolve ' + item.name + ' ' + item.expected + ' exactly; found ' + (actual || 'no locked package entry') + '.');
+  }
+}
+
+function inspectWorkflowNodePins(rootDir, checks) {
+  const workflowsPath = path.join(rootDir, '.github', 'workflows');
+  if (!fs.existsSync(workflowsPath) || !fs.statSync(workflowsPath).isDirectory()) return;
+  const files = fs.readdirSync(workflowsPath).filter(file => /\.ya?ml$/i.test(file));
+  const issues = [];
+  let setupNodeSteps = 0;
+
+  for (const file of files) {
+    const content = fs.readFileSync(path.join(workflowsPath, file), 'utf8');
+    const lines = content.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index++) {
+      const match = lines[index].match(/^(\s*)-\s+uses:\s*actions\/setup-node@/);
+      if (!match) continue;
+      setupNodeSteps++;
+      const indent = match[1].length;
+      const boundary = new RegExp('^ {' + indent + '}-\\s+');
+      let end = index + 1;
+      while (end < lines.length && !boundary.test(lines[end])) end++;
+      const step = lines.slice(index, end).join('\n');
+      const directPin = step.match(/^\s*node-version:\s*['"]?([^'"\s#]+)/m);
+      if (directPin) {
+        if (directPin[1] !== BRIGHTDESK_TOOLCHAIN.node) {
+          issues.push(file + ' selects Node.js ' + directPin[1] + ' instead of ' + BRIGHTDESK_TOOLCHAIN.node + '.');
+        }
+        continue;
+      }
+      const filePin = step.match(/^\s*node-version-file:\s*['"]?([^'"\s#]+)/m);
+      if (filePin) {
+        const pinPath = path.resolve(rootDir, filePin[1]);
+        if (!fs.existsSync(pinPath) || exactNodeVersion(fs.readFileSync(pinPath, 'utf8').trim()) !== BRIGHTDESK_TOOLCHAIN.node) {
+          issues.push(file + ' references ' + filePin[1] + ', which does not pin Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '.');
+        }
+      } else {
+        issues.push(file + ' has an actions/setup-node step without an exact Node.js ' + BRIGHTDESK_TOOLCHAIN.node + ' pin.');
+      }
+    }
+  }
+
+  if (!setupNodeSteps) {
+    addCheck(checks, 'ci-node-version', 'CI Node.js version', 'skip', 'No actions/setup-node steps were found.');
+  } else if (issues.length) {
+    addCheck(checks, 'ci-node-version', 'CI Node.js version', 'fail', issues.join(' '));
+  } else {
+    addCheck(checks, 'ci-node-version', 'CI Node.js version', 'pass',
+      'All ' + setupNodeSteps + ' actions/setup-node step(s) use Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '.');
+  }
+}
+
 export function inspectProject({ rootDir = process.cwd(), nodeVersion = process.version, platform = process.platform } = {}) {
   const absoluteRoot = path.resolve(rootDir);
   const checks = [];
@@ -71,17 +184,21 @@ export function inspectProject({ rootDir = process.cwd(), nodeVersion = process.
       addCheck(checks, 'package-json', 'Package metadata', 'pass', 'package.json is valid JSON.');
       packageManager = typeof packageJson.packageManager === 'string' ? packageJson.packageManager.split('@')[0] : null;
       const rawEngine = packageJson.engines?.node;
-      runtimeRequired = exactNodeVersion(rawEngine);
-      if (rawEngine) {
-        if (!runtimeRequired) {
-          addCheck(checks, 'node-engine', 'Node.js requirement', 'warn', 'The declared Node.js engine is not a single exact version: ' + rawEngine);
-        } else {
-          const actual = String(nodeVersion).replace(/^v/, '');
-          addCheck(checks, 'node-version', 'Node.js runtime', actual === runtimeRequired ? 'pass' : 'fail', actual === runtimeRequired ? 'Node.js ' + runtimeRequired + ' is active.' : 'Requires Node.js ' + runtimeRequired + '; found ' + actual + '.');
-        }
+      runtimeRequired = BRIGHTDESK_TOOLCHAIN.node;
+      const declaredEngine = exactNodeVersion(rawEngine);
+      if (declaredEngine === BRIGHTDESK_TOOLCHAIN.node) {
+        addCheck(checks, 'node-engine', 'Node.js requirement', 'pass', 'package.json pins Node.js ' + BRIGHTDESK_TOOLCHAIN.node + ' exactly.');
       } else {
-        addCheck(checks, 'node-engine', 'Node.js requirement', 'warn', 'package.json does not declare engines.node.');
+        addCheck(checks, 'node-engine', 'Node.js requirement', 'fail',
+          rawEngine
+            ? 'Brightdesk requires engines.node to be exactly ' + BRIGHTDESK_TOOLCHAIN.node + '; package.json declares ' + rawEngine + '.'
+            : 'package.json must declare engines.node as exactly ' + BRIGHTDESK_TOOLCHAIN.node + '.');
       }
+      const actual = String(nodeVersion).replace(/^v/, '');
+      addCheck(checks, 'node-version', 'Node.js runtime', actual === BRIGHTDESK_TOOLCHAIN.node ? 'pass' : 'fail',
+        actual === BRIGHTDESK_TOOLCHAIN.node
+          ? 'Node.js ' + BRIGHTDESK_TOOLCHAIN.node + ' is active.'
+          : 'Brightdesk requires Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '; found ' + actual + '.');
       if (!packageJson.scripts || typeof packageJson.scripts.test !== 'string') {
         addCheck(checks, 'test-script', 'Test command', 'warn', 'No npm test script is declared.');
       } else {
@@ -111,6 +228,15 @@ export function inspectProject({ rootDir = process.cwd(), nodeVersion = process.
     addCheck(checks, 'package-lock', 'Dependency lockfile', 'skip', 'No JavaScript package manifest requires a lockfile.');
   }
 
+  const npmLock = detectedLockfiles.find(item => item.name === 'npm');
+  let npmLockJson = null;
+  if (npmLock) {
+    npmLockJson = readJson(path.join(absoluteRoot, npmLock.file)).value;
+  }
+  if (packageJson) inspectElectronDependencies(packageJson, npmLockJson, checks);
+  inspectNodeVersionFiles(absoluteRoot, checks);
+  inspectWorkflowNodePins(absoluteRoot, checks);
+
   const cargoTomlPath = path.join(absoluteRoot, 'Cargo.toml');
   if (fs.existsSync(cargoTomlPath)) {
     const cargoLockPath = path.join(absoluteRoot, 'Cargo.lock');
@@ -120,10 +246,11 @@ export function inspectProject({ rootDir = process.cwd(), nodeVersion = process.
       addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail', 'Cargo.toml exists but no rust-toolchain.toml or rust-toolchain file is present.');
     } else if (!rustToolchain.channel) {
       addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail', rustToolchain.file + ' does not declare a channel.');
-    } else if (!/^\d+\.\d+\.\d+$/.test(rustToolchain.channel)) {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'warn', 'Rust toolchain is named ' + rustToolchain.channel + ', not pinned to an exact release number.');
+    } else if (rustToolchain.channel !== BRIGHTDESK_TOOLCHAIN.rust) {
+      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail',
+        'Brightdesk requires Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' exactly; ' + rustToolchain.file + ' declares ' + rustToolchain.channel + '.');
     } else {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'pass', 'Rust ' + rustToolchain.channel + ' is pinned in ' + rustToolchain.file + '.');
+      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'pass', 'Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' is pinned in ' + rustToolchain.file + '.');
     }
   } else {
     addCheck(checks, 'cargo-project', 'Rust project', 'skip', 'No Cargo.toml is present.');
