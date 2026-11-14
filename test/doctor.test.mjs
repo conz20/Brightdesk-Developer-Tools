@@ -222,3 +222,18 @@ test('doctor accepts a workflow that pins setup-node to the approved exact patch
   assert.equal(result.ok, true);
   assert.ok(result.checks.some(check => check.id === 'ci-node-version' && check.status === 'pass'));
 });
+
+
+test('doctor finds a nested Rust workspace and its nearest approved toolchain pin', t => {
+  const rootDir = fixture(t, root => {
+    const rustDir = path.join(root, 'rust');
+    fs.mkdirSync(rustDir, { recursive: true });
+    fs.writeFileSync(path.join(rustDir, 'Cargo.toml'), '[workspace]\nmembers = []\n');
+    fs.writeFileSync(path.join(rustDir, 'Cargo.lock'), 'version = 4\n');
+    fs.writeFileSync(path.join(root, 'rust-toolchain.toml'), '[toolchain]\nchannel = "1.99.1"\n');
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'darwin' });
+  assert.equal(result.ok, true);
+  assert.ok(result.checks.some(check => check.id === 'cargo-lock' && check.status === 'pass'));
+  assert.ok(result.checks.some(check => check.id === 'rust-toolchain' && check.status === 'pass'));
+});
