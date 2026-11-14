@@ -44,7 +44,7 @@ function isRateLimited(error, status) {
   if (status !== 403) return false;
   const remaining = responseHeader(error, 'x-ratelimit-remaining');
   const retryAfter = responseHeader(error, 'retry-after');
-  if (remaining === '0' || (retryAfter !== null && /^\\d+$/.test(retryAfter))) return true;
+  if (remaining === '0' || (retryAfter !== null && /^\d+$/.test(retryAfter))) return true;
   const message = String(error?.stderr ?? error?.stdout ?? error?.message ?? '');
   return /rate.?limit|secondary rate|abuse detection/i.test(message);
 }
@@ -52,12 +52,12 @@ function isRateLimited(error, status) {
 function retryAtFromError(error) {
   if (Number.isSafeInteger(error?.retryAt) && error.retryAt > 0) return error.retryAt;
   const reset = responseHeader(error, 'x-ratelimit-reset');
-  if (reset !== null && /^\\d+$/.test(reset)) {
+  if (reset !== null && /^\d+$/.test(reset)) {
     const value = Number(reset);
     if (Number.isSafeInteger(value) && value > 0) return value;
   }
   const retryAfter = responseHeader(error, 'retry-after');
-  if (retryAfter !== null && /^\\d+$/.test(retryAfter)) {
+  if (retryAfter !== null && /^\d+$/.test(retryAfter)) {
     const seconds = Number(retryAfter);
     if (Number.isSafeInteger(seconds) && seconds > 0) {
       return Math.floor(Date.now() / 1000) + seconds;
