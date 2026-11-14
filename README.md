@@ -20,13 +20,20 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 The private self-hosted quality workflow runs only when the triggering GitHub actor is the repository owner. Contributor-controlled pull-request code from other authors is not executed on the private Mac runner.
 
+## Approved Brightdesk version baseline
+
+The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.99.1** where the corresponding tool is used. The canonical rules and migration process live in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/VERSION_COMPATIBILITY.md).
+
+The doctor enforces the relevant exact pins without modifying inspected repositories. It flags old or ranged Node declarations, mismatched `.node-version` / `.nvmrc` files, old GitHub Actions `setup-node` pins, stale Electron or electron-builder package declarations/lock entries, and Rust toolchains other than the approved exact release. It does not add Electron to Node-only repositories. Older code and API examples are migration references only: port useful work to the currently approved versions before reuse.
+
 ## Implemented foundation
 
 - `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
-- Reports supported operating system, README presence, package.json validity, exact Node.js engine pins and current runtime, supported dependency lockfiles, package test-script presence, Rust lockfile/toolchain pins and GitHub Actions workflow presence.
+- Reports supported operating system, README presence, package.json validity, exact approved Node.js engine and active runtime, `.node-version` / `.nvmrc` selectors, setup-node pins in GitHub Actions, supported dependency lockfiles, package test-script presence and Rust lockfile/toolchain pins.
+- Enforces the approved Brightdesk desktop package versions when Electron is present: Electron 45.2.1 and electron-builder 26.18.0, including the resolved npm lockfile package versions. Non-Electron support repositories are not required to add Electron.
 - Supports human-readable output and structured JSON output for automation.
 - Detects malformed manifests, missing required lockfiles, conflicting npm/pnpm/yarn lockfiles and missing Rust toolchain pins when a Cargo project is present.
-- `test/doctor.test.mjs` contains seven regression tests for valid projects, Node version mismatch, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
+- `test/doctor.test.mjs` contains 15 regression tests for current and stale Node pins, runtime selectors, Electron and builder manifest/lock consistency, CI runtime pins, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
 - `src/pull-request-status.mjs` classifies already-fetched evidence. It requires the current PR head, check results, review evidence, repository approval-policy result, unresolved-conversation count and security-finding data. Unknown or incomplete evidence is never treated as a pass or as approval.
 - The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
