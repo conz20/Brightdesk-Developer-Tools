@@ -66,10 +66,49 @@ function retryAtFromError(error) {
   return null;
 }
 
+function parseIncludedResponse(response) {
+  const stdout = response?.stdout;
+  if (typeof stdout !== 'string' || !/^HTTP\\/\\S+\\s+\\d{3}(?:\\s|$)/i.test(stdout)) {
+    return response;
+  }
+
+  const separator = stdout.search(/\\r?\\n\\r?\\n/);
+  if (separator < 0) {
+    return { status: null, headers: {}, stdout: '', stderr: 'Invalid included HTTP response.' };
+  }
+
+  const rawHeaders = stdout.slice(0, separator);
+  const body = stdout.slice(separator).replace(/^\\r?\\n\\r?\\n/, '');
+  const headerLines = rawHeaders.split(/\\r?\\n/);
+  const statusMatch = headerLines.shift()?.match(/^HTTP\\/\\S+\\s+(\\d{3})(?:\\s|$)/i);
+  if (!statusMatch) {
+    return { status: null, headers: {}, stdout: '', stderr: 'Invalid included HTTP status.' };
+  }
+
+  const headers = {};
+  for (const line of headerLines) {
+    const colon = line.indexOf(':');
+    if (colon <= 0) continue;
+    const name = line.slice(0, colon).trim().toLowerCase();
+    const value = line.slice(colon + 1).trim();
+    if (name) headers[name] = value;
+  }
+
+  return {
+    ...response,
+    status: Number(statusMatch[1]),
+    headers,
+    stdout: body
+  };
+}
+
 async function invokeGitHubCli(run, args) {
   try {
-    const response = await run(args);
+    const response = parseIncludedResponse(await run(args));
     if (Number.isInteger(response?.status) && response.status >= 400) {
+      return { response: null, error: response };
+    }
+    if (response?.status === null) {
       return { response: null, error: response };
     }
     return { response, error: null };
@@ -120,7 +159,7 @@ export async function checkGitHubCliAccess({
   const repositories = validateRepositories(allowlistedRepositories);
   if (typeof run !== 'function') throw new TypeError('run must be a GitHub CLI runner function.');
 
-  const identityCall = await invokeGitHubCli(run, ['api', 'user', '--jq', '.login']);
+  const identityCall = await invokeGitHubCli(run, ['api', '--include', 'user', '--jq', '.login']);
   if (identityCall.error) {
     const status = statusFromError(identityCall.error);
     const state = isRateLimited(identityCall.error, status)
@@ -143,7 +182,7 @@ export async function checkGitHubCliAccess({
 
   for (let index = 0; index < repositories.length; index += 1) {
     const repository = repositories[index];
-    const repositoryCall = await invokeGitHubCli(run, ['api', 'repos/' + repository, '--jq', '.full_name']);
+    const repositoryCall = await invokeGitHubCli(run, ['api', '--include', 'repos/' + repository, '--jq', '.full_name']);
     if (repositoryCall.error) {
       const error = repositoryCall.error;
       const status = statusFromError(error);
