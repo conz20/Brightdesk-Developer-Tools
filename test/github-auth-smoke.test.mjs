@@ -39,9 +39,9 @@ test('verifies the signed-in owner and every approved repository using read-only
   assert.equal(result.readableCount, 2);
   assert.deepEqual(result.repositories.map(item => item.status), ['readable', 'readable']);
   assert.deepEqual(fake.calls, [
-    ['api', 'user', '--jq', '.login'],
-    ['api', 'repos/conz20/Brightdesk-Pages', '--jq', '.full_name'],
-    ['api', 'repos/conz20/Brightdesk-Sheets', '--jq', '.full_name']
+    ['api', '--include', 'user', '--jq', '.login'],
+    ['api', '--include', 'repos/conz20/Brightdesk-Pages', '--jq', '.full_name'],
+    ['api', '--include', 'repos/conz20/Brightdesk-Sheets', '--jq', '.full_name']
   ]);
 });
 
@@ -172,12 +172,12 @@ test('maps the GitHub CLI transport HTTP response form to an inaccessible reposi
 
 test('reports the GitHub rate-limit reset from returned HTTP headers', async () => {
   const fake = runner([
-    { stdout: 'conz20\\n' },
+    { stdout: 'conz20\n' },
     { stdout: '' }
   ]);
   fake.run = async args => {
     fake.calls.push(args);
-    if (fake.calls.length === 1) return { stdout: 'conz20\\n' };
+    if (fake.calls.length === 1) return { stdout: 'conz20\n' };
     return {
       status: 403,
       data: null,
@@ -199,4 +199,21 @@ test('reports the GitHub rate-limit reset from returned HTTP headers', async () 
   assert.equal(result.retryAt, 1800000060);
   assert.deepEqual(result.repositories.map(item => item.status), ['rate-limited', 'not-checked']);
   assert.equal(fake.calls.length, 2);
+});
+
+
+test('parses included GitHub HTTP headers and jq body for the authenticated owner', async () => {
+  const fake = runner([
+    { stdout: 'HTTP/2.0 200 OK\\r\\ncontent-type: text/plain\\r\\n\\r\\nconz20\\n' },
+    { stdout: 'HTTP/2.0 200 OK\\r\\ncontent-type: text/plain\\r\\n\\r\\nconz20/Brightdesk-Pages\\n' }
+  ]);
+
+  const result = await checkGitHubCliAccess({
+    allowlistedRepositories: ['conz20/Brightdesk-Pages'],
+    run: fake.run
+  });
+
+  assert.equal(result.status, 'complete');
+  assert.equal(result.identity, 'conz20');
+  assert.deepEqual(result.repositories.map(item => item.status), ['readable']);
 });
