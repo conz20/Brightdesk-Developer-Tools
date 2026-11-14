@@ -26,6 +26,12 @@ The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1*
 
 The doctor enforces the relevant exact pins without modifying inspected repositories. It flags old or ranged Node declarations, mismatched `.node-version` / `.nvmrc` files, old GitHub Actions `setup-node` pins, stale Electron or electron-builder package declarations/lock entries, and Rust toolchains other than the approved exact release. It does not add Electron to Node-only repositories. Older code and API examples are migration references only: port useful work to the currently approved versions before reuse.
 
+## Approved Brightdesk version baseline
+
+The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.99.1** wherever those tools apply. The canonical rules and migration process are maintained in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/VERSION_COMPATIBILITY.md).
+
+The doctor enforces the relevant exact pins without modifying inspected repositories. It flags older or ranged Node declarations, mismatched `.node-version` / `.nvmrc` files, old GitHub Actions `setup-node` pins, and stale Electron or electron-builder manifest/lockfile entries. It does not add Electron to Node-only support repositories. Older code and API examples are migration references only: port useful work to the currently approved APIs before reuse.
+
 ## Implemented foundation
 
 - `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
