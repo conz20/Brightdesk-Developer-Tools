@@ -216,4 +216,8 @@ test('parses included GitHub HTTP headers and jq body for the authenticated owne
   assert.equal(result.status, 'complete');
   assert.equal(result.identity, 'conz20');
   assert.deepEqual(result.repositories.map(item => item.status), ['readable']);
+  assert.deepEqual(fake.calls, [
+    ['api', '--include', 'user', '--jq', '.login'],
+    ['api', '--include', 'repos/conz20/Brightdesk-Pages', '--jq', '.full_name']
+  ]);
 });
