@@ -146,3 +146,25 @@ test('does not treat a response for a different repository as successful access'
   assert.equal(result.complete, false);
   assert.equal(result.repositories[0].status, 'identity-mismatch');
 });
+
+
+test('maps the GitHub CLI transport HTTP response form to an inaccessible repository', async () => {
+  const fake = runner([
+    { stdout: 'conz20\\n' },
+    { stdout: '' }
+  ]);
+  fake.run = async args => {
+    fake.calls.push(args);
+    if (fake.calls.length === 1) return { stdout: 'conz20\\n' };
+    return { status: 404, data: null, headers: {}, stderr: 'private diagnostic must not be copied' };
+  };
+
+  const result = await checkGitHubCliAccess({
+    allowlistedRepositories: ['conz20/Brightdesk-Pages'],
+    run: fake.run
+  });
+
+  assert.equal(result.status, 'partial');
+  assert.equal(result.repositories[0].status, 'inaccessible');
+  assert.equal(JSON.stringify(result).includes('private diagnostic'), false);
+});
