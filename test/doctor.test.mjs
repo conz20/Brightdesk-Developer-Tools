@@ -181,3 +181,44 @@ test('doctor requires every setup-node workflow to use the approved Node patch',
   assert.equal(result.ok, false);
   assert.ok(result.checks.some(check => check.id === 'ci-node-version' && check.status === 'fail'));
 });
+
+
+test('doctor rejects an Electron lockfile that does not match the approved manifest version', t => {
+  const rootDir = fixture(t, root => {
+    const packagePath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    pkg.devDependencies = { electron: '45.2.1', 'electron-builder': '26.18.0' };
+    fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2));
+    fs.writeFileSync(path.join(root, 'package-lock.json'), JSON.stringify({
+      name: 'example-project',
+      lockfileVersion: 3,
+      packages: {
+        '': { devDependencies: { electron: '45.2.1', 'electron-builder': '26.18.0' } },
+        'node_modules/electron': { version: '44.0.0' },
+        'node_modules/electron-builder': { version: '26.18.0' }
+      }
+    }));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'electron-version' && check.status === 'pass'));
+  assert.ok(result.checks.some(check => check.id === 'electron-lock-version' && check.status === 'fail'));
+});
+
+test('doctor accepts a workflow that pins setup-node to the approved exact patch', t => {
+  const rootDir = fixture(t, root => {
+    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), [
+      'name: CI',
+      'jobs:',
+      '  test:',
+      '    steps:',
+      '      - uses: actions/setup-node@v4',
+      '        with:',
+      '          node-version: 24.22.2'
+    ].join('\n'));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, true);
+  assert.ok(result.checks.some(check => check.id === 'ci-node-version' && check.status === 'pass'));
+});
