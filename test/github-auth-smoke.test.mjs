@@ -168,3 +168,35 @@ test('maps the GitHub CLI transport HTTP response form to an inaccessible reposi
   assert.equal(result.repositories[0].status, 'inaccessible');
   assert.equal(JSON.stringify(result).includes('private diagnostic'), false);
 });
+
+
+test('reports the GitHub rate-limit reset from returned HTTP headers', async () => {
+  const fake = runner([
+    { stdout: 'conz20\\n' },
+    { stdout: '' }
+  ]);
+  fake.run = async args => {
+    fake.calls.push(args);
+    if (fake.calls.length === 1) return { stdout: 'conz20\\n' };
+    return {
+      status: 403,
+      data: null,
+      headers: {
+        'x-ratelimit-remaining': '0',
+        'x-ratelimit-reset': '1800000060'
+      },
+      stderr: 'Request temporarily unavailable'
+    };
+  };
+
+  const result = await checkGitHubCliAccess({
+    allowlistedRepositories: ['conz20/Brightdesk-Pages', 'conz20/Brightdesk-Sheets'],
+    run: fake.run
+  });
+
+  assert.equal(result.status, 'rate-limited');
+  assert.equal(result.complete, false);
+  assert.equal(result.retryAt, 1800000060);
+  assert.deepEqual(result.repositories.map(item => item.status), ['rate-limited', 'not-checked']);
+  assert.equal(fake.calls.length, 2);
+});
