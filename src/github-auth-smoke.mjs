@@ -32,11 +32,38 @@ function statusFromError(error) {
   return match ? Number(match[1]) : null;
 }
 
+function responseHeader(error, name) {
+  const headers = error?.headers;
+  if (!headers || typeof headers !== 'object') return null;
+  const key = Object.keys(headers).find(value => value.toLowerCase() === name.toLowerCase());
+  return key ? String(headers[key]) : null;
+}
+
 function isRateLimited(error, status) {
   if (error?.kind === 'rate-limited' || status === 429) return true;
   if (status !== 403) return false;
+  const remaining = responseHeader(error, 'x-ratelimit-remaining');
+  const retryAfter = responseHeader(error, 'retry-after');
+  if (remaining === '0' || (retryAfter !== null && /^\\d+$/.test(retryAfter))) return true;
   const message = String(error?.stderr ?? error?.stdout ?? error?.message ?? '');
   return /rate.?limit|secondary rate|abuse detection/i.test(message);
+}
+
+function retryAtFromError(error) {
+  if (Number.isSafeInteger(error?.retryAt) && error.retryAt > 0) return error.retryAt;
+  const reset = responseHeader(error, 'x-ratelimit-reset');
+  if (reset !== null && /^\\d+$/.test(reset)) {
+    const value = Number(reset);
+    if (Number.isSafeInteger(value) && value > 0) return value;
+  }
+  const retryAfter = responseHeader(error, 'retry-after');
+  if (retryAfter !== null && /^\\d+$/.test(retryAfter)) {
+    const seconds = Number(retryAfter);
+    if (Number.isSafeInteger(seconds) && seconds > 0) {
+      return Math.floor(Date.now() / 1000) + seconds;
+    }
+  }
+  return null;
 }
 
 async function invokeGitHubCli(run, args) {
@@ -101,7 +128,7 @@ export async function checkGitHubCliAccess({
       : status === 401 || status === null
         ? 'unauthenticated'
         : 'identity-unavailable';
-    return result(state, null, [], identityCall.error?.retryAt);
+    return result(state, null, [], retryAtFromError(identityCall.error));
   }
 
   const identity = safeLogin(identityCall.response?.stdout);
@@ -123,7 +150,7 @@ export async function checkGitHubCliAccess({
       if (isRateLimited(error, status)) {
         checked.push({ repository, status: 'rate-limited' });
         finalStatus = 'rate-limited';
-        retryAt = error?.retryAt ?? null;
+        retryAt = retryAtFromError(error);
         for (const remaining of repositories.slice(index + 1)) {
           checked.push({ repository: remaining, status: 'not-checked' });
         }
