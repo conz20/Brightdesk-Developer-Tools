@@ -81,3 +81,103 @@ test('doctor is read-only and reports unsupported operating systems', t => {
   assert.ok(result.checks.some(check => check.id === 'platform' && check.status === 'fail'));
   assert.equal(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'), before);
 });
+
+
+test('doctor rejects an older Node engine pin even when that older runtime is active', t => {
+  const rootDir = fixture(t, root => {
+    const packagePath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    pkg.engines.node = '22.16.0';
+    fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v22.16.0', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'node-engine' && check.status === 'fail'));
+  assert.ok(result.checks.some(check => check.id === 'node-version' && check.status === 'fail'));
+});
+
+test('doctor rejects mismatched Node version selector files', t => {
+  const rootDir = fixture(t, root => {
+    fs.writeFileSync(path.join(root, '.nvmrc'), '22.16.0\n');
+    fs.writeFileSync(path.join(root, '.node-version'), '24.22.2\n');
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'nvmrc' && check.status === 'fail'));
+  assert.ok(result.checks.some(check => check.id === 'node-version-file' && check.status === 'pass'));
+});
+
+test('doctor requires exact approved Electron and builder versions in manifests and lockfiles', t => {
+  const rootDir = fixture(t, root => {
+    const packagePath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    pkg.devDependencies = { electron: '45.2.1', 'electron-builder': '26.18.0' };
+    fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2));
+    const lockPath = path.join(root, 'package-lock.json');
+    fs.writeFileSync(lockPath, JSON.stringify({
+      name: 'example-project',
+      lockfileVersion: 3,
+      packages: {
+        '': { devDependencies: { electron: '45.2.1', 'electron-builder': '26.18.0' } },
+        'node_modules/electron': { version: '45.2.1' },
+        'node_modules/electron-builder': { version: '26.18.0' }
+      }
+    }));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, true);
+  assert.ok(result.checks.some(check => check.id === 'electron-version' && check.status === 'pass'));
+  assert.ok(result.checks.some(check => check.id === 'electron-builder-version' && check.status === 'pass'));
+});
+
+test('doctor rejects stale Electron dependency versions even when the lockfile agrees with them', t => {
+  const rootDir = fixture(t, root => {
+    const packagePath = path.join(root, 'package.json');
+    const pkg = JSON.parse(fs.readFileSync(packagePath, 'utf8'));
+    pkg.devDependencies = { electron: '44.0.0', 'electron-builder': '25.0.0' };
+    fs.writeFileSync(packagePath, JSON.stringify(pkg, null, 2));
+    const lockPath = path.join(root, 'package-lock.json');
+    fs.writeFileSync(lockPath, JSON.stringify({
+      name: 'example-project',
+      lockfileVersion: 3,
+      packages: {
+        '': { devDependencies: { electron: '44.0.0', 'electron-builder': '25.0.0' } },
+        'node_modules/electron': { version: '44.0.0' },
+        'node_modules/electron-builder': { version: '25.0.0' }
+      }
+    }));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'electron-version' && check.status === 'fail'));
+  assert.ok(result.checks.some(check => check.id === 'electron-builder-version' && check.status === 'fail'));
+});
+
+test('doctor rejects a Rust toolchain other than the approved exact release', t => {
+  const rootDir = fixture(t, root => {
+    fs.writeFileSync(path.join(root, 'Cargo.toml'), '[package]\nname = "example"\nversion = "0.1.0"\n');
+    fs.writeFileSync(path.join(root, 'rust-toolchain.toml'), '[toolchain]\nchannel = "1.88.0"\n');
+    fs.writeFileSync(path.join(root, 'Cargo.lock'), 'version = 4\n');
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'rust-toolchain' && check.status === 'fail'));
+});
+
+test('doctor requires every setup-node workflow to use the approved Node patch', t => {
+  const rootDir = fixture(t, root => {
+    fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), [
+      'name: CI',
+      'jobs:',
+      '  test:',
+      '    steps:',
+      '      - uses: actions/setup-node@v4',
+      '        with:',
+      '          node-version: 22.16.0'
+    ].join('\n'));
+  });
+  const result = inspectProject({ rootDir, nodeVersion: 'v24.22.2', platform: 'linux' });
+  assert.equal(result.ok, false);
+  assert.ok(result.checks.some(check => check.id === 'ci-node-version' && check.status === 'fail'));
+});
