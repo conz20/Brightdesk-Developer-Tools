@@ -151,7 +151,7 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 ## Latest exact-head verification — 14 November 2026
 
 - The Developer Tools foundation PR #1 has been merged to `main` at `619f1c9e6ef8d6df32e3e71d6e3b349a8de9c8b9`; post-merge quality run [43541890581](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43541890581) passed.
-- Current auth-check PR #4 head `046a4f5614640a2c7d898856?` needs to show complete SHA; quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failed, 0 skipped** on Node.js 24.22.2, with syntax and JSON doctor-output checks.
+- Current auth-check PR #4 head `046a4f5614640a2c7d898ee4580f94805af64bc9` needs to show complete SHA; quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failed, 0 skipped** on Node.js 24.22.2, with syntax and JSON doctor-output checks.
 - Owner-only live GitHub CLI smoke run [43542934740](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43542934740) reported identity `conz20`, **27 readable repositories, 0 inaccessible**. The final feature-branch change only removes a duplicate workflow trigger and updates these notes; the exact current-head smoke workflow is being rerun.
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check is not a substitute for those checks.
 - Keep PR #4 open and draft until its latest-head smoke and quality checks are complete. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.
