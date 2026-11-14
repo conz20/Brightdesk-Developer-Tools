@@ -26,19 +26,42 @@ function readJson(filePath) {
   }
 }
 
-function readRustChannel(rootDir) {
-  const tomlPath = path.join(rootDir, 'rust-toolchain.toml');
-  const legacyPath = path.join(rootDir, 'rust-toolchain');
-  if (fs.existsSync(tomlPath)) {
-    const text = fs.readFileSync(tomlPath, 'utf8');
-    const match = text.match(/^\s*channel\s*=\s*["']([^"']+)["']/m);
-    return match ? { file: 'rust-toolchain.toml', channel: match[1] } : { file: 'rust-toolchain.toml', channel: null };
-  }
-  if (fs.existsSync(legacyPath)) {
-    const channel = fs.readFileSync(legacyPath, 'utf8').trim().split(/\s+/)[0];
-    return { file: 'rust-toolchain', channel: channel || null };
+function readRustChannel(rootDir, manifestDir = rootDir) {
+  let directory = path.resolve(manifestDir);
+  const root = path.resolve(rootDir);
+  while (directory === root || directory.startsWith(root + path.sep)) {
+    for (const file of ['rust-toolchain.toml', 'rust-toolchain']) {
+      const filePath = path.join(directory, file);
+      if (!fs.existsSync(filePath)) continue;
+      if (file === 'rust-toolchain.toml') {
+        const text = fs.readFileSync(filePath, 'utf8');
+        const match = text.match(/^\s*channel\s*=\s*["']([^"']+)["']/m);
+        return {
+          file: path.relative(root, filePath).split(path.sep).join('/'),
+          channel: match ? match[1] : null
+        };
+      }
+      const channel = fs.readFileSync(filePath, 'utf8').trim().split(/\s+/)[0];
+      return {
+        file: path.relative(root, filePath).split(path.sep).join('/'),
+        channel: channel || null
+      };
+    }
+    if (directory === root) break;
+    directory = path.dirname(directory);
   }
   return null;
+}
+
+function findCargoWorkspaces(rootDir) {
+  const candidates = [rootDir, path.join(rootDir, 'rust'), path.join(rootDir, 'native')];
+  return candidates
+    .map(directory => path.join(directory, 'Cargo.toml'))
+    .filter(manifestPath => fs.existsSync(manifestPath) && fs.statSync(manifestPath).isFile())
+    .map(manifestPath => ({
+      directory: path.dirname(manifestPath),
+      relativeManifest: path.relative(rootDir, manifestPath).split(path.sep).join('/')
+    }));
 }
 
 function exactNodeVersion(value) {
@@ -237,23 +260,39 @@ export function inspectProject({ rootDir = process.cwd(), nodeVersion = process.
   inspectNodeVersionFiles(absoluteRoot, checks);
   inspectWorkflowNodePins(absoluteRoot, checks);
 
-  const cargoTomlPath = path.join(absoluteRoot, 'Cargo.toml');
-  if (fs.existsSync(cargoTomlPath)) {
-    const cargoLockPath = path.join(absoluteRoot, 'Cargo.lock');
-    addCheck(checks, 'cargo-lock', 'Rust dependency lockfile', fs.existsSync(cargoLockPath) ? 'pass' : 'fail', fs.existsSync(cargoLockPath) ? 'Cargo.lock is present.' : 'Cargo.toml exists but Cargo.lock is missing.');
-    const rustToolchain = readRustChannel(absoluteRoot);
-    if (!rustToolchain) {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail', 'Cargo.toml exists but no rust-toolchain.toml or rust-toolchain file is present.');
-    } else if (!rustToolchain.channel) {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail', rustToolchain.file + ' does not declare a channel.');
-    } else if (rustToolchain.channel !== BRIGHTDESK_TOOLCHAIN.rust) {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'fail',
-        'Brightdesk requires Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' exactly; ' + rustToolchain.file + ' declares ' + rustToolchain.channel + '.');
-    } else {
-      addCheck(checks, 'rust-toolchain', 'Rust toolchain pin', 'pass', 'Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' is pinned in ' + rustToolchain.file + '.');
-    }
+  const cargoWorkspaces = findCargoWorkspaces(absoluteRoot);
+  if (cargoWorkspaces.length) {
+    cargoWorkspaces.forEach(workspace => {
+      const suffix = cargoWorkspaces.length > 1
+        ? ':' + workspace.relativeManifest.replace(/[^a-z0-9]+/gi, '-')
+        : '';
+      const labelPrefix = cargoWorkspaces.length > 1 ? workspace.relativeManifest + ' — ' : '';
+      const cargoLockPath = path.join(workspace.directory, 'Cargo.lock');
+      const lockExists = fs.existsSync(cargoLockPath) && fs.statSync(cargoLockPath).isFile();
+      addCheck(checks, 'cargo-lock' + suffix, labelPrefix + 'Rust dependency lockfile',
+        lockExists ? 'pass' : 'fail',
+        lockExists
+          ? workspace.relativeManifest + ' has its adjacent Cargo.lock.'
+          : workspace.relativeManifest + ' exists but its adjacent Cargo.lock is missing.');
+
+      const rustToolchain = readRustChannel(absoluteRoot, workspace.directory);
+      const toolchainId = 'rust-toolchain' + suffix;
+      if (!rustToolchain) {
+        addCheck(checks, toolchainId, labelPrefix + 'Rust toolchain pin', 'fail',
+          workspace.relativeManifest + ' has no applicable rust-toolchain.toml or rust-toolchain file.');
+      } else if (!rustToolchain.channel) {
+        addCheck(checks, toolchainId, labelPrefix + 'Rust toolchain pin', 'fail',
+          rustToolchain.file + ' does not declare a channel.');
+      } else if (rustToolchain.channel !== BRIGHTDESK_TOOLCHAIN.rust) {
+        addCheck(checks, toolchainId, labelPrefix + 'Rust toolchain pin', 'fail',
+          'Brightdesk requires Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' exactly; ' + rustToolchain.file + ' declares ' + rustToolchain.channel + '.');
+      } else {
+        addCheck(checks, toolchainId, labelPrefix + 'Rust toolchain pin', 'pass',
+          'Rust ' + BRIGHTDESK_TOOLCHAIN.rust + ' is pinned in ' + rustToolchain.file + '.');
+      }
+    });
   } else {
-    addCheck(checks, 'cargo-project', 'Rust project', 'skip', 'No Cargo.toml is present.');
+    addCheck(checks, 'cargo-project', 'Rust project', 'skip', 'No Cargo.toml was found at the repository root, rust/ or native/.');
   }
 
   const workflowsPath = path.join(absoluteRoot, '.github', 'workflows');
