@@ -16,7 +16,7 @@ Brightdesk desktop products and their engineering workflows target Windows 10 an
 
 Develop changes on a feature branch and review them through a pull request. Keep implementation, tests and documentation aligned. Do not merge unverified changes or bypass required checks. Mark work complete only after the relevant current commit has passed its required verification.
 
-> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest feature-branch quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2, including syntax and JSON doctor-output verification. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories. This smoke is separate from the Brightdesk-AI Actions audit credential.
+> **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest feature-branch quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2, including syntax and JSON doctor-output verification. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories. This confirms reachability only; it does not prove that all repositories are private or that the credential is unable to write. The smoke is separate from the Brightdesk-AI Actions audit credential.
 
 The private self-hosted quality workflow runs only when the triggering GitHub actor is the repository owner. Contributor-controlled pull-request code from other authors is not executed on the private Mac runner.
 
@@ -43,11 +43,20 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 - `src/github-rate-limit.mjs` wraps the queue, REST, GraphQL and GitHub Contents calls with one per-command rate-limit circuit breaker. It honours primary/secondary rate-limit reset/retry times, detects GraphQL `rateLimit.remaining/resetAt`, pauses further requests and returns a safe retry time without exposing raw error details.
 
 
-## Current repository portfolio
+## Current repository portfolio — 21 November 2026
 
-The connected GitHub inventory was checked on 13 November 2026 and contains **27 private Brightdesk repositories**: Brightdesk-suite, the ten approved customer products, Brightdesk-AI, and 15 shared/support engineering repositories. This is the current inventory count, not a permanent product count. The customer product set remains exactly ten: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and engineering repositories are not customer products.
+The live GitHub inventory contains **27 Brightdesk repositories** owned by `conz20`, all using `main` as the default branch:
 
-The review dashboard must load the owner-approved repository allowlist from the current portfolio inventory rather than relying on a hard-coded repository count. It must not inspect unrelated repositories.
+- **Suite (1):** Brightdesk-suite.
+- **Customer products (exactly 10):** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+- **Separate AI engineering repository (1):** Brightdesk-AI.
+- **Shared, engineering and supporting repositories (15):** Fonts, Localization, Engine, Design-System, Common-Libs, Common-Actions, Developer-Tools, Extensions, Wiki, Release-Tools, Services, Type-Preview, Assets, Printing and Voice.
+
+GitHub currently reports **13 public and 14 private** repositories. The public repositories are Brightdesk-suite, Pages, Sheets, Decks, Database, Forms, Planner, To Do, Workspace, Design-System, Extensions, Wiki and Assets. The private-only portfolio requirement is therefore not currently met.
+
+`config/repository-allowlist.json` intentionally records the approved private-only visibility invariant for all 27 repositories. Do not silently rewrite that policy to match the observed public state, and do not change repository visibility or permissions from this tool. Report the discrepancy as a blocker for owner review. The inventory confirms metadata and access only; it does not prove product tests, builds, installer lifecycle or release readiness.
+
+The review dashboard must load the owner-approved repository allowlist rather than hard-code a permanent repository count. It must not inspect unrelated repositories.
 
 ## Commands
 
