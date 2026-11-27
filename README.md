@@ -156,3 +156,9 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - The branch has documentation-only commits after the tested implementation; no runtime code changed after the passing quality and smoke checks.
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
 - Keep PR #4 open and draft until owner review. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.
+
+## GitHub Packages distribution
+
+The `brightdesk-dev` command-line tool is prepared as the scoped npm package `@conz20/brightdesk-developer-tools` on GitHub Packages. It retains its existing read-only diagnostics and review-evidence boundaries.
+
+Publishing is release-gated. Ordinary pushes and pull requests do not publish packages. An explicitly published GitHub Release with a `v*` tag triggers `.github/workflows/publish-github-package.yml`, which checks Node.js 24.22.2, syntax and the complete test suite before publishing with the repository-scoped `GITHUB_TOKEN`. The package remains private; no personal access token or external registry credential is stored.
