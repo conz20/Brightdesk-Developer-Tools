@@ -148,7 +148,7 @@ test('reports missing lockfiles as review-needed, not as a successful dependency
   }).auditPortfolio();
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
-  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 24.22.2'));
+  assert.ok(report.repositories[0].warnings.join(' ').includes('without a matching supported lockfile'));
 });
 
 test('does not require an NPM lockfile when a manifest declares no NPM dependencies', async () => {
