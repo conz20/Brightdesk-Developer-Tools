@@ -67,6 +67,8 @@ node bin/brightdesk-dev.mjs prs --clear-cache
 node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
+node bin/brightdesk-dev.mjs packages
+node bin/brightdesk-dev.mjs packages --json
 ~~~
 
 To inspect another project:
@@ -77,6 +79,20 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 ~~~
 
 The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.\n\n`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty.
+
+### Portfolio package inventory
+
+Run `brightdesk-dev packages` from this repository after the GitHub CLI (`gh`) is installed and authenticated as an owner with read access to the approved Brightdesk repositories.
+
+- Reads only the current `main` branch of repositories in `config/repository-allowlist.json`. It does not search or inspect unrelated repositories.
+- Uses GitHub API GET requests only. It does not clone repositories, run their scripts, change files, or install packages.
+- Finds NPM `package.json` / `package-lock.json` / `npm-shrinkwrap.json` files and Rust `Cargo.toml` / `Cargo.lock` files, including nested product workspaces.
+- Reports direct dependencies separately from resolved/locked packages, including which repositories declare or resolve each package and the versions found.
+- Detects pnpm/yarn lockfiles but this version does not resolve their package trees. A repo with an unsupported lockfile, missing supported lockfile, incomplete tree, or inaccessible file is reported as needing review or unavailable; it is never silently counted as dependency-free.
+- The output is a manifest and lockfile inventory, not proof that a package is imported in source code, that a build succeeds, or that a version is the latest available. Use product CI and a separate import/build review before changing dependencies.
+- Repeated dependencies across independently installed products are expected when each product needs its own complete, locked installer dependency tree. The report helps compare them; it does not automatically remove or centralise them.
+
+Use `--json` for machine-readable results or the default Markdown output for a readable report. A non-zero exit code indicates that at least one repository needs review or could not be fully inspected.
 
 ### Disposable local pull-request cache
 
