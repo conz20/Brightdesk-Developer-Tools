@@ -238,7 +238,7 @@ test('matches direct dependency versions only to each manifest lockfile or decla
     'name = "serde"',
     'version = "' + version + '"',
     ''
-  ].join('\\n');
+  ].join('\n');
 
   const tree = [
     add('package.json', JSON.stringify({
