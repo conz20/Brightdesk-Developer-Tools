@@ -61,7 +61,7 @@ function createRunner(fixtures, { unavailable = new Set(), truncated = new Set()
     assert.deepEqual(args.slice(0, 2), ['api', '--include']);
     const path = args[2];
     calls.push(path);
-    const match = path.match(/^\/repos\/(conz20)\/([^/]+)\/git\/(trees\/main\?recursive=1|blobs\/([A-Za-z0-9-]+))$/);
+    const match = path.match(/^\/repos\/(conz20)\/([^/]+)\/git\/(trees\/main\?recursive=1|blobs\/([a-f0-9]{40}))$/);
     assert.ok(match, 'unexpected API endpoint: ' + path);
     const repository = match[1] + '/' + match[2];
     if (unavailable.has(repository)) return httpResponse({ message: 'forbidden' }, 403, { 'x-ratelimit-remaining': '4998' });
