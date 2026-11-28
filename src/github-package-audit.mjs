@@ -181,7 +181,7 @@ export function formatPackageAuditMarkdown(report) {
   );
   if (reviewItems.length) {
     lines.push('', '## Items requiring review', '', '| Repository | Finding |', '|---|---|');
-    for (const item of reviewItems) lines.push(`| ${item.repository} | ${item.warning.replace(/\\|/g, '\\\\|')} |`);
+    for (const item of reviewItems) lines.push(`| ${item.repository} | ${item.warning} |`);
   }
 
   const repoUsage = declarations => declarations.map(d => `${d.repository} (${d.category})`).join('; ');
@@ -198,7 +198,7 @@ export function formatPackageAuditMarkdown(report) {
   }
 
   lines.push('', 'Repeated dependencies across separate product repositories are expected when each product is independently installed. Internal workspace links are shown separately from third-party packages. This tool reports manifests and lockfiles; it does not prove source imports or successful builds. Unsupported lockfile formats, missing required locks, inaccessible repositories and truncated trees are reported as incomplete.');
-  return lines.join('\\n') + '\\n';
+  return lines.join('\n') + '\n';
 }
 export function createGitHubPackageAuditClient({ allowlistedRepositories, repositoryRoles = {}, run, concurrency = 4, now = () => new Date() } = {}) {
   const repositories = validateAllowlist(allowlistedRepositories);
