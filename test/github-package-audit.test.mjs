@@ -25,7 +25,7 @@ function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false } = {
   const files = new Map();
   let counter = 0;
   function add(path, source) {
-    const sha = 'blob-' + (++counter);
+    const sha = (++counter).toString(16).padStart(40, '0');
     files.set(sha, source);
     return blobEntry(path, source, sha);
   }
@@ -144,6 +144,17 @@ test('rejects repositories outside the conz20 allowlist before making requests',
     run: async () => { calls += 1; return httpResponse({}); }
   }), /invalid or duplicate repository/);
   assert.equal(calls, 0);
+});
+
+test('rejects malformed Git blob identifiers instead of ignoring dependency files', async () => {
+  const repository = 'conz20/Brightdesk-Pages';
+  const fixture = buildRepoFixture();
+  fixture.tree[0].sha = '../../unexpected-endpoint';
+  const { run } = createRunner({ [repository]: fixture });
+  const report = await createGitHubPackageAuditClient({ allowlistedRepositories: [repository], run }).auditPortfolio();
+  assert.equal(report.complete, false);
+  assert.equal(report.repositories[0].status, 'unavailable');
+  assert.ok(report.repositories[0].warnings.includes('invalid-blob-sha'));
 });
 
 test('renders the dependency register in readable Markdown', async () => {
