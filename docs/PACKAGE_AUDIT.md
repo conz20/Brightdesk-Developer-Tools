@@ -39,12 +39,12 @@ Rust:
 
 Nested product workspace manifests are included. Local `@brightdesk/*` references whose package names are also declared inside the same repository are reported separately as workspace links, not third-party dependencies. The Markdown inventory lists the repository, manifest path, dependency category and locked versions for each direct dependency.
 
-The report separates direct-dependency coverage from resolved-package coverage. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
+Every declared Node.js engine pin is checked against the portfolio's exact Node.js target, `24.22.2`; a mismatch is reported as `review-needed`. The report separates direct-dependency coverage from resolved-package coverage. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
 
 ## Incomplete states
 
 - `unavailable`: a repository or required file could not be inspected, the Git tree was truncated, or a bounded input check failed.
-- `review-needed`: a manifest declares dependencies but has no supported lockfile, or a pnpm/yarn lockfile is present. Those lock formats are detected but not resolved by this version. Manifests with no declared dependencies do not require a lockfile.
+- `review-needed`: a manifest declares dependencies but has no supported lockfile, a pnpm/yarn lockfile is present, or a declared Node.js engine pin differs from exactly `24.22.2`. Those unsupported lock formats are detected but not resolved by this version. Manifests with no declared dependencies do not require a lockfile.
 - `checked`: supported files were read without those known gaps. It does not certify a build or test result.
 
 The command exits non-zero when any repository is unavailable or needs review. A complete inventory requires every approved repository to have been read successfully and each discovered manifest/lockfile set to be supported and present.
