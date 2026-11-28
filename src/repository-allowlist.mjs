@@ -80,8 +80,8 @@ export function validateRepositoryAllowlist(value, { expectedOwner = 'conz20' } 
     if (!ROLES.has(item.role)) {
       throw new Error('repository ' + fullName + ' has an unsupported repository role.');
     }
-    if (item.visibility !== 'private') {
-      throw new Error('repository ' + fullName + ' must be private.');
+    if (item.visibility !== 'private' && item.visibility !== 'public') {
+      throw new Error('repository ' + fullName + ' must declare public or private visibility.');
     }
 
     const productName = item.productName ?? null;
@@ -117,7 +117,7 @@ export function validateRepositoryAllowlist(value, { expectedOwner = 'conz20' } 
       fullName,
       role: item.role,
       productName,
-      visibility: 'private'
+      visibility: item.visibility
     });
   }
 
