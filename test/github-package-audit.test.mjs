@@ -21,7 +21,7 @@ function blobEntry(path, source, sha) {
   };
 }
 
-function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false } = {}) {
+function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, includeNpmDependencies = true } = {}) {
   const files = new Map();
   let counter = 0;
   function add(path, source) {
@@ -33,8 +33,7 @@ function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false } = {
     name: 'brightdesk-fixture',
     version: '0.1.0',
     engines: { node: '24.22.2' },
-    dependencies: { exceljs: '^4.4.0' },
-    devDependencies: { electron: '45.2.1' }
+    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.2.1' } } : {})
   });
   const packageLock = JSON.stringify({
     name: 'brightdesk-fixture',
@@ -116,6 +115,19 @@ test('reports missing lockfiles as review-needed, not as a successful dependency
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
   assert.match(report.repositories[0].warnings.join(' '), /without a supported lockfile/);
+});
+
+test('does not require an NPM lockfile when a manifest declares no NPM dependencies', async () => {
+  const repository = 'conz20/Brightdesk-Assets';
+  const fixture = buildRepoFixture({ includeNpmDependencies: false });
+  fixture.tree = fixture.tree.filter(item => item.path !== 'package-lock.json');
+  const { run } = createRunner({ [repository]: fixture });
+  const report = await createGitHubPackageAuditClient({
+    allowlistedRepositories: [repository], run
+  }).auditPortfolio();
+  assert.equal(report.complete, true);
+  assert.equal(report.repositories[0].status, 'checked');
+  assert.deepEqual(report.repositories[0].warnings, []);
 });
 
 test('does not treat an unreadable private repository as an empty repository', async () => {
