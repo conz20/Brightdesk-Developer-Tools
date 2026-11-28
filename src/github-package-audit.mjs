@@ -121,7 +121,7 @@ async function mapLimit(items, limit, task) {
   }));
   return output;
 }
-function aggregate(repositories, ecosystem, resolvedOnly = false) {
+function aggregate(repositories, ecosystem, resolvedOnly = false, workspaceLinksOnly = false) {
   const result = new Map();
   for (const repo of repositories) {
     const manifests = ecosystem === 'npm' ? repo.npmManifests : repo.cargoManifests;
@@ -142,9 +142,10 @@ function aggregate(repositories, ecosystem, resolvedOnly = false) {
       }
     } else {
       for (const manifest of manifests) for (const dep of manifest.dependencies) {
+        if (ecosystem === 'npm' && (workspaceLinksOnly ? dep.category !== 'workspace-link' : dep.category === 'workspace-link')) continue;
         const item = add(dep.name); const versions = [...(locked.get(dep.name) ?? [])].sort();
         item.repositories.add(repo.repository); for (const version of versions) item.versions.add(version);
-        item.declarations.push({ repository: repo.repository, role: repo.role, manifest: manifest.path, category: dep.category, declaredRange: dep.range, lockedVersions: versions, lockStatus: dep.category === 'workspace-link' ? 'workspace-link' : versions.length ? 'locked' : 'not-found-in-supported-lock' });
+        item.declarations.push({ repository: repo.repository, role: repo.role, manifest: manifest.path, category: dep.category, declaredRange: dep.range, lockedVersions: versions, lockStatus: versions.length ? 'locked' : 'not-found-in-supported-lock' });
       }
     }
   }
@@ -158,14 +159,46 @@ function aggregate(repositories, ecosystem, resolvedOnly = false) {
 }
 
 export function formatPackageAuditMarkdown(report) {
-  const lines = ['# Brightdesk dependency inventory','',`- Generated: ${report.generatedAt}`,`- Branch: ${report.branch}`,`- Repositories checked: ${report.summary.repositoriesChecked}/${report.summary.repositoriesExpected}`,`- Complete: ${report.complete ? 'yes' : 'no'}`,'','## Repository coverage','','| Repository | Role | NPM manifests | NPM direct | Cargo manifests | Rust direct | Node engine pin(s) | Status |','|---|---|---:|---:|---:|---:|---|'];
-  for (const r of report.repositories) lines.push(`| ${r.repository} | ${r.role} | ${r.npmManifestCount} | ${r.npmDirectCount} | ${r.cargoManifestCount} | ${r.cargoDirectCount} | ${r.nodeEnginePins.join(', ') || 'not declared'} | ${r.status} |`);
-  for (const [name, packages] of [['NPM',report.npmDirectPackages],['Rust',report.cargoDirectPackages]]) {
-    lines.push('',`## Direct ${name} dependencies`,'','| Package | Repositories | App repos | Locked versions |','|---|---:|---:|---|');
-    for (const p of packages) lines.push(`| ${p.name} | ${p.repositoryCount} | ${p.applicationRepositoryCount} | ${p.versions.join(', ') || 'not found'} |`);
+  const lines = [
+    '# Brightdesk dependency inventory',
+    '',
+    `- Generated: ${report.generatedAt}`,
+    `- Branch: ${report.branch}`,
+    `- Repositories checked: ${report.summary.repositoriesChecked}/${report.summary.repositoriesExpected}`,
+    `- Complete: ${report.complete ? 'yes' : 'no'}`,
+    '',
+    '## Repository coverage',
+    '',
+    '| Repository | Role | NPM manifests | NPM direct | Workspace links | Cargo manifests | Rust direct | Node engine pin(s) | Status |',
+    '|---|---|---:|---:|---:|---:|---:|---|---|'
+  ];
+  for (const r of report.repositories) {
+    lines.push(`| ${r.repository} | ${r.role} | ${r.npmManifestCount} | ${r.npmDirectCount} | ${r.npmWorkspaceLinkCount} | ${r.cargoManifestCount} | ${r.cargoDirectCount} | ${r.nodeEnginePins.join(', ') || 'not declared'} | ${r.status} |`);
   }
-  lines.push('','Repeated dependencies across separate product repositories are expected when each product is independently installed. This tool reports manifests and lockfiles; it does not prove source imports or successful builds. Unsupported lockfile formats, missing locks, inaccessible repositories and truncated trees are reported as incomplete.');
-  return lines.join('\n') + '\n';
+
+  const reviewItems = report.repositories.flatMap(r =>
+    (r.warnings ?? []).map(warning => ({ repository: r.repository, warning }))
+  );
+  if (reviewItems.length) {
+    lines.push('', '## Items requiring review', '', '| Repository | Finding |', '|---|---|');
+    for (const item of reviewItems) lines.push(`| ${item.repository} | ${item.warning.replace(/\\|/g, '\\\\|')} |`);
+  }
+
+  const repoUsage = declarations => declarations.map(d => `${d.repository} (${d.category})`).join('; ');
+  for (const [name, packages] of [['NPM',report.npmDirectPackages],['Rust',report.cargoDirectPackages]]) {
+    lines.push('',`## Direct ${name} dependencies`,'','| Package | Used in (repository and type) | Locked versions |','|---|---|---|');
+    for (const p of packages) lines.push(`| ${p.name} | ${repoUsage(p.declarations)} | ${p.versions.join(', ') || 'not found'} |`);
+  }
+
+  if (report.npmWorkspaceLinks?.length) {
+    lines.push('', '## Internal Brightdesk workspace links', '', '| Workspace package | Used in |', '|---|---|');
+    for (const item of report.npmWorkspaceLinks) {
+      lines.push(`| ${item.name} | ${repoUsage(item.declarations)} |`);
+    }
+  }
+
+  lines.push('', 'Repeated dependencies across separate product repositories are expected when each product is independently installed. Internal workspace links are shown separately from third-party packages. This tool reports manifests and lockfiles; it does not prove source imports or successful builds. Unsupported lockfile formats, missing required locks, inaccessible repositories and truncated trees are reported as incomplete.');
+  return lines.join('\\n') + '\\n';
 }
 export function createGitHubPackageAuditClient({ allowlistedRepositories, repositoryRoles = {}, run, concurrency = 4, now = () => new Date() } = {}) {
   const repositories = validateAllowlist(allowlistedRepositories);
@@ -217,20 +250,40 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
       }
       const localNames = new Set(manifests.map(m=>m.name).filter(Boolean));
       result.npmManifests = manifests.map(m=>({...m,dependencies:m.dependencies.map(d=>({...d,category:d.name.startsWith('@brightdesk/') && localNames.has(d.name) ? 'workspace-link' : d.category}))}));
-      if (result.unsupportedLockfiles.length) result.warnings.push('pnpm/yarn lockfiles detected but not resolved by this version.');
-      if (result.npmManifests.length && !result.npmLocks.length) result.warnings.push('NPM manifest exists without a supported lockfile.');
-      if (result.cargoManifests.length && !result.cargoLocks.length) result.warnings.push('Cargo manifest exists without Cargo.lock.');
+      if (result.unsupportedLockfiles.length) {
+        result.warnings.push('pnpm/yarn lockfiles detected but not resolved by this version: ' + result.unsupportedLockfiles.join(', ') + '.');
+      }
+      const npmManifestsNeedingLock = result.npmManifests.filter(manifest => manifest.dependencies.length > 0);
+      if (npmManifestsNeedingLock.length && !result.npmLocks.length) {
+        result.warnings.push('NPM dependencies are declared without a supported lockfile: ' + npmManifestsNeedingLock.map(manifest => manifest.path).join(', ') + '.');
+      }
+      const cargoManifestsNeedingLock = result.cargoManifests.filter(manifest => manifest.dependencies.length > 0);
+      if (cargoManifestsNeedingLock.length && !result.cargoLocks.length) {
+        result.warnings.push('Cargo dependencies are declared without Cargo.lock: ' + cargoManifestsNeedingLock.map(manifest => manifest.path).join(', ') + '.');
+      }
       if (result.warnings.length) result.status = 'review-needed';
     } catch (error) { result.status = 'unavailable'; result.warnings.push(error instanceof PackageAuditError ? error.kind : 'request-failed'); }
     return result;
   }
   async function auditPortfolio() {
     const data = await mapLimit(repositories, concurrency, inspect);
-    const npmDirectPackages = aggregate(data,'npm'); const cargoDirectPackages = aggregate(data,'cargo');
+    const npmDirectPackages = aggregate(data,'npm');
+    const npmWorkspaceLinks = aggregate(data,'npm',false,true);
+    const cargoDirectPackages = aggregate(data,'cargo');
     const npmResolvedPackages = aggregate(data,'npm',true); const cargoResolvedPackages = aggregate(data,'cargo',true);
-    const repoSummary = data.map(r=>({repository:r.repository,role:r.role,status:r.status,mainTreeSha:r.mainTreeSha ?? null,npmManifestCount:r.npmManifests.length,npmLockCount:r.npmLocks.length,npmDirectCount:r.npmManifests.reduce((n,m)=>n+m.dependencies.length,0),cargoManifestCount:r.cargoManifests.length,cargoLockCount:r.cargoLocks.length,cargoDirectCount:r.cargoManifests.reduce((n,m)=>n+m.dependencies.length,0),nodeEnginePins:[...new Set(r.npmManifests.map(m=>m.node).filter(Boolean))],npmManifestPaths:r.npmManifests.map(m=>m.path),cargoManifestPaths:r.cargoManifests.map(m=>m.path),unsupportedLockfiles:r.unsupportedLockfiles,warnings:r.warnings}));
+    const repoSummary = data.map(r=>({
+      repository:r.repository, role:r.role, status:r.status, mainTreeSha:r.mainTreeSha ?? null,
+      npmManifestCount:r.npmManifests.length, npmLockCount:r.npmLocks.length,
+      npmDirectCount:r.npmManifests.reduce((n,m)=>n+m.dependencies.filter(d=>d.category!=='workspace-link').length,0),
+      npmWorkspaceLinkCount:r.npmManifests.reduce((n,m)=>n+m.dependencies.filter(d=>d.category==='workspace-link').length,0),
+      cargoManifestCount:r.cargoManifests.length, cargoLockCount:r.cargoLocks.length,
+      cargoDirectCount:r.cargoManifests.reduce((n,m)=>n+m.dependencies.length,0),
+      nodeEnginePins:[...new Set(r.npmManifests.map(m=>m.node).filter(Boolean))],
+      npmManifestPaths:r.npmManifests.map(m=>m.path), cargoManifestPaths:r.cargoManifests.map(m=>m.path),
+      unsupportedLockfiles:r.unsupportedLockfiles, warnings:r.warnings
+    }));
     const unavailable = data.filter(r=>r.status==='unavailable').length; const reviewNeeded = data.filter(r=>r.status==='review-needed').length;
-    return {schemaVersion:1,generatedAt:now().toISOString(),branch:'main',owner:OWNER,complete:unavailable===0&&reviewNeeded===0,summary:{repositoriesExpected:repositories.length,repositoriesChecked:repositories.length-unavailable,repositoriesUnavailable:unavailable,repositoriesReviewNeeded:reviewNeeded,npmDirectPackages:npmDirectPackages.length,cargoDirectPackages:cargoDirectPackages.length,npmResolvedPackages:npmResolvedPackages.length,cargoResolvedPackages:cargoResolvedPackages.length},repositories:repoSummary,npmDirectPackages,cargoDirectPackages,npmResolvedPackages,cargoResolvedPackages};
+    return {schemaVersion:1,generatedAt:now().toISOString(),branch:'main',owner:OWNER,complete:unavailable===0&&reviewNeeded===0,summary:{repositoriesExpected:repositories.length,repositoriesChecked:repositories.length-unavailable,repositoriesUnavailable:unavailable,repositoriesReviewNeeded:reviewNeeded,npmDirectPackages:npmDirectPackages.length,cargoDirectPackages:cargoDirectPackages.length,npmResolvedPackages:npmResolvedPackages.length,cargoResolvedPackages:cargoResolvedPackages.length},repositories:repoSummary,npmDirectPackages,npmWorkspaceLinks,cargoDirectPackages,npmResolvedPackages,cargoResolvedPackages};
   }
   return Object.freeze({auditPortfolio});
 }
