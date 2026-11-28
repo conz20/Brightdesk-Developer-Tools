@@ -55,7 +55,7 @@ function globSegmentMatches(pattern, value) {
   for (const character of pattern) {
     if (character === '*') expression += '[^/]*';
     else if (character === '?') expression += '[^/]';
-    else expression += /[|\\{}()[\]^$+?.]/.test(character) ? '\\' + character : character;
+    else expression += '\\\\^$+?.()|[]{}'.includes(character) ? '\\' + character : character;
   }
   return new RegExp(expression + '$').test(value);
 }
