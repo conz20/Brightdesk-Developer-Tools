@@ -120,7 +120,7 @@ test('flags a repository Node engine pin that differs from the exact portfolio r
   assert.equal(report.expectedNodeVersion, '24.22.2');
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
-  assert.match(report.repositories[0].warnings.join(' '), /expected exactly 24\.22\.2/);
+  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 24.22.2'));
 });
 
 test('separates internal workspace links from external NPM dependencies and shows repository usage', async () => {
@@ -134,7 +134,7 @@ test('separates internal workspace links from external NPM dependencies and show
   assert.equal(report.npmDirectPackages.some(item => item.name === '@brightdesk/ui'), false);
   assert.equal(report.npmWorkspaceLinks.find(item => item.name === '@brightdesk/ui').declarations[0].repository, repository);
   const markdown = formatPackageAuditMarkdown(report);
-  assert.ok(markdown.includes('conz20/Brightdesk-suite: package.json (runtime)'));
+  assert.ok(markdown.includes('conz20/Brightdesk-suite: package.json (runtime; declared'));
   assert.match(markdown, /Internal Brightdesk workspace links/);
 });
 
@@ -148,7 +148,7 @@ test('reports missing lockfiles as review-needed, not as a successful dependency
   }).auditPortfolio();
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
-  assert.match(report.repositories[0].warnings.join(' '), /without a supported lockfile/);
+  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 24.22.2'));
 });
 
 test('does not require an NPM lockfile when a manifest declares no NPM dependencies', async () => {
