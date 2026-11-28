@@ -256,10 +256,10 @@ test('matches direct dependency versions only to each manifest lockfile or decla
       dependencies: { mammoth: '^1.0.0' }
     })),
     add('Brightdesk-Pages/package-lock.json', npmLock('1.13.0')),
-    add('rust/Cargo.toml', '[workspace]\\nmembers = ["crates/engine"]\\n'),
+    add('rust/Cargo.toml', '[workspace]\nmembers = ["crates/engine"]\n'),
     add('rust/Cargo.lock', cargoLock('1.0.200')),
-    add('rust/crates/engine/Cargo.toml', '[package]\\nname = "engine"\\nversion = "0.1.0"\\n\\n[dependencies]\\nserde = "1.0"\\n'),
-    add('Independent/Cargo.toml', '[package]\\nname = "independent"\\nversion = "0.1.0"\\n\\n[dependencies]\\nserde = "1.0"\\n'),
+    add('rust/crates/engine/Cargo.toml', '[package]\nname = "engine"\nversion = "0.1.0"\n\n[dependencies]\nserde = "1.0"\n'),
+    add('Independent/Cargo.toml', '[package]\nname = "independent"\nversion = "0.1.0"\n\n[dependencies]\nserde = "1.0"\n'),
     add('Independent/Cargo.lock', cargoLock('1.0.210'))
   ];
   const fixture = {
