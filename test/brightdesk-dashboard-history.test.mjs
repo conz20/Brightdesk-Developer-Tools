@@ -43,11 +43,13 @@ function historyInput(overrides = {}) {
   };
 }
 
-test('loads the checked-in private Brightdesk portfolio allowlist', () => {
+test('loads the checked-in owner-approved Brightdesk portfolio allowlist', () => {
   const inventory = loadBrightdeskRepositoryAllowlist();
   assert.equal(inventory.owner, 'conz20');
-  assert.equal(inventory.repositories.every(item => item.visibility === 'private'), true);
-  assert.equal(inventory.repositories.some(item => item.fullName === 'conz20/Brightdesk-Developer-Tools'), true);
+  assert.equal(inventory.repositories.length, 28);
+  assert.equal(inventory.repositories.filter(item => item.visibility === 'public').length, 13);
+  assert.equal(inventory.repositories.filter(item => item.visibility === 'private').length, 15);
+  assert.equal(inventory.repositories.some(item => item.fullName === 'conz20/Brightdesk-Developer-Tools' && item.visibility === 'private'), true);
   assert.equal(inventory.repositories.filter(item => item.role === 'application').length, 10);
 });
 
