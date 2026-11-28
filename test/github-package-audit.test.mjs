@@ -95,6 +95,7 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
   assert.equal(result.complete, true);
   assert.equal(result.summary.repositoriesExpected, 2);
   assert.equal(result.summary.repositoriesChecked, 2);
+  assert.deepEqual(result.repositories[0].nodeEnginePins, ['24.22.2']);
   assert.equal(result.npmDirectPackages.find(item => item.name === 'exceljs').repositoryCount, 2);
   assert.deepEqual(result.npmDirectPackages.find(item => item.name === 'exceljs').versions, ['4.4.0']);
   assert.equal(result.npmDirectPackages.find(item => item.name === 'electron').repositoryCount, 2);
@@ -152,5 +153,6 @@ test('renders the dependency register in readable Markdown', async () => {
   const markdown = formatPackageAuditMarkdown(report);
   assert.match(markdown, /# Brightdesk dependency inventory/);
   assert.match(markdown, /exceljs/);
+  assert.match(markdown, /Node engine pin/);
   assert.match(markdown, /Repeated dependencies across separate product repositories/);
 });
