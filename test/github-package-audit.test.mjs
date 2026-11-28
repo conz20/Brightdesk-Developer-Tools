@@ -21,7 +21,7 @@ function blobEntry(path, source, sha) {
   };
 }
 
-function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, includeNpmDependencies = true } = {}) {
+function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, includeNpmDependencies = true, includeWorkspace = false } = {}) {
   const files = new Map();
   let counter = 0;
   function add(path, source) {
@@ -33,7 +33,7 @@ function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, incl
     name: 'brightdesk-fixture',
     version: '0.1.0',
     engines: { node: '24.22.2' },
-    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.2.1' } } : {})
+    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.2.1' } } : {})
   });
   const packageLock = JSON.stringify({
     name: 'brightdesk-fixture',
@@ -46,6 +46,12 @@ function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, incl
     }
   });
   const tree = [add('package.json', packageJson), add('package-lock.json', packageLock)];
+  if (includeWorkspace) {
+    tree.push(add('packages/ui/package.json', JSON.stringify({
+      name: '@brightdesk/ui',
+      version: '0.1.0'
+    })));
+  }
   if (includeCargo) {
     tree.push(add('rust/Cargo.toml', '[package]\nname = "fixture-engine"\nversion = "0.1.0"\n\n[dependencies]\nnapi = { version = "=3.16.1", features = ["napi8"] }\n'));
     tree.push(add('rust/Cargo.lock', '# generated\nversion = 4\n\n[[package]]\nname = "napi"\nversion = "3.16.1"\n\n[[package]]\nname = "napi-sys"\nversion = "3.4.1"\n'));
@@ -102,6 +108,21 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
   assert.ok(result.npmResolvedPackages.some(item => item.name === 'transitive-fixture'));
   assert.ok(calls.every(path => path.startsWith('/repos/conz20/')));
   assert.equal(calls.filter(path => path.includes('/git/trees/')).length, 2);
+});
+
+test('separates internal workspace links from external NPM dependencies and shows repository usage', async () => {
+  const repository = 'conz20/Brightdesk-suite';
+  const fixture = buildRepoFixture({ includeWorkspace: true });
+  const { run } = createRunner({ [repository]: fixture });
+  const report = await createGitHubPackageAuditClient({
+    allowlistedRepositories: [repository], run
+  }).auditPortfolio();
+
+  assert.equal(report.npmDirectPackages.some(item => item.name === '@brightdesk/ui'), false);
+  assert.equal(report.npmWorkspaceLinks.find(item => item.name === '@brightdesk/ui').declarations[0].repository, repository);
+  const markdown = formatPackageAuditMarkdown(report);
+  assert.match(markdown, /conz20\\/Brightdesk-suite \\(runtime\\)/);
+  assert.match(markdown, /Internal Brightdesk workspace links/);
 });
 
 test('reports missing lockfiles as review-needed, not as a successful dependency state', async () => {
