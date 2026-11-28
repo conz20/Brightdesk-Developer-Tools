@@ -1,0 +1,54 @@
+# Brightdesk portfolio package audit
+
+## Purpose
+
+The package audit is an operator-only inventory command in Brightdesk Developer Tools. It compares the dependency manifests and committed lockfiles of the approved Brightdesk repositories so shared packages, per-product requirements, and missing dependency records can be reviewed in one place.
+
+It is not a package installer, dependency updater, vulnerability scanner, source-code import analyser, build system or release authority.
+
+## Run
+
+From the Brightdesk Developer Tools repository root, with GitHub CLI installed and authenticated:
+
+```sh
+node bin/brightdesk-dev.mjs packages
+node bin/brightdesk-dev.mjs packages --json
+```
+
+The default output is Markdown. JSON output is intended for later spreadsheets and dashboards.
+
+## Read scope and safety
+
+- The repository list and roles are loaded from `config/repository-allowlist.json` and validated by the existing allowlist validator.
+- Only the allowlisted `conz20` repositories' `main` trees are queried.
+- The implementation uses GitHub API GET requests only through the existing no-shell `gh` runner.
+- It does not clone repositories, download source archives, execute project scripts, install packages or write to GitHub.
+- It skips generated/vendor directories such as `node_modules`, `target`, `dist`, `build`, `coverage` and `vendor`.
+- It imposes bounds on dependency-file counts and sizes and fails closed for truncated trees or unreadable files.
+- An inaccessible repository is reported as unavailable, never as an empty project.
+
+## What is inventoried
+
+NPM:
+- `package.json` direct runtime, optional, development and peer dependencies.
+- `package-lock.json` and `npm-shrinkwrap.json` resolved versions, including transitive packages.
+
+Rust:
+- `Cargo.toml` direct runtime, development and build dependencies.
+- `Cargo.lock` resolved crate versions.
+
+Nested product workspace manifests are included. Local `@brightdesk/*` references whose package names are also declared inside the same repository are marked as workspace links rather than mistaken for third-party packages.
+
+The report separates direct-dependency coverage from resolved-package coverage. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
+
+## Incomplete states
+
+- `unavailable`: a repository or required file could not be inspected, the Git tree was truncated, or a bounded input check failed.
+- `review-needed`: a supported manifest has no supported lockfile, or a pnpm/yarn lockfile is present. Those lock formats are detected but not resolved by this version.
+- `checked`: supported files were read without those known gaps. It does not certify a build or test result.
+
+The command exits non-zero when any repository is unavailable or needs review. A complete inventory requires every approved repository to have been read successfully and each discovered manifest/lockfile set to be supported and present.
+
+## Interpretation limits
+
+This is a manifest/lockfile inventory, not proof that a declared package is used by source code, that the application builds, that an installer works, that a platform is verified, or that a package version is the latest published version. Use source import analysis, project CI, security review and current registry metadata as separate evidence before changing package versions or removing a dependency.
