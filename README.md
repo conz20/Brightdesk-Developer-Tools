@@ -155,4 +155,4 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - Owner-only live GitHub CLI smoke run [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) reported identity `conz20`, **27 readable repositories, 0 inaccessible**. It performs only GET requests and does not read or print credentials.
 - The branch has documentation-only commits after the tested implementation; no runtime code changed after the passing quality and smoke checks.
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
-- Keep PR #4 open and draft until owner review. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.
+- Keep PR #4 open and draft until owner review. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.undefined
