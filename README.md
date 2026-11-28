@@ -88,6 +88,8 @@ Run `brightdesk-dev packages` from this repository after the GitHub CLI (`gh`) i
 - Uses GitHub API GET requests only. It does not clone repositories, run their scripts, change files, or install packages.
 - Finds NPM `package.json` / `package-lock.json` / `npm-shrinkwrap.json` files and Rust `Cargo.toml` / `Cargo.lock` files, including nested product workspaces.
 - Reports direct dependencies separately from resolved/locked packages, including which repositories declare or resolve each package and the versions found.
+- Shows each dependency's repository, manifest path, dependency type, declared range and locked version. Internal `@brightdesk/*` workspace links are listed separately from third-party packages.
+- Checks each declared Node.js engine pin against the exact portfolio target `24.22.2` and flags mismatches for review.
 - Detects pnpm/yarn lockfiles but this version does not resolve their package trees. A repo with an unsupported lockfile, a manifest that declares dependencies but has no supported lockfile, an incomplete tree, or an inaccessible file is reported as needing review or unavailable; a package manifest with no dependencies does not require a lockfile and is not treated as a dependency gap.
 - The output is a manifest and lockfile inventory, not proof that a package is imported in source code, that a build succeeds, or that a version is the latest available. Use product CI and a separate import/build review before changing dependencies.
 - Repeated dependencies across independently installed products are expected when each product needs its own complete, locked installer dependency tree. The report helps compare them; it does not automatically remove or centralise them.
