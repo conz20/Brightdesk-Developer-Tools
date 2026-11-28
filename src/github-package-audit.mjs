@@ -190,7 +190,16 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
       const tree = await request(repository, '/repos/' + repository + '/git/trees/main?recursive=1');
       if (!Array.isArray(tree.tree) || tree.truncated) throw new PackageAuditError('git-tree-truncated');
       result.mainTreeSha = tree.sha;
-      const entries = tree.tree.filter(e => e?.type === 'blob' && typeof e.path === 'string' && !e.path.startsWith('/') && !e.path.split('/').some(p => !p || p === '.' || p === '..' || IGNORED.has(p)) && /^[a-f0-9]{40}$/i.test(e.sha || '') && FILES.has(e.path.split('/').at(-1)));
+      const candidates = tree.tree.filter(e => e?.type === 'blob' && typeof e.path === 'string' && FILES.has(e.path.split('/').at(-1)));
+      for (const entry of candidates) {
+        const segments = entry.path.split('/');
+        if (entry.path.startsWith('/') || segments.some(part => !part || part === '.' || part === '..')) {
+          throw new PackageAuditError('invalid-dependency-file-path');
+        }
+        if (entry.mode === '120000') throw new PackageAuditError('dependency-manifest-symlink');
+        if (!/^[a-f0-9]{40}$/i.test(entry.sha || '')) throw new PackageAuditError('invalid-blob-sha');
+      }
+      const entries = candidates.filter(e => !e.path.split('/').some(p => IGNORED.has(p)));
       result.unsupportedLockfiles = entries.filter(e => ['pnpm-lock.yaml','yarn.lock'].includes(e.path.split('/').at(-1))).map(e=>e.path);
       const supported = entries.filter(e => !['pnpm-lock.yaml','yarn.lock'].includes(e.path.split('/').at(-1)));
       if (supported.length > 80) throw new PackageAuditError('too-many-dependency-files');
