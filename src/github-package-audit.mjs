@@ -172,7 +172,12 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
   if (typeof run !== 'function') throw new TypeError('A GitHub CLI runner is required.');
   if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) throw new TypeError('concurrency must be between 1 and 8.');
   async function request(repository, path) {
-    if (!repositories.includes(repository) || !path.startsWith('/repos/' + repository + '/')) throw new PackageAuditError('endpoint-not-allowlisted');
+    const endpointPrefix = '/repos/' + repository + '/git/';
+    const isTreeRead = path === endpointPrefix + 'trees/main?recursive=1';
+    const isBlobRead = /^\/repos\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/git\/blobs\/[a-f0-9]{40}$/i.test(path);
+    if (!repositories.includes(repository) || (!isTreeRead && !isBlobRead)) {
+      throw new PackageAuditError('endpoint-not-allowlisted');
+    }
     const response = await run(['api','--include',path]);
     if (response?.status >= 400) throw new PackageAuditError('http-' + response.status);
     const parsed = parseResponse(response?.stdout);
@@ -185,7 +190,7 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
       const tree = await request(repository, '/repos/' + repository + '/git/trees/main?recursive=1');
       if (!Array.isArray(tree.tree) || tree.truncated) throw new PackageAuditError('git-tree-truncated');
       result.mainTreeSha = tree.sha;
-      const entries = tree.tree.filter(e => e?.type === 'blob' && typeof e.path === 'string' && !e.path.split('/').some(p => IGNORED.has(p)) && FILES.has(e.path.split('/').at(-1)));
+      const entries = tree.tree.filter(e => e?.type === 'blob' && typeof e.path === 'string' && !e.path.startsWith('/') && !e.path.split('/').some(p => !p || p === '.' || p === '..' || IGNORED.has(p)) && /^[a-f0-9]{40}$/i.test(e.sha || '') && FILES.has(e.path.split('/').at(-1)));
       result.unsupportedLockfiles = entries.filter(e => ['pnpm-lock.yaml','yarn.lock'].includes(e.path.split('/').at(-1))).map(e=>e.path);
       const supported = entries.filter(e => !['pnpm-lock.yaml','yarn.lock'].includes(e.path.split('/').at(-1)));
       if (supported.length > 80) throw new PackageAuditError('too-many-dependency-files');
