@@ -213,3 +213,84 @@ test('renders the dependency register in readable Markdown', async () => {
   assert.match(markdown, /Node engine pin/);
   assert.match(markdown, /Repeated dependencies across separate product repositories/);
 });
+
+
+test('matches direct dependency versions only to each manifest lockfile or declared workspace lock', async () => {
+  const files = new Map();
+  let counter = 0;
+  const add = (path, source) => {
+    const blobSha = (++counter).toString(16).padStart(40, '0');
+    files.set(blobSha, source);
+    return blobEntry(path, source, blobSha);
+  };
+  const npmLock = version => JSON.stringify({
+    name: 'fixture',
+    lockfileVersion: 3,
+    packages: {
+      '': {},
+      'node_modules/mammoth': { version }
+    }
+  });
+  const cargoLock = version => [
+    'version = 4',
+    '',
+    '[[package]]',
+    'name = "serde"',
+    'version = "' + version + '"',
+    ''
+  ].join('\\n');
+
+  const tree = [
+    add('package.json', JSON.stringify({
+      name: 'fixture-root',
+      workspaces: ['apps/*'],
+      dependencies: { mammoth: '^1.0.0' }
+    })),
+    add('package-lock.json', npmLock('1.12.2')),
+    add('apps/pages/package.json', JSON.stringify({
+      name: 'fixture-pages',
+      dependencies: { mammoth: '^1.0.0' }
+    })),
+    add('Brightdesk-Pages/package.json', JSON.stringify({
+      name: 'embedded-pages',
+      dependencies: { mammoth: '^1.0.0' }
+    })),
+    add('Brightdesk-Pages/package-lock.json', npmLock('1.13.0')),
+    add('rust/Cargo.toml', '[workspace]\\nmembers = ["crates/engine"]\\n'),
+    add('rust/Cargo.lock', cargoLock('1.0.200')),
+    add('rust/crates/engine/Cargo.toml', '[package]\\nname = "engine"\\nversion = "0.1.0"\\n\\n[dependencies]\\nserde = "1.0"\\n'),
+    add('Independent/Cargo.toml', '[package]\\nname = "independent"\\nversion = "0.1.0"\\n\\n[dependencies]\\nserde = "1.0"\\n'),
+    add('Independent/Cargo.lock', cargoLock('1.0.210'))
+  ];
+  const fixture = {
+    files,
+    tree,
+    blobPayload: blobSha => ({
+      encoding: 'base64',
+      content: Buffer.from(files.get(blobSha), 'utf8').toString('base64')
+    })
+  };
+  const repository = 'conz20/Brightdesk-suite';
+  const { run } = createRunner({ [repository]: fixture });
+  const report = await createGitHubPackageAuditClient({
+    allowlistedRepositories: [repository],
+    run
+  }).auditPortfolio();
+
+  assert.equal(report.complete, true);
+
+  const mammoth = report.npmDirectPackages.find(item => item.name === 'mammoth');
+  const npmByManifest = Object.fromEntries(mammoth.declarations.map(item => [item.manifest, item]));
+  assert.deepEqual(npmByManifest['package.json'].lockedVersions, ['1.12.2']);
+  assert.deepEqual(npmByManifest['apps/pages/package.json'].lockedVersions, ['1.12.2']);
+  assert.deepEqual(npmByManifest['Brightdesk-Pages/package.json'].lockedVersions, ['1.13.0']);
+  assert.equal(npmByManifest['apps/pages/package.json'].lockfile, 'package-lock.json');
+  assert.equal(npmByManifest['Brightdesk-Pages/package.json'].lockfile, 'Brightdesk-Pages/package-lock.json');
+
+  const serde = report.cargoDirectPackages.find(item => item.name === 'serde');
+  const cargoByManifest = Object.fromEntries(serde.declarations.map(item => [item.manifest, item]));
+  assert.deepEqual(cargoByManifest['rust/crates/engine/Cargo.toml'].lockedVersions, ['1.0.200']);
+  assert.deepEqual(cargoByManifest['Independent/Cargo.toml'].lockedVersions, ['1.0.210']);
+  assert.equal(cargoByManifest['rust/crates/engine/Cargo.toml'].lockfile, 'rust/Cargo.lock');
+  assert.equal(cargoByManifest['Independent/Cargo.toml'].lockfile, 'Independent/Cargo.lock');
+});
