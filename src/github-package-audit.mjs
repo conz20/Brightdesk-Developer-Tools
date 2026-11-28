@@ -184,7 +184,7 @@ export function formatPackageAuditMarkdown(report) {
     for (const item of reviewItems) lines.push(`| ${item.repository} | ${item.warning} |`);
   }
 
-  const repoUsage = declarations => declarations.map(d => `${d.repository} (${d.category})`).join('; ');
+  const repoUsage = declarations => declarations.map(d => `${d.repository}: ${d.manifest} (${d.category})`).join('; ');
   for (const [name, packages] of [['NPM',report.npmDirectPackages],['Rust',report.cargoDirectPackages]]) {
     lines.push('',`## Direct ${name} dependencies`,'','| Package | Used in (repository and type) | Locked versions |','|---|---|---|');
     for (const p of packages) lines.push(`| ${p.name} | ${repoUsage(p.declarations)} | ${p.versions.join(', ') || 'not found'} |`);
