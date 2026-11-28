@@ -21,7 +21,7 @@ function blobEntry(path, source, sha) {
   };
 }
 
-function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, includeNpmDependencies = true, includeWorkspace = false } = {}) {
+function buildRepoFixture({ packageVersion = '4.4.0', nodeVersion = '24.22.2', includeCargo = false, includeNpmDependencies = true, includeWorkspace = false } = {}) {
   const files = new Map();
   let counter = 0;
   function add(path, source) {
@@ -32,7 +32,7 @@ function buildRepoFixture({ packageVersion = '4.4.0', includeCargo = false, incl
   const packageJson = JSON.stringify({
     name: 'brightdesk-fixture',
     version: '0.1.0',
-    engines: { node: '24.22.2' },
+    engines: { node: nodeVersion },
     ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.2.1' } } : {})
   });
   const packageLock = JSON.stringify({
@@ -108,6 +108,19 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
   assert.ok(result.npmResolvedPackages.some(item => item.name === 'transitive-fixture'));
   assert.ok(calls.every(path => path.startsWith('/repos/conz20/')));
   assert.equal(calls.filter(path => path.includes('/git/trees/')).length, 2);
+});
+
+test('flags a repository Node engine pin that differs from the exact portfolio runtime', async () => {
+  const repository = 'conz20/Brightdesk-Design-System';
+  const { run } = createRunner({ [repository]: buildRepoFixture({ nodeVersion: '24.22.3' }) });
+  const report = await createGitHubPackageAuditClient({
+    allowlistedRepositories: [repository], run
+  }).auditPortfolio();
+
+  assert.equal(report.expectedNodeVersion, '24.22.2');
+  assert.equal(report.complete, false);
+  assert.equal(report.repositories[0].status, 'review-needed');
+  assert.match(report.repositories[0].warnings.join(' '), /expected exactly 24\.22\.2/);
 });
 
 test('separates internal workspace links from external NPM dependencies and shows repository usage', async () => {
