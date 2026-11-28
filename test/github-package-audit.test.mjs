@@ -120,7 +120,7 @@ test('flags a repository Node engine pin that differs from the exact portfolio r
   assert.equal(report.expectedNodeVersion, '24.22.2');
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
-  assert.ok(report.repositories[0].warnings.join(' ').includes('without a matching supported lockfile'));
+  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 24.22.2'));
 });
 
 test('separates internal workspace links from external NPM dependencies and shows repository usage', async () => {
