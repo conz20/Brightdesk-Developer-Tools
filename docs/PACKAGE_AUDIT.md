@@ -37,9 +37,9 @@ Rust:
 - `Cargo.toml` direct runtime, development and build dependencies.
 - `Cargo.lock` resolved crate versions. A lockfile is only required when a Cargo manifest declares dependencies.
 
-Nested product workspace manifests are included. Local `@brightdesk/*` references whose package names are also declared inside the same repository are reported separately as workspace links, not third-party dependencies. The Markdown inventory lists the repository, manifest path, dependency category and locked versions for each direct dependency.
+Nested product workspace manifests are included. Each dependency manifest is matched to a lockfile in the same directory, or to the nearest ancestor lockfile only when that ancestor explicitly declares the manifest as an NPM or Cargo workspace member. Separate embedded products and independent Rust workspaces are not allowed to borrow one another's locked versions. Local `@brightdesk/*` references whose package names are also declared inside the same repository are reported separately as workspace links, not third-party dependencies. The Markdown inventory lists the repository, manifest path, dependency category, matched lockfile path and locked versions for each direct dependency.
 
-Every declared Node.js engine pin is checked against the portfolio's exact Node.js target, `24.22.2`; a mismatch is reported as `review-needed`. The report separates direct-dependency coverage from resolved-package coverage. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
+Every declared Node.js engine pin is checked against the portfolio's exact Node.js target, `24.22.2`; a mismatch is reported as `review-needed`. The report separates direct-dependency coverage from resolved-package coverage. Direct dependency versions are sourced only from the lockfile matched to that manifest; the repository-level resolved inventory combines all supported lockfiles in that repository and is labelled separately. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
 
 ## Incomplete states
 
