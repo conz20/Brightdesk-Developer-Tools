@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "owner": "conz20",
-  "generatedAt": "2026-11-13",
+  "generatedAt": "2026-11-28",
   "repositories": [
     {
       "fullName": "conz20/Brightdesk-AI",
@@ -10,10 +10,16 @@
       "visibility": "private"
     },
     {
-      "fullName": "conz20/Brightdesk-Assets",
+      "fullName": "conz20/Brightdesk-Archives",
       "role": "engineering",
       "productName": null,
       "visibility": "private"
+    },
+    {
+      "fullName": "conz20/Brightdesk-Assets",
+      "role": "engineering",
+      "productName": null,
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Common-Actions",
@@ -31,19 +37,19 @@
       "fullName": "conz20/Brightdesk-Database",
       "role": "application",
       "productName": "Database",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Decks",
       "role": "application",
       "productName": "Decks",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Design-System",
       "role": "engineering",
       "productName": null,
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Developer-Tools",
@@ -61,7 +67,7 @@
       "fullName": "conz20/Brightdesk-Extensions",
       "role": "engineering",
       "productName": null,
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Fonts",
@@ -73,7 +79,7 @@
       "fullName": "conz20/Brightdesk-Forms",
       "role": "application",
       "productName": "Forms",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Lists",
@@ -97,13 +103,13 @@
       "fullName": "conz20/Brightdesk-Pages",
       "role": "application",
       "productName": "Pages",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Planner",
       "role": "application",
       "productName": "Planner",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Printing",
@@ -127,19 +133,19 @@
       "fullName": "conz20/Brightdesk-Sheets",
       "role": "application",
       "productName": "Sheets",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-suite",
       "role": "suite",
       "productName": null,
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-To-Do",
       "role": "application",
       "productName": "To Do",
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Type-Preview",
@@ -157,13 +163,13 @@
       "fullName": "conz20/Brightdesk-Wiki",
       "role": "engineering",
       "productName": null,
-      "visibility": "private"
+      "visibility": "public"
     },
     {
       "fullName": "conz20/Brightdesk-Workspace",
       "role": "application",
       "productName": "Workspace",
-      "visibility": "private"
+      "visibility": "public"
     }
   ]
 }
