@@ -1,4 +1,5 @@
 const OWNER = 'conz20';
+const EXPECTED_NODE_VERSION = '24.22.2';
 const FILES = new Set(['package.json','package-lock.json','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock','Cargo.toml','Cargo.lock']);
 const IGNORED = new Set(['.git','node_modules','vendor','target','dist','build','coverage','.next']);
 
@@ -164,6 +165,7 @@ export function formatPackageAuditMarkdown(report) {
     '',
     `- Generated: ${report.generatedAt}`,
     `- Branch: ${report.branch}`,
+    `- Node.js target: ${report.expectedNodeVersion}`,
     `- Repositories checked: ${report.summary.repositoriesChecked}/${report.summary.repositoriesExpected}`,
     `- Complete: ${report.complete ? 'yes' : 'no'}`,
     '',
@@ -184,7 +186,7 @@ export function formatPackageAuditMarkdown(report) {
     for (const item of reviewItems) lines.push(`| ${item.repository} | ${item.warning} |`);
   }
 
-  const repoUsage = declarations => declarations.map(d => `${d.repository}: ${d.manifest} (${d.category})`).join('; ');
+  const repoUsage = declarations => declarations.map(d => `${d.repository}: ${d.manifest} (${d.category}; declared ${d.declaredRange}; locked ${d.lockedVersions.join(', ') || 'not found'})`).join('; ');
   for (const [name, packages] of [['NPM',report.npmDirectPackages],['Rust',report.cargoDirectPackages]]) {
     lines.push('',`## Direct ${name} dependencies`,'','| Package | Used in (repository and type) | Locked versions |','|---|---|---|');
     for (const p of packages) lines.push(`| ${p.name} | ${repoUsage(p.declarations)} | ${p.versions.join(', ') || 'not found'} |`);
@@ -250,6 +252,11 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
       }
       const localNames = new Set(manifests.map(m=>m.name).filter(Boolean));
       result.npmManifests = manifests.map(m=>({...m,dependencies:m.dependencies.map(d=>({...d,category:d.name.startsWith('@brightdesk/') && localNames.has(d.name) ? 'workspace-link' : d.category}))}));
+      for (const manifest of result.npmManifests) {
+        if (manifest.node && manifest.node !== EXPECTED_NODE_VERSION) {
+          result.warnings.push('Node engine pin mismatch in ' + manifest.path + ': found ' + manifest.node + ', expected exactly ' + EXPECTED_NODE_VERSION + '.');
+        }
+      }
       if (result.unsupportedLockfiles.length) {
         result.warnings.push('pnpm/yarn lockfiles detected but not resolved by this version: ' + result.unsupportedLockfiles.join(', ') + '.');
       }
@@ -283,7 +290,7 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
       unsupportedLockfiles:r.unsupportedLockfiles, warnings:r.warnings
     }));
     const unavailable = data.filter(r=>r.status==='unavailable').length; const reviewNeeded = data.filter(r=>r.status==='review-needed').length;
-    return {schemaVersion:1,generatedAt:now().toISOString(),branch:'main',owner:OWNER,complete:unavailable===0&&reviewNeeded===0,summary:{repositoriesExpected:repositories.length,repositoriesChecked:repositories.length-unavailable,repositoriesUnavailable:unavailable,repositoriesReviewNeeded:reviewNeeded,npmDirectPackages:npmDirectPackages.length,cargoDirectPackages:cargoDirectPackages.length,npmResolvedPackages:npmResolvedPackages.length,cargoResolvedPackages:cargoResolvedPackages.length},repositories:repoSummary,npmDirectPackages,npmWorkspaceLinks,cargoDirectPackages,npmResolvedPackages,cargoResolvedPackages};
+    return {schemaVersion:1,generatedAt:now().toISOString(),branch:'main',owner:OWNER,expectedNodeVersion:EXPECTED_NODE_VERSION,complete:unavailable===0&&reviewNeeded===0,summary:{repositoriesExpected:repositories.length,repositoriesChecked:repositories.length-unavailable,repositoriesUnavailable:unavailable,repositoriesReviewNeeded:reviewNeeded,npmDirectPackages:npmDirectPackages.length,cargoDirectPackages:cargoDirectPackages.length,npmResolvedPackages:npmResolvedPackages.length,cargoResolvedPackages:cargoResolvedPackages.length},repositories:repoSummary,npmDirectPackages,npmWorkspaceLinks,cargoDirectPackages,npmResolvedPackages,cargoResolvedPackages};
   }
   return Object.freeze({auditPortfolio});
 }
