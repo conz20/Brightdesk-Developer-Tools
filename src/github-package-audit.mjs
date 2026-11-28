@@ -144,7 +144,7 @@ function aggregate(repositories, ecosystem, resolvedOnly = false) {
       for (const manifest of manifests) for (const dep of manifest.dependencies) {
         const item = add(dep.name); const versions = [...(locked.get(dep.name) ?? [])].sort();
         item.repositories.add(repo.repository); for (const version of versions) item.versions.add(version);
-        item.declarations.push({ repository: repo.repository, role: repo.role, manifest: manifest.path, category: dep.category, declaredRange: dep.range, lockedVersions: versions, lockStatus: versions.length ? 'locked' : 'not-found-in-supported-lock' });
+        item.declarations.push({ repository: repo.repository, role: repo.role, manifest: manifest.path, category: dep.category, declaredRange: dep.range, lockedVersions: versions, lockStatus: dep.category === 'workspace-link' ? 'workspace-link' : versions.length ? 'locked' : 'not-found-in-supported-lock' });
       }
     }
   }
@@ -158,8 +158,8 @@ function aggregate(repositories, ecosystem, resolvedOnly = false) {
 }
 
 export function formatPackageAuditMarkdown(report) {
-  const lines = ['# Brightdesk dependency inventory','',`- Generated: ${report.generatedAt}`,`- Branch: ${report.branch}`,`- Repositories checked: ${report.summary.repositoriesChecked}/${report.summary.repositoriesExpected}`,`- Complete: ${report.complete ? 'yes' : 'no'}`,'','## Repository coverage','','| Repository | Role | NPM manifests | NPM direct | Cargo manifests | Rust direct | Status |','|---|---|---:|---:|---:|---:|---|'];
-  for (const r of report.repositories) lines.push(`| ${r.repository} | ${r.role} | ${r.npmManifestCount} | ${r.npmDirectCount} | ${r.cargoManifestCount} | ${r.cargoDirectCount} | ${r.status} |`);
+  const lines = ['# Brightdesk dependency inventory','',`- Generated: ${report.generatedAt}`,`- Branch: ${report.branch}`,`- Repositories checked: ${report.summary.repositoriesChecked}/${report.summary.repositoriesExpected}`,`- Complete: ${report.complete ? 'yes' : 'no'}`,'','## Repository coverage','','| Repository | Role | NPM manifests | NPM direct | Cargo manifests | Rust direct | Node engine pin(s) | Status |','|---|---|---:|---:|---:|---:|---|'];
+  for (const r of report.repositories) lines.push(`| ${r.repository} | ${r.role} | ${r.npmManifestCount} | ${r.npmDirectCount} | ${r.cargoManifestCount} | ${r.cargoDirectCount} | ${r.nodeEnginePins.join(', ') || 'not declared'} | ${r.status} |`);
   for (const [name, packages] of [['NPM',report.npmDirectPackages],['Rust',report.cargoDirectPackages]]) {
     lines.push('',`## Direct ${name} dependencies`,'','| Package | Repositories | App repos | Locked versions |','|---|---:|---:|---|');
     for (const p of packages) lines.push(`| ${p.name} | ${p.repositoryCount} | ${p.applicationRepositoryCount} | ${p.versions.join(', ') || 'not found'} |`);
@@ -214,7 +214,7 @@ export function createGitHubPackageAuditClient({ allowlistedRepositories, reposi
     const data = await mapLimit(repositories, concurrency, inspect);
     const npmDirectPackages = aggregate(data,'npm'); const cargoDirectPackages = aggregate(data,'cargo');
     const npmResolvedPackages = aggregate(data,'npm',true); const cargoResolvedPackages = aggregate(data,'cargo',true);
-    const repoSummary = data.map(r=>({repository:r.repository,role:r.role,status:r.status,mainTreeSha:r.mainTreeSha ?? null,npmManifestCount:r.npmManifests.length,npmLockCount:r.npmLocks.length,npmDirectCount:r.npmManifests.reduce((n,m)=>n+m.dependencies.length,0),cargoManifestCount:r.cargoManifests.length,cargoLockCount:r.cargoLocks.length,cargoDirectCount:r.cargoManifests.reduce((n,m)=>n+m.dependencies.length,0),unsupportedLockfiles:r.unsupportedLockfiles,warnings:r.warnings}));
+    const repoSummary = data.map(r=>({repository:r.repository,role:r.role,status:r.status,mainTreeSha:r.mainTreeSha ?? null,npmManifestCount:r.npmManifests.length,npmLockCount:r.npmLocks.length,npmDirectCount:r.npmManifests.reduce((n,m)=>n+m.dependencies.length,0),cargoManifestCount:r.cargoManifests.length,cargoLockCount:r.cargoLocks.length,cargoDirectCount:r.cargoManifests.reduce((n,m)=>n+m.dependencies.length,0),nodeEnginePins:[...new Set(r.npmManifests.map(m=>m.node).filter(Boolean))],npmManifestPaths:r.npmManifests.map(m=>m.path),cargoManifestPaths:r.cargoManifests.map(m=>m.path),unsupportedLockfiles:r.unsupportedLockfiles,warnings:r.warnings}));
     const unavailable = data.filter(r=>r.status==='unavailable').length; const reviewNeeded = data.filter(r=>r.status==='review-needed').length;
     return {schemaVersion:1,generatedAt:now().toISOString(),branch:'main',owner:OWNER,complete:unavailable===0&&reviewNeeded===0,summary:{repositoriesExpected:repositories.length,repositoriesChecked:repositories.length-unavailable,repositoriesUnavailable:unavailable,repositoriesReviewNeeded:reviewNeeded,npmDirectPackages:npmDirectPackages.length,cargoDirectPackages:cargoDirectPackages.length,npmResolvedPackages:npmResolvedPackages.length,cargoResolvedPackages:cargoResolvedPackages.length},repositories:repoSummary,npmDirectPackages,cargoDirectPackages,npmResolvedPackages,cargoResolvedPackages};
   }
