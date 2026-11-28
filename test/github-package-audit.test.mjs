@@ -121,7 +121,7 @@ test('separates internal workspace links from external NPM dependencies and show
   assert.equal(report.npmDirectPackages.some(item => item.name === '@brightdesk/ui'), false);
   assert.equal(report.npmWorkspaceLinks.find(item => item.name === '@brightdesk/ui').declarations[0].repository, repository);
   const markdown = formatPackageAuditMarkdown(report);
-  assert.match(markdown, /conz20\\/Brightdesk-suite \\(runtime\\)/);
+  assert.ok(markdown.includes('conz20/Brightdesk-suite: package.json (runtime)'));
   assert.match(markdown, /Internal Brightdesk workspace links/);
 });
 
