@@ -15,7 +15,7 @@ jobs:
     name: Verify Brightdesk developer tools
     # Never execute contributor-controlled pull-request code on a private runner.
     if: github.actor == github.repository_owner
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 10
     steps:
       - name: Check out Brightdesk Developer Tools
