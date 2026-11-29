@@ -3,6 +3,8 @@
 from __future__ import annotations
 import argparse
 import json
+import re
+import stat
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -45,24 +47,33 @@ def scan_repository(repository: Path) -> dict[str, Any]:
     counts: Counter[str] = Counter()
     file_counts: Counter[str] = Counter()
     total_files = 0
-    if not repository.is_dir():
+    try:
+        repository_stat = repository.lstat()
+    except OSError:
         return {"present": False, "files": 0, "languages": {}}
+    if stat.S_ISLNK(repository_stat.st_mode) or not stat.S_ISDIR(repository_stat.st_mode):
+        return {"present": False, "files": 0, "languages": {}}
+
     for path in repository.rglob("*"):
         relative = path.relative_to(repository)
-        if not path.is_file() or any(part in IGNORED_DIRS for part in relative.parts):
+        if any(part in IGNORED_DIRS for part in relative.parts):
+            continue
+        try:
+            entry_stat = path.lstat()
+        except OSError:
+            continue
+        # Do not follow file or directory symlinks. A source-looking link can
+        # otherwise make a local inventory inspect files outside the checkout.
+        if stat.S_ISLNK(entry_stat.st_mode) or not stat.S_ISREG(entry_stat.st_mode):
             continue
         language = LANGUAGES.get(path.suffix.lower())
         if not language and path.name == "CMakeLists.txt":
             language = "CMake"
         if not language:
             continue
-        try:
-            size = path.stat().st_size
-        except OSError:
-            continue
         total_files += 1
         file_counts[language] += 1
-        counts[language] += size
+        counts[language] += entry_stat.st_size
     languages = {
         name: {"files": file_counts[name], "bytes": counts[name]}
         for name in sorted(counts, key=lambda item: (-counts[item], item.casefold()))
@@ -70,14 +81,39 @@ def scan_repository(repository: Path) -> dict[str, Any]:
     return {"present": True, "files": total_files, "languages": languages}
 
 
+def repository_checkout_path(root: Path, full_name: Any) -> Path:
+    if not isinstance(full_name, str):
+        raise ValueError("Repository allowlist entries must have a string fullName.")
+    parts = full_name.split("/")
+    if len(parts) != 2 or parts[0] != "conz20":
+        raise ValueError("Repository allowlist entries must use the conz20/REPOSITORY form.")
+    name = parts[1]
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", name) or name in {".", ".."}:
+        raise ValueError("Repository allowlist contains an unsafe repository name.")
+
+    root_path = root.resolve()
+    checkout = root_path / name
+    if checkout.is_symlink():
+        raise ValueError("Repository checkout must not be a symbolic link: " + full_name)
+    resolved = checkout.resolve(strict=False)
+    try:
+        resolved.relative_to(root_path)
+    except ValueError as error:
+        raise ValueError("Repository checkout resolves outside the portfolio root: " + full_name) from error
+    return checkout
+
+
 def build_report(root: Path) -> dict[str, Any]:
+    root = root.resolve()
     entries = load_portfolio(root)
     repositories: dict[str, Any] = {}
     totals: Counter[str] = Counter()
     for entry in entries:
-        full_name = entry["fullName"]
-        name = full_name.split("/", 1)[-1]
-        result = scan_repository(root / name)
+        if not isinstance(entry, dict):
+            raise ValueError("Repository allowlist entries must be objects.")
+        full_name = entry.get("fullName")
+        checkout = repository_checkout_path(root, full_name)
+        result = scan_repository(checkout)
         repositories[full_name] = result
         for language, stats in result["languages"].items():
             totals[language] += stats["bytes"]
