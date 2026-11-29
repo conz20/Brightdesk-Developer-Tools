@@ -6,7 +6,7 @@ const PLATFORM_NAMES = new Map([
   ['win32', 'Windows'],
   ['linux', 'Linux']
 ]);
-const BRIGHTDESK_TOOLCHAIN = Object.freeze({ node: '24.22.2', electron: '45.2.1', electronBuilder: '26.18.0', rust: '1.99.1' });
+const BRIGHTDESK_TOOLCHAIN = Object.freeze({ node: '24.22.3', electron: '45.2.1', electronBuilder: '26.18.0', rust: '1.100.1' });
 const LOCKFILES = [
   { name: 'npm', file: 'package-lock.json' },
   { name: 'npm', file: 'npm-shrinkwrap.json' },
@@ -64,6 +64,79 @@ function findCargoWorkspaces(rootDir) {
     }));
 }
 
+const MAX_NODE_VERSION_FILE_BYTES = 256;
+const MAX_WORKFLOW_FILE_BYTES = 1024 * 1024;
+
+function readContainedRegularFile(rootDir, relativePath, maxBytes) {
+  if (typeof relativePath !== 'string' || relativePath.length === 0 ||
+      relativePath.includes('\\\\') ||
+      path.posix.isAbsolute(relativePath) ||
+      path.win32.isAbsolute(relativePath) ||
+      /^[A-Za-z]:/.test(relativePath) ||
+      relativePath.includes(String.fromCharCode(0))) {
+    return { content: null, error: 'path must be a safe relative POSIX path inside the inspected repository' };
+  }
+
+  const segments = relativePath.split('/');
+  if (segments.some(segment => segment.length === 0 || segment === '.' || segment === '..')) {
+    return { content: null, error: 'path contains an empty, dot or parent segment' };
+  }
+
+  let realRoot;
+  try {
+    realRoot = fs.realpathSync(rootDir);
+  } catch {
+    return { content: null, error: 'repository root cannot be resolved' };
+  }
+
+  let current = realRoot;
+  try {
+    for (let index = 0; index < segments.length; index++) {
+      current = path.join(current, segments[index]);
+      const stat = fs.lstatSync(current);
+      if (stat.isSymbolicLink()) {
+        return { content: null, error: 'path resolves through a symbolic link' };
+      }
+      if (index < segments.length - 1 && !stat.isDirectory()) {
+        return { content: null, error: 'an intermediate path segment is not a directory' };
+      }
+      if (index === segments.length - 1 && !stat.isFile()) {
+        return { content: null, error: 'path does not name a regular file' };
+      }
+    }
+
+    const realPath = fs.realpathSync(current);
+    const relative = path.relative(realRoot, realPath);
+    if (relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+      return { content: null, error: 'resolved file is outside the inspected repository' };
+    }
+
+    const before = fs.lstatSync(current);
+    if (before.isSymbolicLink() || !before.isFile() || before.size > maxBytes) {
+      return { content: null, error: before.size > maxBytes ? 'file exceeds the permitted size' : 'file is not a regular non-symlink file' };
+    }
+
+    let descriptor = null;
+    try {
+      const flags = fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW ?? 0);
+      descriptor = fs.openSync(realPath, flags);
+      const opened = fs.fstatSync(descriptor);
+      const after = fs.lstatSync(current);
+      if (!opened.isFile() || after.isSymbolicLink() || !after.isFile() ||
+          opened.dev !== before.dev || opened.ino !== before.ino ||
+          opened.size !== before.size || after.dev !== opened.dev ||
+          after.ino !== opened.ino || after.size !== opened.size) {
+        return { content: null, error: 'file changed during safe inspection' };
+      }
+      return { content: fs.readFileSync(descriptor, 'utf8'), error: null };
+    } finally {
+      if (descriptor !== null) fs.closeSync(descriptor);
+    }
+  } catch {
+    return { content: null, error: 'file cannot be safely read inside the inspected repository' };
+  }
+}
+
 function exactNodeVersion(value) {
   if (typeof value !== 'string') return null;
   const match = value.trim().match(/^v?(\d+\.\d+\.\d+)$/);
@@ -83,7 +156,8 @@ function inspectNodeVersionFiles(rootDir, checks) {
   for (const [file, id] of [['.node-version', 'node-version-file'], ['.nvmrc', 'nvmrc']]) {
     const filePath = path.join(rootDir, file);
     if (!fs.existsSync(filePath)) continue;
-    const value = exactNodeVersion(fs.readFileSync(filePath, 'utf8').trim());
+    const read = readContainedRegularFile(rootDir, file, MAX_NODE_VERSION_FILE_BYTES);
+    const value = read.error ? null : exactNodeVersion(read.content.trim());
     const status = value === BRIGHTDESK_TOOLCHAIN.node ? 'pass' : 'fail';
     addCheck(checks, id, file + ' runtime pin', status,
       status === 'pass'
@@ -142,7 +216,13 @@ function inspectWorkflowNodePins(rootDir, checks) {
   let setupNodeSteps = 0;
 
   for (const file of files) {
-    const content = fs.readFileSync(path.join(workflowsPath, file), 'utf8');
+    const workflowRelativePath = path.relative(rootDir, path.join(workflowsPath, file)).split(path.sep).join('/');
+    const workflowRead = readContainedRegularFile(rootDir, workflowRelativePath, MAX_WORKFLOW_FILE_BYTES);
+    if (workflowRead.error) {
+      issues.push(file + ' is not a safe regular workflow file inside the inspected repository: ' + workflowRead.error + '.');
+      continue;
+    }
+    const content = workflowRead.content;
     const lines = content.split(/\r?\n/);
     for (let index = 0; index < lines.length; index++) {
       const match = lines[index].match(/^(\s*)-\s+uses:\s*actions\/setup-node@/);
@@ -162,8 +242,10 @@ function inspectWorkflowNodePins(rootDir, checks) {
       }
       const filePin = step.match(/^\s*node-version-file:\s*['"]?([^'"\s#]+)/m);
       if (filePin) {
-        const pinPath = path.resolve(rootDir, filePin[1]);
-        if (!fs.existsSync(pinPath) || exactNodeVersion(fs.readFileSync(pinPath, 'utf8').trim()) !== BRIGHTDESK_TOOLCHAIN.node) {
+        const pinRead = readContainedRegularFile(rootDir, filePin[1], MAX_NODE_VERSION_FILE_BYTES);
+        if (pinRead.error) {
+          issues.push(file + ' references ' + filePin[1] + ', which is not a safe regular file inside the inspected repository: ' + pinRead.error + '.');
+        } else if (exactNodeVersion(pinRead.content.trim()) !== BRIGHTDESK_TOOLCHAIN.node) {
           issues.push(file + ' references ' + filePin[1] + ', which does not pin Node.js ' + BRIGHTDESK_TOOLCHAIN.node + '.');
         }
       } else {
