@@ -242,7 +242,7 @@ test('doctor finds a nested Rust workspace and its nearest approved toolchain pi
 test('doctor rejects absolute and parent-traversal node-version-file paths', t => {
   const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-doctor-outside-'));
   const outsideFile = path.join(outsideDir, 'node.version');
-  fs.writeFileSync(outsideFile, '24.22.3\\n');
+  fs.writeFileSync(outsideFile, '24.22.3\n');
   t.after(() => fs.rmSync(outsideDir, { recursive: true, force: true }));
 
   for (const unsafePath of [
@@ -259,7 +259,7 @@ test('doctor rejects absolute and parent-traversal node-version-file paths', t =
         '      - uses: actions/setup-node@v4',
         '        with:',
         '          node-version-file: ' + unsafePath
-      ].join('\\n'));
+      ].join('\n'));
     });
     const result = inspectProject({ rootDir, nodeVersion: 'v24.22.3', platform: 'linux' });
     const check = result.checks.find(item => item.id === 'ci-node-version');
@@ -271,7 +271,7 @@ test('doctor rejects absolute and parent-traversal node-version-file paths', t =
 test('doctor rejects node-version-file symlinks that point outside the checkout', t => {
   const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-doctor-symlink-target-'));
   const outsideFile = path.join(outsideDir, 'node.version');
-  fs.writeFileSync(outsideFile, '24.22.3\\n');
+  fs.writeFileSync(outsideFile, '24.22.3\n');
   t.after(() => fs.rmSync(outsideDir, { recursive: true, force: true }));
   const rootDir = fixture(t, root => {
     fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
@@ -282,7 +282,7 @@ test('doctor rejects node-version-file symlinks that point outside the checkout'
       '      - uses: actions/setup-node@v4',
       '        with:',
       '          node-version-file: .brightdesk-version'
-    ].join('\\n'));
+    ].join('\n'));
     try {
       fs.symlinkSync(outsideFile, path.join(root, '.brightdesk-version'));
     } catch (error) {
@@ -302,7 +302,7 @@ test('doctor rejects node-version-file symlinks that point outside the checkout'
 test('doctor reads an approved node-version-file only from inside the repository', t => {
   const rootDir = fixture(t, root => {
     fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-    fs.writeFileSync(path.join(root, '.brightdesk-version'), '24.22.3\\n');
+    fs.writeFileSync(path.join(root, '.brightdesk-version'), '24.22.3\n');
     fs.writeFileSync(path.join(root, '.github', 'workflows', 'ci.yml'), [
       'jobs:',
       '  test:',
@@ -310,7 +310,7 @@ test('doctor reads an approved node-version-file only from inside the repository
       '      - uses: actions/setup-node@v4',
       '        with:',
       '          node-version-file: .brightdesk-version'
-    ].join('\\n'));
+    ].join('\n'));
   });
   const result = inspectProject({ rootDir, nodeVersion: 'v24.22.3', platform: 'linux' });
   assert.equal(result.ok, true);
