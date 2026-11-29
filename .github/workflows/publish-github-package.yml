@@ -4,9 +4,7 @@ on:
   release:
     types: [published]
 
-permissions:
-  contents: read
-  packages: write
+permissions: {}
 
 concurrency:
   group: developer-tools-package-release-${{ github.event.release.tag_name }}
@@ -15,7 +13,10 @@ concurrency:
 jobs:
   publish:
     name: Verify and publish npm CLI
-    if: startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
+    if: github.actor == github.repository_owner && startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-slim
     timeout-minutes: 10
     steps:
@@ -42,6 +43,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Verify runtime, syntax and tests
         run: npm run verify
+      - name: Inspect package contents without publishing
+        run: npm pack --dry-run
       - name: Publish to GitHub Packages
         run: npm publish
         env:
