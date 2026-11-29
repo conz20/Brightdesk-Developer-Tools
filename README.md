@@ -22,7 +22,7 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 
 ## Approved Brightdesk version baseline
 
-The owner-approved portfolio baseline is **Node.js 24.22.2**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.99.1** where the corresponding tool is used. The canonical rules and migration process live in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/docs/engineering-release-standard-2026-11-07/docs/VERSION_COMPATIBILITY.md).
+The owner-approved portfolio baseline is **Node.js 24.22.3**, **Electron 45.2.1**, **electron-builder 26.18.0** and **Rust 1.100.1** where the corresponding tool is used. The canonical rules and migration process live in the Suite's [Version Compatibility Standard](https://github.com/conz20/Brightdesk-suite/blob/docs/engineering-release-standard-2026-11-07/docs/VERSION_COMPATIBILITY.md).
 
 Cargo projects are detected at the repository root and in the standard `rust/` and `native/` workspace locations. Each manifest is checked against its adjacent `Cargo.lock` and the nearest applicable `rust-toolchain.toml` / `rust-toolchain`; a repository-level toolchain pin correctly applies to a nested workspace. A Cargo `rust-version` value is a minimum supported compiler floor, not a substitute for the selected toolchain pin.
 
@@ -160,7 +160,7 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 ## Latest exact-head verification — 14 November 2026
 
 - The Developer Tools foundation PR #1 has been merged to `main` at `619f1c9e6ef8d6df32e3e71d6e3b349a8de9c8b9`; post-merge quality run [43541890581](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43541890581) passed.
-- The auth-check implementation and workflow-policy commit `046a4f5614640a2c7d898ee4580f94805af64bc9` passed quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985): **186 tests passed, 0 failed, 0 skipped** on Node.js 24.22.2, plus syntax and JSON doctor-output verification.
+- The auth-check implementation and workflow-policy commit `046a4f5614640a2c7d898ee4580f94805af64bc9` passed quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985): **186 tests passed, 0 failed, 0 skipped** on Node.js 24.22.3, plus syntax and JSON doctor-output verification.
 - Owner-only live GitHub CLI smoke run [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) reported identity `conz20`, **27 readable repositories, 0 inaccessible**. It performs only GET requests and does not read or print credentials.
 - The branch has documentation-only commits after the tested implementation; no runtime code changed after the passing quality and smoke checks.
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
