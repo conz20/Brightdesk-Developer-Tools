@@ -22,7 +22,7 @@ test('GitHub Packages publication requires an owner-published stable release', (
 
 test('package permissions are least-privilege and scoped to the publish job', () => {
   assert.match(workflow, /permissions:\s*\{\s*\}/);
-  assert.match(workflow, /jobs:\s*\npublish:/);
+  assert.match(workflow, /jobs:\s*\n\s+publish:/);
   assert.match(workflow, /publish:[\s\S]*?permissions:\s*\n\s+contents:\s*read\s+packages:\s*write/);
 });
 
