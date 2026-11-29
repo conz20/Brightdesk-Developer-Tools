@@ -69,7 +69,7 @@ const MAX_WORKFLOW_FILE_BYTES = 1024 * 1024;
 
 function readContainedRegularFile(rootDir, relativePath, maxBytes) {
   if (typeof relativePath !== 'string' || relativePath.length === 0 ||
-      relativePath.includes('\\\\') ||
+      relativePath.includes('\\') ||
       path.posix.isAbsolute(relativePath) ||
       path.win32.isAbsolute(relativePath) ||
       /^[A-Za-z]:/.test(relativePath) ||
@@ -210,7 +210,13 @@ function inspectElectronDependencies(packageJson, lockJson, checks) {
 
 function inspectWorkflowNodePins(rootDir, checks) {
   const workflowsPath = path.join(rootDir, '.github', 'workflows');
-  if (!fs.existsSync(workflowsPath) || !fs.statSync(workflowsPath).isDirectory()) return;
+  let workflowsStat;
+  try {
+    workflowsStat = fs.lstatSync(workflowsPath);
+  } catch {
+    return;
+  }
+  if (workflowsStat.isSymbolicLink() || !workflowsStat.isDirectory()) return;
   const files = fs.readdirSync(workflowsPath).filter(file => /\.ya?ml$/i.test(file));
   const issues = [];
   let setupNodeSteps = 0;
