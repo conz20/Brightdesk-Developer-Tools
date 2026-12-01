@@ -35,7 +35,7 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 - `src/dashboard-refresh.mjs` coordinates a complete portfolio queue, per-PR evidence inspection, deterministic classification and sequential GitHub history writes. It rejects a changed PR head, skips incomplete evidence, and never persists zero-filled summaries for drafts, conflicts or uninspected PRs. It stops further requests when GitHub's shared rate-limit guard activates, reports a safe retry time and is connected to the explicit `brightdesk-dev prs --refresh-history` command. No live history refresh has yet been run with the owner's authenticated local GitHub CLI.
 - `src/github-contents-adapter.mjs` connects the history store to the installed GitHub CLI. It invokes `gh api` without a shell, checks that the dedicated branch exists, pins the repository allowlist to owner `conz20`, reads and writes only canonical allowlisted history paths in the private `Brightdesk-Developer-Tools` repository, bounds history reads and writes to 256 KiB, rejects invalid UTF-8 and malformed base64, validates blob SHAs, and surfaces write conflicts rather than retrying or overwriting silently.
 - `src/brightdesk-dashboard-history.mjs` loads `config/repository-allowlist.json` and composes the validated allowlist, GitHub Contents adapter and history store into one ready-to-use factory. The private `dashboard-history` branch exists. The store can read and write validated metadata records there; no live PR history records have been saved yet.
-- `config/repository-allowlist.json` records the complete 29-repository owner inventory, including the current public/private visibility of every repository. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The allowlist is consumed dynamically; its count is not hard-coded.
+- `config/repository-allowlist.json` records the complete 29-repository owner inventory, including the current public/private visibility of every repository: 13 public and 16 private as of 2 December 2026. The inventory contains one Suite repository, exactly ten customer-product repositories, one private AI repository and 17 engineering repositories. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The allowlist is consumed dynamically; its count is not hard-coded.
 - `src/github-readonly.mjs`, `src/github-cli-request.mjs` and `src/brightdesk-github.mjs` connect the approved allowlist to a GET-only `gh api` transport for open PR queues. The client paginates, preserves forbidden/inaccessible/rate-limited states and emits only minimal PR metadata; it does not fetch titles, descriptions, comments or diffs. The owner-only smoke workflow checks the real `gh` account and approved-repository read access. Actual PR queue reads and history refresh/writes remain separate live acceptance checks.
 - `src/github-review-threads.mjs` runs one fixed read-only GraphQL query against allowlisted pull requests. It paginates and returns only total, unresolved, resolved and outdated thread counts from `isResolved`/`isOutdated` flags; it does not request or return comment bodies. `createBrightdeskGitHubReviewThreadReader(...)` wires it to the checked-in repository allowlist. The query has no mutation fields.
 - `src/github-review-rest.mjs` provides fixed, allowlisted GET readers for PR details, reviews, check runs, combined commit statuses, active branch rules, classic branch protection and PR-filtered code-scanning alerts. It validates and paginates responses, maps rate limits and access failures to safe errors, and exposes no write method.
@@ -45,7 +45,14 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 
 ## Current repository portfolio
 
-The connected GitHub inventory was checked on 2 December 2026 and contains **29 Brightdesk repositories: 13 public and 16 private**. The allowlist includes all 29 repositories regardless of visibility. The planned 0.1.0 release will make the portfolio public except for Brightdesk-AI, which will remain private. The customer product set remains exactly ten: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and engineering repositories are not customer products.
+The owner-approved GitHub inventory was refreshed on **2 December 2026** and contains **29 Brightdesk repositories: 13 public and 16 private**. The checked-in `config/repository-allowlist.json` was generated for that date and includes every repository regardless of visibility. Its current role breakdown is:
+
+- **1 Suite repository:** Brightdesk-suite.
+- **10 customer products:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
+- **1 private AI engineering repository:** Brightdesk-AI. It is internal tooling, not an eleventh customer product.
+- **17 engineering repositories:** shared libraries, assets, design, developer and release tooling, services, localization, printing, voice, type preview, wiki and archives/resource delivery support.
+
+The 0.1.0 release intention is to make all 29 repositories public except Brightdesk-AI, which will remain private. This is a planned visibility outcome, not a claim that the visibility change has already happened. The allowlist records current visibility and must be refreshed when GitHub visibility changes.
 
 The review dashboard must load the owner-approved repository allowlist from the current portfolio inventory rather than relying on a hard-coded repository count. It must not inspect unrelated repositories.
 
@@ -76,7 +83,9 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /path/to/project --json
 ~~~
 
-The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.\n\n`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
+The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
+
+`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
 
 ### Disposable local pull-request cache
 
@@ -148,11 +157,20 @@ Add focused commands only when repeated developer work is demonstrated across re
 
 AI-specific prompts, orchestration and autonomous development workflows remain in Brightdesk-AI.
 
-## Latest exact-head verification — 14 November 2026
+## Portfolio and allowlist refresh — 2 December 2026
 
-- The Developer Tools foundation PR #1 has been merged to `main` at `619f1c9e6ef8d6df32e3e71d6e3b349a8de9c8b9`; post-merge quality run [43541890581](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43541890581) passed.
+- The repository inventory now contains 29 repositories, with 13 public and 16 private. All 29 are included in the owner-approved allowlist.
+- Brightdesk-Archives and Brightdesk-Resource-Delivery are included as engineering repositories; neither is a customer product.
+- The allowlist and validator support mixed public/private visibility. The regression test now expects 17 engineering repositories, alongside one Suite repository, one AI repository and exactly ten customer products.
+- The latest recorded repository commits on 1 December (Sydney local date: 2 December) refreshed the inventory, corrected visibility handling, removed repeated README portfolio wording and updated the engineering-repository test count.
+- The latest commit inspected for this README update was `09c9110e79eaf3182194714319d8818c108b8332`. No pull-request-triggered workflow run was returned for that commit, so this README does not claim that the newest allowlist changes have passed a fresh GitHub Actions run.
+- The previously recorded 186-test quality run and owner-only GitHub CLI smoke run remain historical evidence for their own tested commits. The old smoke result of 27 readable repositories is not the current portfolio count and must not be presented as a current 29-repository smoke test.
+
+## Historical exact-head verification — 14 November 2026
+
+- The Developer Tools foundation PR #1 was merged to `main` at `619f1c9e6ef8d6df32e3e71d6e3b349a8de9c8b9`; post-merge quality run [43541890581](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43541890581) passed. This is historical verification, not a current run.
 - The auth-check implementation and workflow-policy commit `046a4f5614640a2c7d898ee4580f94805af64bc9` passed quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985): **186 tests passed, 0 failed, 0 skipped** on Node.js 24.22.2, plus syntax and JSON doctor-output verification.
 - Owner-only live GitHub CLI smoke run [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) reported identity `conz20`, **27 readable repositories, 0 inaccessible**. It performs only GET requests and does not read or print credentials.
 - The branch has documentation-only commits after the tested implementation; no runtime code changed after the passing quality and smoke checks.
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
-- Keep PR #4 open and draft until owner review. No monitored repository has been written to, and no branch settings, credentials, visibility or releases were changed.
+- The historical notes above describe the evidence available on 14 November 2026 only. They do not establish the current state of any pull request, branch protection, credentials, repository visibility or release.
