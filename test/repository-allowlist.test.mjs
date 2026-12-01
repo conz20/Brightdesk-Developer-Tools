@@ -32,7 +32,7 @@ test('keeps exactly the ten approved customer products separate from engineering
   ]);
   assert.equal(currentInventory.repositories.filter(item => item.role === 'suite').length, 1);
   assert.equal(currentInventory.repositories.filter(item => item.role === 'ai').length, 1);
-  assert.equal(currentInventory.repositories.filter(item => item.role === 'engineering').length, 15);
+  assert.equal(currentInventory.repositories.filter(item => item.role === 'engineering').length, 17);
   assert.ok(currentInventory.repositories.some(item => item.fullName === 'conz20/Brightdesk-Voice' && item.role === 'engineering'));
 });
 
