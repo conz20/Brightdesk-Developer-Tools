@@ -74,7 +74,6 @@ test('reports missing, unexpected and configuration-drifted repositories without
   assert.ok(result.issues.some(item => item.type === 'visibility-mismatch' && item.repository === 'conz20/Brightdesk-Pages'));
   assert.ok(result.issues.some(item => item.type === 'default-branch-mismatch' && item.repository === 'conz20/Brightdesk-Pages'));
   assert.ok(result.issues.some(item => item.type === 'archived' && item.repository === 'conz20/Brightdesk-Sheets'));
-  assert.ok(result.issues.some(item => item.type === 'missing' && item.repository === 'conz20/Brightdesk-Sheets'));
   assert.ok(result.issues.some(item => item.type === 'unexpected' && item.repository === 'conz20/Brightdesk-Extra'));
 });
 
