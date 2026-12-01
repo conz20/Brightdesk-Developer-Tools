@@ -1,18 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
+import { loadBrightdeskRepositoryAllowlist } from '../src/brightdesk-dashboard-history.mjs';
 
-const inventory = {
-  schemaVersion: 1,
-  owner: 'conz20',
-  generatedAt: '2026-12-02',
-  repositories: [
-    { fullName: 'conz20/Brightdesk-suite', role: 'suite', productName: null, visibility: 'public' },
-    { fullName: 'conz20/Brightdesk-AI', role: 'ai', productName: null, visibility: 'private' },
-    { fullName: 'conz20/Brightdesk-Pages', role: 'application', productName: 'Pages', visibility: 'public' },
-    { fullName: 'conz20/Brightdesk-Sheets', role: 'application', productName: 'Sheets', visibility: 'private' }
-  ]
-};
+const inventory = loadBrightdeskRepositoryAllowlist();
 
 function repository(fullName, { private: isPrivate = false, default_branch = 'main', archived = false } = {}) {
   const [owner, name] = fullName.split('/');
@@ -34,21 +25,15 @@ function fakeRunner({ login = 'conz20', repositories = [], error = null } = {}) 
 }
 
 test('checks the authenticated owner and reconciles every allowlisted repository', async () => {
-  const fake = fakeRunner({
-    repositories: [
-      repository('conz20/Brightdesk-suite'),
-      repository('conz20/Brightdesk-AI', { private: true }),
-      repository('conz20/Brightdesk-Pages'),
-      repository('conz20/Brightdesk-Sheets', { private: true })
-    ]
-  });
+  const remote = inventory.repositories.map(item => repository(item.fullName, { private: item.visibility === 'private' }));
+  const fake = fakeRunner({ repositories: remote });
 
   const result = await checkBrightdeskPortfolio({ inventory, run: fake.run });
 
   assert.equal(result.status, 'complete');
   assert.equal(result.complete, true);
-  assert.equal(result.expectedCount, 4);
-  assert.equal(result.connectedCount, 4);
+  assert.equal(result.expectedCount, 29);
+  assert.equal(result.connectedCount, 29);
   assert.deepEqual(result.issues, []);
   assert.deepEqual(fake.calls, [
     ['api', 'user', '--jq', '.login'],
@@ -57,15 +42,15 @@ test('checks the authenticated owner and reconciles every allowlisted repository
 });
 
 test('reports missing, unexpected and configuration-drifted repositories without hiding them', async () => {
-  const fake = fakeRunner({
-    repositories: [
-      repository('conz20/Brightdesk-suite'),
-      repository('conz20/Brightdesk-AI', { private: true }),
-      repository('conz20/Brightdesk-Pages', { private: true, default_branch: 'develop' }),
-      repository('conz20/Brightdesk-Extra'),
-      repository('conz20/Brightdesk-Sheets', { private: true, archived: true })
-    ]
-  });
+  const remote = inventory.repositories
+    .filter(item => item.fullName !== 'conz20/Brightdesk-Voice')
+    .map(item => {
+      if (item.fullName === 'conz20/Brightdesk-Pages') return repository(item.fullName, { private: true, default_branch: 'develop' });
+      if (item.fullName === 'conz20/Brightdesk-Sheets') return repository(item.fullName, { private: item.visibility === 'private', archived: true });
+      return repository(item.fullName, { private: item.visibility === 'private' });
+    });
+  remote.push(repository('conz20/Brightdesk-Extra'));
+  const fake = fakeRunner({ repositories: remote });
 
   const result = await checkBrightdeskPortfolio({ inventory, run: fake.run });
 
