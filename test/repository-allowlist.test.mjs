@@ -14,10 +14,11 @@ const inventoryPath = path.join(root, '..', 'config', 'repository-allowlist.json
 const rawInventory = fs.readFileSync(inventoryPath, 'utf8');
 const currentInventory = parseRepositoryAllowlist(rawInventory);
 
-test('records the current 27 owner-approved private Brightdesk repositories without making 27 a code limit', () => {
-  assert.equal(currentInventory.repositories.length, 27);
-  assert.equal(getAllowedRepositoryNames(currentInventory).length, 27);
-  assert.equal(currentInventory.repositories.every(item => item.visibility === 'private'), true);
+test('records all 29 owner-approved Brightdesk repositories without making 29 a code limit', () => {
+  assert.equal(currentInventory.repositories.length, 29);
+  assert.equal(getAllowedRepositoryNames(currentInventory).length, 29);
+  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'public').length, 13);
+  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'private').length, 16);
 });
 
 test('keeps exactly the ten approved customer products separate from engineering repositories', () => {
@@ -64,10 +65,10 @@ test('rejects extra customer products', () => {
   assert.throws(() => validateRepositoryAllowlist(altered), /exactly the ten approved customer products/);
 });
 
-test('rejects public or unclassified repositories', () => {
-  const publicRepo = structuredClone(currentInventory);
-  publicRepo.repositories[0].visibility = 'public';
-  assert.throws(() => validateRepositoryAllowlist(publicRepo), /must be private/);
+test('rejects invalid visibility or unclassified repositories', () => {
+  const invalidVisibility = structuredClone(currentInventory);
+  invalidVisibility.repositories[0].visibility = 'internal';
+  assert.throws(() => validateRepositoryAllowlist(invalidVisibility), /public or private visibility/);
 
   const unclassified = structuredClone(currentInventory);
   unclassified.repositories[0].role = 'misc';
