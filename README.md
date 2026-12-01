@@ -45,7 +45,7 @@ The private self-hosted quality workflow runs only when the triggering GitHub ac
 
 ## Current repository portfolio
 
-The connected GitHub inventory was checked on 2 December 2026 and contains **29 Brightdesk repositories: 13 public and 16 private**. The allowlist includes all 29 repositories regardless of visibility. The planned 0.1.0 release will make the portfolio public except for Brightdesk-AI, which will remain private. The ten customer-facing products remain exactly: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and engineering repositories are not customer products. The customer product set remains exactly ten: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and engineering repositories are not customer products.
+The connected GitHub inventory was checked on 2 December 2026 and contains **29 Brightdesk repositories: 13 public and 16 private**. The allowlist includes all 29 repositories regardless of visibility. The planned 0.1.0 release will make the portfolio public except for Brightdesk-AI, which will remain private. The customer product set remains exactly ten: Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do, and Workspace. Brightdesk-AI and engineering repositories are not customer products.
 
 The review dashboard must load the owner-approved repository allowlist from the current portfolio inventory rather than relying on a hard-coded repository count. It must not inspect unrelated repositories.
 
