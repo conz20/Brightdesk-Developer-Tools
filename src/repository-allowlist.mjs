@@ -117,7 +117,7 @@ export function validateRepositoryAllowlist(value, { expectedOwner = 'conz20' } 
       fullName,
       role: item.role,
       productName,
-      visibility: 'private'
+      visibility: item.visibility
     });
   }
 
