@@ -18,7 +18,7 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest feature-branch quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2, including syntax and JSON doctor-output verification. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
-The private self-hosted quality workflow runs only when the triggering GitHub actor is the repository owner. Contributor-controlled pull-request code from other authors is not executed on the private Mac runner.
+The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the pinned Node.js 24.22.2 runtime, read-only repository permissions and a 15-minute job limit.
 
 ## Implemented foundation
 
