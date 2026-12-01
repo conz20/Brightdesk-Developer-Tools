@@ -260,7 +260,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           }
         }
         if (result.message) lines.push('', result.message);
-        console.log(lines.join('\\n'));
+        console.log(lines.join('\n'));
       }
       if (!result.complete) process.exitCode = 1;
     } catch (error) {
