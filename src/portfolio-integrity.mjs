@@ -10,12 +10,12 @@ function safeIdentity(value) {
   return /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37})$/.test(login) ? login : null;
 }
 
-function safeFailure(identity = null) {
+function safeFailure(identity = null, expectedCount = 0) {
   return Object.freeze({
     status: 'unavailable',
     complete: false,
     identity,
-    expectedCount: 0,
+    expectedCount,
     connectedCount: 0,
     repositories: [],
     issues: [],
@@ -84,10 +84,10 @@ export async function checkBrightdeskPortfolio({ inventory, run } = {}) {
     const identityResponse = await run(['api', 'user', '--jq', '.login']);
     identity = safeIdentity(identityResponse?.stdout);
   } catch {
-    return safeFailure();
+    return safeFailure(null, approved.repositories.length);
   }
 
-  if (!identity) return safeFailure();
+  if (!identity) return safeFailure(null, approved.repositories.length);
   if (identity.toLowerCase() !== OWNER.toLowerCase()) {
     return frozenResult({
       status: 'wrong-account',
@@ -110,7 +110,7 @@ export async function checkBrightdeskPortfolio({ inventory, run } = {}) {
     ]);
     remote = parseRepositoryResponse(response?.stdout).map(normalizeRemoteRepository);
   } catch {
-    return safeFailure(identity);
+    return safeFailure(identity, approved.repositories.length);
   }
 
   const remoteBrightdesk = remote.filter(item =>
