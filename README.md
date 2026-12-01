@@ -18,7 +18,14 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest feature-branch quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2, including syntax and JSON doctor-output verification. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
-The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the pinned Node.js 24.22.2 runtime, read-only repository permissions and a 15-minute job limit.
+The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the pinned Node.js 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
+
+## Current toolchain update — 2 December 2026
+
+- Upgraded the Developer Tools runtime pin from Node.js 24.22.2 to **Node.js 26.14.0 LTS**, the latest stable LTS release at the time of this update. Node.js 27 remains alpha and is not used.
+- Updated `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, the doctor regression fixtures and the GitHub-hosted quality workflow together.
+- The workflow continues to use the latest verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, pinned to their immutable commit SHAs.
+- Historical quality runs that used Node.js 24.22.2 remain recorded as historical evidence; they are not presented as tests of the new runtime.
 
 ## Implemented foundation
 
