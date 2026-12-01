@@ -1,8 +1,6 @@
 name: Brightdesk GitHub CLI access smoke
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,7 +12,7 @@ concurrency:
 
 jobs:
   read-only-auth-check:
-    # The smoke test uses the owner's existing local gh authentication on the private runner.
+    # Optional manual check only: this verifies the owner's local gh authentication on the private runner.
     if: github.actor == github.repository_owner
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 5
