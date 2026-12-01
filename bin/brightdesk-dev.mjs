@@ -30,7 +30,7 @@ function usage() {
     'The doctor command is read-only and inspects local metadata only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
-    'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the approved 29-repository inventory. It is read-only.'
+    'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the approved 29-repository inventory. It is read-only.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
