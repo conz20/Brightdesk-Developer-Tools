@@ -636,6 +636,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
     secret_count = sum(len(item.get("secretFindings", [])) for item in present)
     missing_licences = sum(item.get("licence", {}).get("status") == "missing" for item in present)
     missing_asset_evidence = sum(len(item.get("assetEvidence", {}).get("evidenceMissing", [])) for item in present)
+    unregistered_assets = sum(len(item.get("assetEvidence", {}).get("unregisteredAssets", [])) for item in present)
     toolchain_mismatches = sum(item.get("toolchainEvidence", {}).get("mismatchCount", 0) for item in present)
     return {
         "owner": OWNER,
@@ -646,6 +647,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "secretFindings": secret_count,
             "repositoriesMissingLicenceEvidence": missing_licences,
             "assetsMissingProvenanceEvidence": missing_asset_evidence,
+            "assetsNotApprovedForBundling": unregistered_assets,
             "toolchainMismatches": toolchain_mismatches,
             "apiContractsNeedingReview": sum(
                 len(item.get("apiContracts", {}).get("changedContractFiles", [])) for item in present
@@ -683,7 +685,8 @@ def main() -> int:
         print(f"Brightdesk portfolio audit: {report['scannedCount']}/{report['repositoryCount']} checkouts scanned")
         print(f"  Secret pattern matches: {summary['secretFindings']}")
         print(f"  Repositories without licence evidence: {summary['repositoriesMissingLicenceEvidence']}")
-        print(f"  Assets without provenance evidence: {summary['assetsMissingProvenanceEvidence']}")
+        print(f"  Registered assets with invalid rights/hash evidence: {summary['assetsMissingProvenanceEvidence']}")
+        print(f"  Unregistered assets not approved for bundling: {summary['assetsNotApprovedForBundling']}")
         print(f"  Toolchain pin mismatches: {summary['toolchainMismatches']}")
         print(f"  API contract changes needing review: {summary['apiContractsNeedingReview']}")
         print("  Verified native builds: 0 (current platform CI evidence required)")
@@ -700,7 +703,9 @@ def main() -> int:
             if item["licence"]["status"] == "missing":
                 print("  Licence evidence: missing")
             if item["assetEvidence"]["evidenceMissing"]:
-                print(f"  Asset/font evidence gaps: {len(item['assetEvidence']['evidenceMissing'])}")
+                print(f"  Registered assets with invalid rights/hash evidence: {len(item['assetEvidence']['evidenceMissing'])}")
+            if item["assetEvidence"].get("unregisteredAssets"):
+                print(f"  Unregistered assets not approved for bundling: {len(item['assetEvidence']['unregisteredAssets'])}")
             if item["apiContracts"]["status"] == "review-required":
                 print(f"  API contract files changed: {len(item['apiContracts']['changedContractFiles'])}")
     if args.strict:
