@@ -9,7 +9,7 @@ function item(overrides = {}) {
   return {
     repository, number, headSha: 'a'.repeat(40), author: 'conz20',
     url: 'https://github.com/' + repository + '/pull/' + number,
-    author: 'conz20', status: 'needs-work', priority: 'action-required',
+    status: 'needs-work', priority: 'action-required',
     score: 100, effort: 'moderate', ageDays: 34,
     reasons: ['action-required', 'unresolved-high-severity-security-findings'],
     ...overrides
@@ -99,11 +99,13 @@ test('renders escaped PR descriptions and repository detail evidence as plain te
     ranked: [item({
       details: {
         title: '<script>alert(1)</script> feature title',
+        titleTruncated: false,
         body: '<img src=x onerror=alert(1)>',
         bodyTruncated: false,
         headBranch: 'feature/detail-view',
         baseBranch: 'main',
         mergeable: false,
+        evidenceInspected: true,
         changedFiles: [{
           filename: 'src/<unsafe>.mjs',
           status: 'modified',
@@ -112,10 +114,13 @@ test('renders escaped PR descriptions and repository detail evidence as plain te
         }],
         changedFilesTruncated: false,
         checks: [{ name: 'quality <script>', status: 'completed', conclusion: 'failure' }],
+        checksTruncated: false,
         reviews: [{ reviewer: 'reviewer-a', state: 'CHANGES_REQUESTED', commitId: 'a'.repeat(40), submittedAt: '2026-12-01T00:00:00Z' }],
+        reviewsTruncated: false,
         approvalRequirementSatisfied: false,
         unresolvedConversations: 2,
-        securityFindings: [{ severity: 'high', state: 'open', resolved: false }]
+        securityFindings: [{ severity: 'high', state: 'open', resolved: false }],
+        securityFindingsTruncated: false
       }
     })]
   });
