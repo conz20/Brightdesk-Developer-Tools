@@ -47,7 +47,7 @@
     "cCpp": {
       "versionPolicy": "runner-managed",
       "channel": "native-compiler",
-      "note": "Use the compiler already supplied by the relevant native OS runner and record its exact version; do not install unrelated SDKs into every job."
+      "note": "Use the compiler already supplied by the relevant native OS runner for C, C++, Objective-C and Objective-C++; record the actual version. Do not install unrelated SDKs in every job."
     },
     "powershell": {
       "version": "7.6.6",
