@@ -19,10 +19,10 @@ jobs:
     steps:
       - name: Check out Brightdesk Developer Tools
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # pinned checkout action
-      - name: Set up Node.js 24.22.2
+      - name: Set up Node.js 26.14.0
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # pinned setup-node action
         with:
-          node-version: 24.22.2
+          node-version: 26.14.0
           package-manager-cache: false
       - name: Verify the required Node.js runtime
         run: npm run check:node

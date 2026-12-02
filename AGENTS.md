@@ -10,15 +10,15 @@ Use the checked-in config/repository-allowlist.json as the authoritative reposit
 
 ## Approved toolchains
 
-Use the exact approved versions where applicable:
-- Node.js 24.22.2
-- Rust 1.99.1
-- Electron 45.2.1
-- electron-builder 26.18.0
+Use the latest official stable, non-prerelease release for each supported toolchain. The checked and approved baselines as of 2 December 2026 are:
+- Node.js 26.14.0 LTS
+- Rust 1.100.1
+- Electron 45.5.0
+- electron-builder 26.18.1
 
-Do not downgrade, use older versions as workarounds, or change the approved pins without owner approval. Keep manifests, lockfiles, runtime selector files, scripts, tests and GitHub Actions aligned. Only require Electron and electron-builder in projects that actually use them; only require Rust toolchain files in projects that contain Cargo code.
+Alpha, Beta, Release Candidate, Nightly and other prerelease builds are not stable production targets. Before each toolchain update, verify the latest official stable release for that tool and refresh every aligned manifest, lockfile, runtime selector, script, test, audit target, workflow and document together. Do not retain an older pin merely because it was approved in an earlier update. Keep the exact versions aligned across all affected files. Only require Electron and electron-builder in projects that actually use them; only require Rust toolchain files in projects that contain Cargo code.
 
-Check the latest accepted repository state and its documentation before changing code. Do not copy older code or API guidance into the current implementation without checking compatibility.
+Do not downgrade, use older versions as workarounds, or change the current stable pins without owner approval. Check the latest accepted repository state and its documentation before changing code. Do not copy older code or API guidance into the current implementation without checking compatibility.
 
 ## Product, privacy and service boundaries
 
