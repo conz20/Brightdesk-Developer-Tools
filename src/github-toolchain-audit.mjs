@@ -296,8 +296,21 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   const rustTargets = [...new Set([...cargoManifests, ...rustSources])];
   const checkedRustPins = new Set();
   for (const target of rustTargets) {
+    const targetParts = target.split('/');
+    const targetIsCargoManifest = targetParts.at(-1) === 'Cargo.toml';
+    const targetDirectory = targetIsCargoManifest ? targetParts.slice(0, -1) : targetParts.slice(0, -1);
+    const cargoAncestor = targetIsCargoManifest ? target : (() => {
+      for (let depth = targetDirectory.length; depth >= 0; depth -= 1) {
+        const candidate = (targetDirectory.slice(0, depth).join('/') + (depth ? '/' : '') + 'Cargo.toml');
+        if (files.has(candidate)) return candidate;
+      }
+      return null;
+    })();
+    const sourceRoot = targetDirectory.includes('src')
+      ? targetDirectory.slice(0, targetDirectory.indexOf('src')).join('/')
+      : targetDirectory.join('/');
     const toolchainPath = findNearestFile(files, target, ['rust-toolchain.toml', 'rust-toolchain']);
-    const checkKey = toolchainPath ?? target;
+    const checkKey = toolchainPath ?? cargoAncestor ?? ('source-root:' + (sourceRoot || '<root>'));
     if (checkedRustPins.has(checkKey)) continue;
     checkedRustPins.add(checkKey);
     const source = toolchainPath ? files.get(toolchainPath) : '';
