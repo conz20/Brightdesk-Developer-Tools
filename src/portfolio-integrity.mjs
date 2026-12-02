@@ -34,7 +34,11 @@ function parseRepositoryResponse(stdout) {
     throw new Error('invalid response');
   }
   if (!Array.isArray(parsed)) throw new Error('invalid response shape');
-  return parsed;
+  const records = parsed.every(Array.isArray) ? parsed.flat() : parsed;
+  if (!records.every(value => value && typeof value === 'object' && !Array.isArray(value))) {
+    throw new Error('invalid response shape');
+  }
+  return records;
 }
 
 function normalizeRemoteRepository(value) {
@@ -46,6 +50,9 @@ function normalizeRemoteRepository(value) {
       || typeof value.archived !== 'boolean'
       || typeof value.default_branch !== 'string') {
     throw new Error('invalid repository record');
+  }
+  if (value.full_name.toLowerCase() !== (value.owner.login + '/' + value.name).toLowerCase()) {
+    throw new Error('repository owner and full name do not match');
   }
   return {
     fullName: value.full_name,
@@ -103,10 +110,11 @@ export async function checkBrightdeskPortfolio({ inventory, run } = {}) {
   try {
     const response = await run([
       'api',
+      '--paginate',
+      '--slurp',
       'user/repos',
       '-F', 'affiliation=owner',
-      '-F', 'per_page=100',
-      '-F', 'page=1'
+      '-F', 'per_page=100'
     ]);
     remote = parseRepositoryResponse(response?.stdout).map(normalizeRemoteRepository);
   } catch {
