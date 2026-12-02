@@ -330,9 +330,6 @@ class PortfolioAuditTests(unittest.TestCase):
         result = scan_secrets([link], pages)
         self.assertEqual(result, [])
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_api_contract_audit_rejects_option_like_base_ref_without_running_git(self) -> None:
         pages = self.repo("Brightdesk-Pages")
         (pages / ".git").mkdir()
@@ -363,3 +360,7 @@ if __name__ == "__main__":
         command = run.call_args.args[0]
         self.assertIn("--no-ext-diff", command)
         self.assertIn("--no-textconv", command)
+
+
+if __name__ == "__main__":
+    unittest.main()
