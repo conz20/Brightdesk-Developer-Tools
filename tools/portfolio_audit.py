@@ -521,7 +521,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             checks.append({"id": "package-json", "status": "unknown", "expected": "valid JSON", "actual": "invalid JSON"})
     engines = package.get("engines", {}) if isinstance(package.get("engines"), dict) else {}
     node_declared = bool(package_text)
-    node_expected = "26.14.0"
+    node_expected = "26.13.1"
     if node_declared:
         actual = engines.get("node")
         status = "pass" if actual == node_expected else "mismatch"
