@@ -28,7 +28,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - `config/toolchain-standards.json` is the canonical dated version-and-source record. The portfolio audit reads its Node.js, Rust, Electron, electron-builder, Python, Ruby, Swift and PowerShell baselines instead of maintaining separate version constants.
 - Python audit tests use `.python-version` (3.15.2) and the immutable `actions/setup-python` v7.1.0 release. The portfolio source audit checks `.python-version`, `.ruby-version`, `.swift-version` and `.powershell-version` only when matching source is present. CMake and C/C++/Objective-C compiler versions remain unverified by static scans until a native CI runner records them.
 - Electron 45.5.0 embeds Node.js 24.22.3; this is separate from Brightdesk's Node.js 26.14.0 development runtime.
-- Exact corrected implementation head `8ab0de106f0a417e36cceb4104936228c8bb0c77` passed quality run [46795500485](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/46795500485): macOS 203/203, Ubuntu 203/203, Windows 202 passed with 1 symlink-capability skip, and Python audit 27/27. This is Developer Tools verification, not evidence that Brightdesk customer apps or installers passed on all platforms.
+- Historical pre-toolchain quality baseline: implementation head `8ab0de106f0a417e36cceb4104936228c8bb0c77` passed run [46795500485](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/46795500485): macOS 203/203, Ubuntu 203/203, Windows 202 passed with 1 symlink-capability skip, and Python audit 27/27. This result predates the current Node.js 26.14.0/Python 3.15.2 toolchain branch and does **not** verify this PR's current head.
 
 ## Portfolio inventory tools
 
