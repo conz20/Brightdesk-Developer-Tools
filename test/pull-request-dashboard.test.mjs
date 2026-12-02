@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { renderPullRequestDashboard } from '../src/pull-request-dashboard.mjs';
+
+function item(overrides = {}) {
+  const repository = 'conz20/Brightdesk-Pages';
+  const number = 12;
+  return {
+    repository, number,
+    url: 'https://github.com/' + repository + '/pull/' + number,
+    author: 'conz20', status: 'needs-work', priority: 'action-required',
+    score: 100, effort: 'moderate', ageDays: 34,
+    reasons: ['action-required', 'unresolved-high-severity-security-findings'],
+    ...overrides
+  };
+}
+
+test('renders a self-contained dashboard with safe pull-request links and summary counts', () => {
+  const html = renderPullRequestDashboard({
+    complete: true, inspected: 1, ranked: [item()]
+  }, { generatedAt: new Date('2026-12-02T00:00:00Z') });
+
+  assert.match(html, /Brightdesk PR Review Dashboard/);
+  assert.match(html, /conz20\/Brightdesk-Pages #12/);
+  assert.match(html, /Action required/);
+  assert.match(html, /34 days/);
+  assert.match(html, /content-security-policy/i);
+  assert.match(html, /default-src &#39;none&#39;/);
+  assert.doesNotMatch(html, /https?:\/\/(?!github\.com\/)/i);
+});
+
+test('escapes untrusted review reason text rather than executing markup', () => {
+  const html = renderPullRequestDashboard({
+    complete: true, inspected: 1,
+    ranked: [item({ reasons: ['<img src=x onerror=alert(1)>'] })]
+  });
+
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(html, /<img src=x onerror=/);
+});
+
+test('uses a Content Security Policy hash for its only inline script', () => {
+  const html = renderPullRequestDashboard({ complete: true, inspected: 0, ranked: [] });
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  const expected = createHash('sha256').update(script).digest('base64');
+
+  assert.ok(script);
+  assert.ok(html.includes("script-src &#39;sha256-" + expected + "&#39;"));
+  assert.match(html, /id="status-filter"/);
+  assert.match(html, /id="priority-filter"/);
+});
+
+test('warns when the evidence refresh is incomplete and keeps uninspected PRs visible', () => {
+  const html = renderPullRequestDashboard({
+    complete: false, inspected: 0,
+    ranked: [item({ status: 'not-inspected', priority: 'inspect', score: 40, reasons: ['evidence-incomplete'] })]
+  });
+
+  assert.match(html, /Incomplete evidence refresh/);
+  assert.match(html, /not treated as passing/);
+  assert.match(html, /not-inspected/);
+});
+
+test('rejects malformed dashboard evidence and invalid generation times', () => {
+  assert.throws(() => renderPullRequestDashboard({ complete: true, inspected: 0, ranked: [{ ...item(), url: 'https://example.com' }] }), /invalid pull-request record/);
+  assert.throws(() => renderPullRequestDashboard({ complete: true, inspected: 0, ranked: [] }, { generatedAt: new Date('invalid') }), /valid date/);
+});
+
+
+test('explains unavailable repositories when showing a partial portfolio queue', () => {
+  const html = renderPullRequestDashboard({
+    complete: false,
+    inspected: 0,
+    unavailableRepositories: [{
+      repository: 'conz20/Brightdesk-Database',
+      reason: 'not-found-or-inaccessible'
+    }],
+    ranked: [item({
+      status: 'not-inspected',
+      priority: 'inspect',
+      score: 40,
+      reasons: ['evidence-incomplete']
+    })]
+  });
+
+  assert.match(html, /Portfolio refresh is incomplete/);
+  assert.match(html, /conz20\/Brightdesk-Database/);
+  assert.match(html, /not-found-or-inaccessible/);
+  assert.match(html, /not-inspected/);
+  assert.match(html, /not treated as passing/);
+});
