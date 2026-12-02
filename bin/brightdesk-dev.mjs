@@ -12,7 +12,6 @@ import { createDashboardCache } from '../src/dashboard-cache.mjs';
 import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
 import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
 import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
-import { loadBrightdeskRepositoryAllowlist } from '../src/brightdesk-dashboard-history.mjs';
 
 function usage() {
   return [
