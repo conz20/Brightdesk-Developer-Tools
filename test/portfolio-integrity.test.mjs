@@ -113,10 +113,12 @@ test('does not expose raw GitHub errors or credentials in the result', async () 
 
 test('portfolio-check reuses the existing dashboard allowlist import exactly once', () => {
   const source = readFileSync(new URL('../bin/brightdesk-dev.mjs', import.meta.url), 'utf8');
-  const statements = source.match(/^import\\s+\\{([^}]+)\\}\\s+from\\s+['"]\\.\\.\\/src\\/brightdesk-dashboard-history\\.mjs['"];?$/gm) ?? [];
-  const declarations = statements.filter(statement => {
-    const names = statement.match(/^import\\s+\\{([^}]+)\\}/)?.[1] ?? '';
-    return names.split(',').map(name => name.trim()).includes('loadBrightdeskRepositoryAllowlist');
-  });
+  const statements = source.split('\n').filter(statement =>
+    statement.startsWith('import ')
+    && statement.includes("from '../src/brightdesk-dashboard-history.mjs'")
+  );
+  const declarations = statements.filter(statement =>
+    statement.includes('loadBrightdeskRepositoryAllowlist')
+  );
   assert.equal(declarations.length, 1);
 });
