@@ -24,7 +24,7 @@ TEXT_SUFFIXES = {
     ".java", ".kt", ".php", ".rb", ".sh", ".bash", ".zsh", ".ps1", ".psm1",
     ".bat", ".cmd", ".html", ".htm", ".css", ".scss", ".json", ".jsonc",
     ".toml", ".yaml", ".yml", ".xml", ".sql", ".md", ".txt", ".ini", ".cfg",
-    ".conf", ".properties", ".gradle", ".env", ".sample", ".example"
+    ".conf", ".properties", ".gradle", ".env", ".sample", ".example", ".pem", ".key"
 }
 SECRET_PATTERNS = (
     ("private-key", re.compile(r"-----BEGIN (?:OPENSSH |RSA |EC |DSA )?PRIVATE KEY-----")),
@@ -112,13 +112,25 @@ def iter_regular_files(repository: Path):
 
 
 def read_text(path: Path, maximum: int = 1_000_000) -> str | None:
+    descriptor: int | None = None
     try:
-        info = path.stat()
-        if info.st_size > maximum:
+        # O_NOFOLLOW prevents a path swapped to a symlink from escaping the
+        # approved checkout on systems that support the flag.
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+            os.close(descriptor)
+            descriptor = None
             return None
-        return path.read_text(encoding="utf-8")
+        with os.fdopen(descriptor, "r", encoding="utf-8") as stream:
+            descriptor = None
+            return stream.read(maximum + 1)
     except (OSError, UnicodeError):
         return None
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
 
 
 def scan_secrets(files: list[Path], repository: Path) -> list[dict[str, Any]]:
