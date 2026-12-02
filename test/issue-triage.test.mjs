@@ -9,7 +9,7 @@ function issue(overrides = {}) {
     title: 'Editor loses formatting after save',
     url: 'https://github.com/conz20/Brightdesk-Pages/issues/1',
     state: 'open',
-    createdAt: '2026-11-01T00:00:00Z',
+    createdAt: '2026-01-01T00:00:00Z',
     updatedAt: '2026-12-01T00:00:00Z',
     labels: [],
     comments: 0,
