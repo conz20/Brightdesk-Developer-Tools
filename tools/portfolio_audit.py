@@ -634,6 +634,42 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                 "actual": actual + " (" + manifest + ")",
             })
 
+    rust_sources = [
+        relative for relative in by_relative
+        if Path(relative).suffix.lower() == ".rs"
+    ]
+    for source in rust_sources:
+        source_parts = Path(source).parts[:-1]
+        has_cargo_ancestor = any(
+            ((Path(*source_parts[:depth]) / "Cargo.toml").as_posix() if depth else "Cargo.toml") in by_relative
+            for depth in range(len(source_parts), -1, -1)
+        )
+        if has_cargo_ancestor:
+            continue
+        selected = None
+        for depth in range(len(source_parts), -1, -1):
+            parent = Path(*source_parts[:depth])
+            for name in ("rust-toolchain.toml", "rust-toolchain"):
+                candidate = (parent / name).as_posix() if depth else name
+                if candidate in by_relative:
+                    selected = candidate
+                    break
+            if selected:
+                break
+        raw = read_text(repository / selected, 512) if selected else ""
+        if selected and selected.endswith(".toml"):
+            match = re.search(r"(?m)^\s*channel\s*=\s*['\"]([^'\"]+)['\"]", raw or "")
+            actual = match.group(1) if match else "channel not declared"
+        else:
+            actual = (raw or "").strip().split()[0] if (raw or "").strip() else "toolchain file missing"
+        expected = TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"]
+        checks.append({
+            "id": "rust-toolchain",
+            "status": "pass" if actual == expected else "mismatch",
+            "expected": expected,
+            "actual": actual + " (" + (selected or source) + ")",
+        })
+
     workflow_pins: list[tuple[str, str]] = []
     for relative in by_relative:
         if not relative.startswith(".github/workflows/") or not relative.lower().endswith((".yml", ".yaml")):
