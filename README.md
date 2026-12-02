@@ -83,6 +83,7 @@ node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
 node bin/brightdesk-dev.mjs prs --rank
+node bin/brightdesk-dev.mjs prs --dashboard > brightdesk-pr-dashboard.html
 ~~~
 
 To inspect another project:
