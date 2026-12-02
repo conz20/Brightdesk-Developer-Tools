@@ -238,3 +238,13 @@ test('rejects detail filenames containing control characters', () => {
     ranked: [invalid]
   }), /invalid changed-file detail data/);
 });
+
+test('rejects pull-request rows outside the approved conz20 repository owner', () => {
+  const repository = 'outside-owner/private-repo';
+  const url = 'https://github.com/' + repository + '/pull/12';
+  assert.throws(() => renderPullRequestDashboard({
+    complete: true,
+    inspected: 1,
+    ranked: [item({ repository, url })]
+  }), /invalid pull-request record/);
+});
