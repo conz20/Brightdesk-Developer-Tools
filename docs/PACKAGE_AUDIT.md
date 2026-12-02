@@ -48,10 +48,10 @@ The current stable toolchain versions and their official release references are 
 The local `tools/portfolio_audit.py` checks version selectors only when the corresponding project language is present:
 
 - Node.js: `engines.node`, `.node-version`, `.nvmrc` and `actions/setup-node` workflow pins.
-- Rust: `rust-toolchain` or `rust-toolchain.toml` for Cargo projects.
+- Rust: `rust-toolchain` or `rust-toolchain.toml` for Cargo projects or source-only Rust components.
 - Electron and electron-builder: declared package versions and their resolved npm lockfile entries.
 - Python, Ruby and Swift: `.python-version`, `.ruby-version` and `.swift-version` in repositories containing those source languages.
-- CMake and C/C++ compiler versions: reported as unknown by the static source audit. Their actual versions must be recorded from the relevant native CI runner; a minimum-version declaration or the presence of a source file is not proof that a compiler ran.
+- CMake and C/C++ compiler versions: reported as unknown by the static source audit. Their actual versions must be recorded from the relevant native CI runner; a minimum-version declaration or the presence of a source file is not proof that a compiler ran. Unknown native toolchain results are included in the summary and cause `--strict` to fail.
 
 This audit does not install toolchains, change manifests, execute project code or modify any inspected repository. Missing or outdated language pins are reported for owner review.
 
