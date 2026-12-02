@@ -113,6 +113,9 @@ test('renders escaped PR descriptions and repository detail evidence as plain te
           deletions: 3
         }],
         changedFilesTruncated: false,
+        changedFilesCount: 1,
+        totalAdditions: 12,
+        totalDeletions: 3,
         checks: [{ name: 'quality <script>', status: 'completed', conclusion: 'failure' }],
         checksTruncated: false,
         reviews: [{ reviewer: 'reviewer-a', state: 'CHANGES_REQUESTED', commitId: 'a'.repeat(40), submittedAt: '2026-12-01T00:00:00Z' }],
@@ -214,6 +217,9 @@ test('rejects detail filenames containing control characters', () => {
         deletions: 0
       }],
       changedFilesTruncated: false,
+      changedFilesCount: 1,
+      totalAdditions: 1,
+      totalDeletions: 0,
       checks: [],
       checksTruncated: false,
       reviews: [],
