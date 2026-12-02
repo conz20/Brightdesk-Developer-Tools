@@ -11,6 +11,7 @@ const SOURCE_SUFFIXES = Object.freeze({
   python: new Set(['.py']),
   ruby: new Set(['.rb']),
   swift: new Set(['.swift']),
+  powershell: new Set(['.ps1', '.psm1', '.psd1']),
   rust: new Set(['.rs']),
   cpp: new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'])
 });
@@ -44,7 +45,7 @@ function validateRepositories(values) {
 }
 
 function validateStandards(value) {
-  const required = ['node', 'rust', 'electron', 'electronBuilder', 'python', 'ruby', 'swift', 'cmake'];
+  const required = ['node', 'rust', 'electron', 'electronBuilder', 'python', 'ruby', 'swift', 'powershell', 'cmake'];
   if (!value || typeof value !== 'object' || Array.isArray(value)
       || value.schemaVersion !== 1
       || value.policy !== 'latest-official-stable-non-prerelease'
@@ -242,6 +243,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   const pythonSources = sourcePaths.filter(path => isSourceFile(path, 'python'));
   const rubySources = sourcePaths.filter(path => isSourceFile(path, 'ruby'));
   const swiftSources = sourcePaths.filter(path => isSourceFile(path, 'swift'));
+  const powershellSources = sourcePaths.filter(path => isSourceFile(path, 'powershell'));
   const rustSources = sourcePaths.filter(path => isSourceFile(path, 'rust'));
   const cppSources = sourcePaths.filter(path => isSourceFile(path, 'cpp'));
   const cmakeSources = sourcePaths.filter(path => path.split('/').at(-1) === 'CMakeLists.txt' || path.endsWith('.cmake'));
@@ -350,7 +352,8 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   const selectors = [
     ['python', pythonSources, '.python-version'],
     ['ruby', rubySources, '.ruby-version'],
-    ['swift', swiftSources, '.swift-version']
+    ['swift', swiftSources, '.swift-version'],
+    ['powershell', powershellSources, '.powershell-version']
   ];
   for (const [language, sources, selectorName] of selectors) {
     if (!sources.length) continue;
@@ -381,7 +384,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
 
   const hasApplicableWork = Boolean(
     packages.length || cargoManifests.length || rustSources.length || nodeSources.length || pythonSources.length
-    || rubySources.length || swiftSources.length || cppSources.length || cmakeSources.length
+    || rubySources.length || swiftSources.length || powershellSources.length || cppSources.length || cmakeSources.length
     || workflows.length
   );
   const mismatchCount = checks.filter(item => item.status === 'mismatch').length;
