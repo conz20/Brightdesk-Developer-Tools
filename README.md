@@ -34,6 +34,13 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - The language inventory tests run in the GitHub-hosted quality workflow alongside the Node.js regression suite.
 - The package audit compares declared Node.js engine pins against the repository's current exact toolchain target, Node.js 26.14.0. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
 
+- `python3 tools/portfolio_audit.py --root /path/to/brightdesk-checkouts` runs the local read-only security, licence, asset/font, API-contract and release-evidence audit across every checkout in the approved allowlist. Use `--json` for structured output and `--strict` to fail on missing local repositories, high-confidence secret-pattern hits or missing licence/provenance evidence.
+- Secret findings report only the repository path, line and finding type; secret values are never printed. The scanner uses high-confidence patterns and is not a complete full-history secret scanner.
+- Font/image assets require recorded source, SPDX licence, SHA-256 and explicit redistribution permission in a supported manifest or adjacent `.license` sidecar. Missing evidence is flagged for review; legal rights are never inferred.
+- API checks compare contract-file paths against a local Git base ref (default `main`). They flag files needing human compatibility review; they do not claim semantic compatibility.
+- Release checks report README/licence/test/CI/release evidence and operating-system labels found in workflow files. Static labels are not successful native builds: the report always sets `nativeBuildsVerified` to false unless a separate verified platform-run evidence feature is added.
+- The audit scans only allowlisted local checkouts, ignores generated/dependency folders and symlinks, does not install or execute project code, and never writes to any inspected repository.
+
 ## Implemented foundation
 
 - `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
