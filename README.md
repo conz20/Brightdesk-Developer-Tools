@@ -22,7 +22,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 
 ## Approved toolchain alignment — 2 December 2026
 
-- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.0, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 is still Alpha and Electron 46 is still Beta, so neither is used as a stable production target.
+- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.0, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 are still Alpha prereleases, so neither is used as a stable production target.
 - `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, both GitHub Actions workflows, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to Node.js 26.14.0.
 - The workflow continues to use the verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0, pinned to their immutable commit SHAs.
 - `config/toolchain-standards.json` is the canonical dated version-and-source record. The portfolio audit reads its Node.js, Rust, Electron, electron-builder, Python, Ruby, Swift and PowerShell baselines instead of maintaining separate version constants.

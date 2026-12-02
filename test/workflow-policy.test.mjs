@@ -77,6 +77,11 @@ test('repository runtime files and lock metadata match the approved Node.js pin'
   assert.equal(fs.readFileSync(new URL('../.npmrc', import.meta.url), 'utf8').trim(), 'engine-strict=true');
 });
 
+test('README labels current Node.js and Electron prerelease channels correctly', () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /Node\\.js 27 and Electron 46 are still Alpha prereleases/);
+});
+
 test('the remote dependency audit reads Node.js from the canonical toolchain standards', () => {
   const packageAudit = fs.readFileSync(new URL('../src/github-package-audit.mjs', import.meta.url), 'utf8');
   assert.match(packageAudit, /config\/toolchain-standards\.json/);
