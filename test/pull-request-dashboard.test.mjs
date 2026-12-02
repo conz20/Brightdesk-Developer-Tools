@@ -157,7 +157,7 @@ test('renders escaped PR descriptions and repository detail evidence as plain te
   assert.match(html, /CHANGES_REQUESTED/);
   assert.match(html, /2 unresolved conversations/);
   assert.match(html, /Total changes: \+12 \/ −3 lines/);
-  assert.match(html, /<strong>High — open<\\/strong>/);
+  assert.match(html, /<strong>High — open<\/strong>/);
   assert.match(html, /Merge conflict detected/);
   assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
   assert.doesNotMatch(html, /<img src=x onerror=/);
