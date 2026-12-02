@@ -32,7 +32,7 @@ function usage() {
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
-    'Use --rank to inspect current PR evidence and produce a deterministic, read-only human review priority list. It never merges or changes PRs.'
+    'Use --rank to inspect current PR evidence and produce a deterministic, read-only human review priority list. It never merges or changes PRs.',
     'Use --cache to save a complete minimal queue locally, --cached to read it offline, and --clear-cache to remove it.'
   ].join('\n');
 }
