@@ -118,6 +118,7 @@ function standardProject() {
     'scripts/release.rb',
     'Sources/main.swift',
     'native/main.cpp',
+    'src/main.rs',
     'CMakeLists.txt'
   ]);
 }
@@ -159,7 +160,7 @@ test('flags missing and outdated version selectors instead of treating them as c
     'package.json': JSON.stringify({ name: 'pages', engines: { node: '26.13.1' } }),
     '.python-version': '3.15.1\n',
     'rust-toolchain': '1.99.1\n'
-  }, ['src/main.js', 'audit.py', 'native/Cargo.toml']);
+  }, ['src/main.js', 'audit.py', 'native/Cargo.toml', 'native/lib.rs']);
   const { run } = createRunner({ [repository]: data });
   const report = await createGitHubToolchainAuditClient({
     allowlistedRepositories: [repository],
@@ -171,6 +172,20 @@ test('flags missing and outdated version selectors instead of treating them as c
   assert.ok(checks.some(item => item.id === 'python-version' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'rust-toolchain' && item.status === 'mismatch'));
   assert.equal(report.complete, false);
+});
+
+test('requires a Rust toolchain pin when Rust source exists without a Cargo manifest', async () => {
+  const repository = 'conz20/Brightdesk-Engine';
+  const data = fixture({}, ['src/lib.rs']);
+  const { run } = createRunner({ [repository]: data });
+  const report = await createGitHubToolchainAuditClient({
+    allowlistedRepositories: [repository],
+    standards,
+    run
+  }).auditPortfolio();
+  assert.ok(report.repositories[0].checks.some(item =>
+    item.id === 'rust-toolchain' && item.status === 'mismatch' && item.actual === 'toolchain pin missing'
+  ));
 });
 
 test('does not borrow a root lockfile for a nested independent Electron app', async () => {
