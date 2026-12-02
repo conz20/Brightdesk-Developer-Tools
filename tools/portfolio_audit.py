@@ -181,18 +181,68 @@ def license_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
     return {"status": status, "licenseFiles": license_files, "declaredLicences": declarations}
 
 
+def file_sha256(path: Path, maximum: int = 40 * 1024 * 1024) -> str | None:
+    descriptor: int | None = None
+    try:
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        descriptor = os.open(path, flags)
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+            os.close(descriptor)
+            descriptor = None
+            return None
+        digest = hashlib.sha256()
+        total = 0
+        with os.fdopen(descriptor, "rb") as stream:
+            descriptor = None
+            while True:
+                chunk = stream.read(64 * 1024)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > maximum:
+                    return None
+                digest.update(chunk)
+        return digest.hexdigest()
+    except OSError:
+        return None
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+
+
+def contained_evidence_file(repository: Path, relative: Any) -> Path | None:
+    if not isinstance(relative, str) or not relative or "\\" in relative:
+        return None
+    candidate = Path(relative)
+    if candidate.is_absolute() or any(part in {"", ".", ".."} for part in candidate.parts):
+        return None
+    root = repository.resolve()
+    path = repository / candidate
+    try:
+        if path.is_symlink():
+            return None
+        resolved = path.resolve(strict=True)
+        resolved.relative_to(root)
+        if not resolved.is_file():
+            return None
+        return resolved
+    except (OSError, ValueError):
+        return None
+
+
 def manifest_metadata(repository: Path, files: list[Path]) -> dict[str, dict[str, Any]]:
     metadata: dict[str, dict[str, Any]] = {}
     candidates = {
         "asset-manifest.json", "assets-manifest.json", "fonts-manifest.json",
-        "manifest.assets.json", "manifest.fonts.json"
+        "manifest.assets.json", "manifest.fonts.json",
+        "assets/manifest.json", "fonts/manifest.json", "catalogue/fonts.json",
     }
     for path in files:
-        if path.name.lower() not in candidates and path.as_posix().lower() not in {
-            "assets/manifest.json", "fonts/manifest.json"
-        }:
+        relative_manifest = path.relative_to(repository).as_posix()
+        if path.name.lower() not in candidates and relative_manifest.lower() not in candidates:
             continue
-        raw = read_text(path, 2_000_000)
+        raw = read_text(path, 4_000_000)
         if raw is None:
             continue
         try:
@@ -205,59 +255,142 @@ def manifest_metadata(repository: Path, files: list[Path]) -> dict[str, dict[str
         if not isinstance(records, list):
             continue
         for record in records:
-            if not isinstance(record, dict) or not isinstance(record.get("path"), str):
+            if not isinstance(record, dict):
                 continue
-            relative = record["path"].replace("\\", "/").lstrip("./")
-            metadata[relative] = record
+            asset_path = record.get("path")
+            if isinstance(asset_path, str):
+                relative = asset_path.replace("\\", "/").lstrip("./")
+                metadata[relative] = record
+            # Brightdesk Fonts catalogue records store binary files in files[].
+            for face in record.get("files", []) if isinstance(record.get("files"), list) else []:
+                if not isinstance(face, dict) or not isinstance(face.get("path"), str):
+                    continue
+                relative = face["path"].replace("\\", "/").lstrip("./")
+                metadata[relative] = {
+                    "source": record.get("source"),
+                    "license": record.get("license"),
+                    "rights": record.get("rights"),
+                    "sha256": face.get("sha256"),
+                    "fontFamily": record.get("family"),
+                    "fontFile": face,
+                }
     return metadata
 
 
-def has_complete_asset_evidence(record: Any) -> bool:
+def has_complete_asset_evidence(
+    record: Any, repository: Path | None = None, asset: Path | None = None
+) -> bool:
     if not isinstance(record, dict):
         return False
-    source = record.get("source") or record.get("sourceUrl") or record.get("origin")
-    licence = record.get("license") or record.get("licence") or record.get("spdx")
+
+    # Brightdesk's approved asset manifest uses nested source and rights
+    # objects, not a single source URL and SPDX string. Validate that contract
+    # directly and verify both recorded digests against the checked-out files.
+    source = record.get("source")
+    rights = record.get("rights")
     digest = record.get("sha256") or record.get("SHA256")
+    if isinstance(source, dict) and isinstance(rights, dict):
+        source_type = source.get("type")
+        source_complete = (
+            source_type in {"original", "generated", "third-party"}
+            and isinstance(source.get("creator"), str) and bool(source["creator"].strip())
+            and isinstance(source.get("reference"), str) and bool(source["reference"].strip())
+        )
+        rights_complete = (
+            isinstance(rights.get("name"), str) and bool(rights["name"].strip())
+            and rights.get("redistribution") == "approved"
+            and rights.get("bundleAllowed") is True
+            and isinstance(rights.get("evidenceSha256"), str)
+            and re.fullmatch(r"[a-fA-F0-9]{64}", rights["evidenceSha256"]) is not None
+        )
+        if not source_complete or not rights_complete:
+            return False
+        if not isinstance(digest, str) or re.fullmatch(r"[a-fA-F0-9]{64}", digest) is None:
+            return False
+        if repository is None or asset is None:
+            return True
+        evidence_file = contained_evidence_file(repository, rights.get("evidencePath"))
+        if evidence_file is None:
+            return False
+        evidence_digest = file_sha256(evidence_file)
+        asset_digest = file_sha256(asset)
+        return bool(
+            evidence_digest
+            and asset_digest
+            and evidence_digest.lower() == rights["evidenceSha256"].lower()
+            and asset_digest.lower() == digest.lower()
+        )
+
+    # Generic manifest contract for a third-party asset or font.
+    source_value = record.get("source") or record.get("sourceUrl") or record.get("origin")
+    licence = record.get("license") or record.get("licence") or record.get("spdx")
     redistribution = record.get("redistributionAllowed", record.get("redistributable"))
-    return (
-        isinstance(source, str) and bool(source.strip())
+    embedding = record.get("embeddingAllowed", True)
+    if not (
+        isinstance(source_value, str) and bool(source_value.strip())
         and isinstance(licence, str) and bool(licence.strip())
         and isinstance(digest, str) and re.fullmatch(r"[a-fA-F0-9]{64}", digest) is not None
         and redistribution is True
-    )
+        and (not asset or asset.suffix.lower() not in FONT_SUFFIXES or embedding is True)
+    ):
+        return False
+    if asset is not None:
+        actual = file_sha256(asset)
+        if not actual or actual.lower() != digest.lower():
+            return False
+    return True
 
 
-def has_complete_sidecar(asset: Path) -> bool:
+def has_complete_sidecar(asset: Path, is_font: bool = False) -> bool:
     sidecar = Path(str(asset) + ".license")
     content = read_text(sidecar, 16_384)
     if content is None:
         return False
     has_source = re.search(r"(?im)^\s*source\s*:\s*\S+", content)
     has_license = re.search(r"(?im)^\s*(?:spdx-license-identifier|license|licence)\s*:\s*\S+", content)
-    has_hash = re.search(r"(?im)^\s*sha256\s*:\s*[a-f0-9]{64}\s*$", content)
+    expected_hash = re.search(r"(?im)^\s*sha256\s*:\s*([a-f0-9]{64})\s*$", content)
     has_redistribution = re.search(r"(?im)^\s*redistribution(?:-allowed)?\s*:\s*(?:yes|true|allowed|permitted)\s*$", content)
-    return bool(has_source and has_license and has_hash and has_redistribution)
+    has_embedding = re.search(r"(?im)^\s*embedding(?:-allowed)?\s*:\s*(?:yes|true|allowed|permitted)\s*$", content)
+    actual_hash = file_sha256(asset)
+    return bool(
+        has_source and has_license and expected_hash and has_redistribution
+        and (not is_font or has_embedding)
+        and actual_hash and actual_hash.lower() == expected_hash.group(1).lower()
+    )
 
 
 def scan_asset_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
     manifests = manifest_metadata(repository, files)
     assets = [path for path in files if path.suffix.lower() in MEDIA_SUFFIXES]
     missing: list[dict[str, str]] = []
+    unregistered: list[dict[str, str]] = []
+    approved = 0
     fonts = 0
     for path in assets:
         relative = path.relative_to(repository).as_posix()
         is_font = path.suffix.lower() in FONT_SUFFIXES
         fonts += int(is_font)
-        if not has_complete_asset_evidence(manifests.get(relative)) and not has_complete_sidecar(path):
+        record = manifests.get(relative)
+        if has_complete_asset_evidence(record, repository, path) or has_complete_sidecar(path, is_font):
+            approved += 1
+        elif record is not None or path.with_name(path.name + ".license").exists():
             missing.append({
                 "path": relative,
                 "kind": "font" if is_font else "image-asset",
-                "reason": "source-spdx-licence-sha256-and-redistribution-evidence-required",
+                "reason": "registered-rights-evidence-or-sha256-validation-failed",
+            })
+        else:
+            unregistered.append({
+                "path": relative,
+                "kind": "font" if is_font else "image-asset",
+                "status": "not-approved-for-bundling",
             })
     return {
         "assetCount": len(assets),
         "fontCount": fonts,
+        "approvedAssetCount": approved,
         "evidenceMissing": missing,
+        "unregisteredAssets": unregistered,
         "manifestRecords": len(manifests),
     }
 
