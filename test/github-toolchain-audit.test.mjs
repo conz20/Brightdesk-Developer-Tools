@@ -180,16 +180,17 @@ test('flags missing and outdated version selectors instead of treating them as c
 
 test('requires a Rust toolchain pin when Rust source exists without a Cargo manifest', async () => {
   const repository = 'conz20/Brightdesk-Engine';
-  const data = fixture({}, ['src/lib.rs']);
+  const data = fixture({}, ['src/lib.rs', 'src/mod.rs']);
   const { run } = createRunner({ [repository]: data });
   const report = await createGitHubToolchainAuditClient({
     allowlistedRepositories: [repository],
     standards,
     run
   }).auditPortfolio();
-  assert.ok(report.repositories[0].checks.some(item =>
-    item.id === 'rust-toolchain' && item.status === 'mismatch' && item.actual === 'toolchain pin missing'
-  ));
+  const rustChecks = report.repositories[0].checks.filter(item => item.id === 'rust-toolchain');
+  assert.equal(rustChecks.length, 1);
+  assert.equal(rustChecks[0].status, 'mismatch');
+  assert.equal(rustChecks[0].actual, 'toolchain pin missing');
 });
 
 test('does not borrow a root lockfile for a nested independent Electron app', async () => {
