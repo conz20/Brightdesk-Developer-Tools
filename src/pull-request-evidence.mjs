@@ -231,7 +231,7 @@ function normalizeChangedFiles(value) {
   return value.map(file => {
     if (!file || typeof file !== 'object' || Array.isArray(file)
         || typeof file.filename !== 'string' || file.filename.length < 1 || file.filename.length > 1024
-        || /[\\u0000-\\u001f\\u007f]/.test(file.filename)
+        || /[\u0000-\u001f\u007f]/.test(file.filename)
         || typeof file.status !== 'string' || !allowedStatuses.has(file.status)
         || !Number.isSafeInteger(file.additions) || file.additions < 0
         || !Number.isSafeInteger(file.deletions) || file.deletions < 0) {
