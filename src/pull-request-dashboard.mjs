@@ -113,6 +113,26 @@ function validateResult(result) {
       throw new TypeError('dashboard contains an invalid repository record.');
     }
   }
+  if (result.relatedGroups !== undefined
+      && (!Array.isArray(result.relatedGroups) || result.relatedGroups.length > 500)) {
+    throw new TypeError('dashboard related pull-request groups are invalid.');
+  }
+  for (const group of result.relatedGroups ?? []) {
+    if (!group || typeof group !== 'object' || !Array.isArray(group.pullRequests)
+        || group.pullRequests.length < 2 || group.pullRequests.length > 100
+        || !Array.isArray(group.reasons) || group.reasons.length < 1
+        || !group.reasons.every(reason => ['shared-issue', 'shared-files'].includes(reason))) {
+      throw new TypeError('dashboard contains an invalid related pull-request group.');
+    }
+    for (const pullRequest of group.pullRequests) {
+      if (!pullRequest || typeof pullRequest !== 'object'
+          || typeof pullRequest.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(pullRequest.repository)
+          || !Number.isSafeInteger(pullRequest.number) || pullRequest.number < 1
+          || pullRequest.url !== 'https://github.com/' + pullRequest.repository + '/pull/' + pullRequest.number) {
+        throw new TypeError('dashboard contains an invalid related pull-request reference.');
+      }
+    }
+  }
   for (const item of result.ranked) {
     if (!item || typeof item !== 'object'
         || typeof item.repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(item.repository)
@@ -291,6 +311,17 @@ export function renderPullRequestDashboard(result, { generatedAt = new Date() } 
     return '<button type="button" class="repo-card" data-repository-shortcut="' + escapeHtml(entry.repository) + '"><strong>'
       + escapeHtml(entry.repository) + '</strong><span>' + escapeHtml(count) + '</span></button>';
   }).join('');
+  const relatedGroups = result.relatedGroups ?? [];
+  const relatedMarkup = relatedGroups.length
+    ? '<section class="related-overview" aria-label="Potentially related pull requests"><h2>Potentially related changes</h2><ol>'
+      + relatedGroups.map(group => '<li>' + group.pullRequests.map(pullRequest =>
+        '<a href="' + escapeHtml(pullRequest.url) + '" target="_blank" rel="noopener noreferrer">'
+        + escapeHtml(pullRequest.repository) + ' #' + pullRequest.number + '</a>'
+      ).join(' · ') + '<span class="subtle"> — ' + escapeHtml(group.reasons.map(reason =>
+        reason === 'shared-issue' ? 'shared issue reference' : 'overlapping changed files'
+      ).join(', ')) + '</span></li>').join('')
+      + '</ol></section>'
+    : '';
   const completeLabel = result.complete ? 'Complete evidence refresh' : 'Incomplete evidence refresh';
   const unavailable = result.unavailableRepositories ?? [];
   const unavailableMarkup = unavailable.length
@@ -327,6 +358,7 @@ input{flex:1;min-width:220px}select{min-width:175px}.count{margin-left:auto;colo
 a{color:var(--accent);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}.status{display:inline-block;border-radius:999px;padding:4px 8px;background:#eef2f7;font-size:11px;font-weight:700}
 .status-needs-work{background:#fee2e2;color:#991b1b}.status-ready-for-owner-review{background:#dcfce7;color:#166534}.status-not-inspected,.status-conflicted{background:#fef3c7;color:#92400e}.status-draft{background:#f1f5f9;color:#475569}
 .reasons{margin:0;padding-left:16px;color:#475569}.reasons li+li{margin-top:3px}.empty{padding:30px;text-align:center;color:var(--muted)}
+.related-overview{margin:20px 0}.related-overview h2{font-size:16px;margin:0 0 8px}.related-overview ol{margin:0;padding-left:22px}.related-overview li{padding:5px 0;font-size:13px}
 .repository-overview{margin:24px 0}.repository-overview h2{font-size:16px;margin:0 0 10px}.repo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
 .repo-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
 .repo-card:hover,.repo-card:focus{border-color:var(--accent);outline-color:var(--accent)}.repo-card strong{font-size:12px}.repo-card span{font-size:12px;color:var(--muted)}
@@ -357,6 +389,7 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
     <h2>Repositories</h2>
     <div class="repo-grid">${repositoryCards || '<p class="detail-note">No repository summary was available in this refresh.</p>'}</div>
   </section>
+  ${relatedMarkup}
   <section class="panel" aria-label="Pull request queue">
     <div class="toolbar">
       <input id="search" type="search" aria-label="Search pull requests" placeholder="Search repository, author or review reason">
