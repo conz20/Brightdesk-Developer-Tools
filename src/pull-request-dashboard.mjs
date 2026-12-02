@@ -232,7 +232,7 @@ function renderDetailPanel(item) {
     ? (details.securityFindings.length
       ? '<ul class="detail-list">' + details.securityFindings.slice(0, 20).map(finding => {
         const severity = finding.severity.charAt(0).toUpperCase() + finding.severity.slice(1).toLowerCase();
-        const state = finding.state + (finding.resolved ? ' · resolved' : ' · open');
+        const state = finding.resolved ? 'resolved' : finding.state;
         return '<li><strong>' + escapeHtml(severity + ' — ' + state) + '</strong></li>';
       }).join('') + '</ul>'
       : '<p class="detail-note">No open code-scanning alerts were reported.</p>')
