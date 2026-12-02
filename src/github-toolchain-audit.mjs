@@ -276,8 +276,8 @@ function findWorkspaceRoot(packagePath, packages) {
 
 function checkWorkflowPins(workflows, files, standards, checks, repository) {
   for (const [path, source] of workflows) {
-    const setupNodeBlocks = source.match(/^[ \t]*uses[ \t]*:[ \t]*actions\/setup-node@[^\s#]+/gm) ?? [];
-    const setupPythonBlocks = source.match(/^[ \t]*uses[ \t]*:[ \t]*actions\/setup-python@[^\s#]+/gm) ?? [];
+    const setupNodeBlocks = source.match(/^[ \t]*(?:-[ \t]*)?uses[ \t]*:[ \t]*actions\/setup-node@[^\s#]+/gm) ?? [];
+    const setupPythonBlocks = source.match(/^[ \t]*(?:-[ \t]*)?uses[ \t]*:[ \t]*actions\/setup-python@[^\s#]+/gm) ?? [];
     if (setupNodeBlocks.length) {
       const versions = [...source.matchAll(/^[ \t]*node-version[ \t]*:[ \t]*["']?([^\s"'#]+)/gm)].map(match => match[1]);
       const versionFiles = [...source.matchAll(/^[ \t]*node-version-file[ \t]*:[ \t]*["']?([^\s"'#]+)/gm)].map(match => match[1]);
