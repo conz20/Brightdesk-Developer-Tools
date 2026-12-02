@@ -50,11 +50,11 @@ Nested Electron projects are matched only to lockfiles in their own directory. A
 
 - `consistent`: every applicable check returned a matching pin.
 - `mismatch`: one or more explicit pins or resolved versions do not match the canonical stable baseline, or a required selector is missing.
-- `incomplete`: a source tree uses CMake or C/C++ without an actual native runner version record, or a workflow's toolchain version cannot be established.
+- `incomplete`: a source tree uses CMake or C/C++/Objective-C without an actual native runner version record, or a workflow's toolchain version cannot be established.
 - `unavailable`: GitHub access or a bounded read failed, the tree was truncated, or a required blob could not be validated.
 - `not-applicable`: no supported toolchain or workflow configuration was found in that repository.
 
-A repository with a CMake or C/C++ unknown result is not described as passing. A successful source inventory does not prove that a native compiler ran or that an application built.
+A repository with a CMake or C/C++/Objective-C unknown result is not described as passing. A successful source inventory does not prove that a native compiler ran or that an application built.
 
 ## Limits
 
