@@ -741,7 +741,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             "actual": "not executed by this read-only source audit",
         })
 
-    cpp_suffixes = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx"}
+    cpp_suffixes = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".m", ".mm"}
     if any(Path(relative).suffix.lower() in cpp_suffixes for relative in by_relative):
         checks.append({
             "id": "c-cpp-compiler",
