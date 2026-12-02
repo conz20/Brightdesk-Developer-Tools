@@ -50,7 +50,7 @@ function fixture(files = {}, extraPaths = []) {
     blobPayload(sha) {
       const source = blobs.get(sha);
       if (source === undefined) throw new Error('fixture blob missing');
-      return { encoding: 'base64', content: Buffer.from(source, 'utf8').toString('base64') };
+      return { encoding: 'base64', size: Buffer.byteLength(source, 'utf8'), content: Buffer.from(source, 'utf8').toString('base64') };
     }
   };
 }
@@ -279,6 +279,23 @@ test('rejects unsafe toolchain file symlinks and malformed blob identifiers', as
     run: second.run
   }).auditPortfolio();
   assert.deepEqual(secondReport.repositories[0].warnings, ['invalid-blob-sha']);
+});
+
+test('rejects a Git blob whose returned size differs from the tree entry', async () => {
+  const repository = 'conz20/Brightdesk-Assets';
+  const data = fixture({ '.python-version': '3.15.2\\n' }, ['tools/audit.py']);
+  const original = data.blobPayload;
+  data.blobPayload = sha => ({ ...original(sha), size: 0 });
+  const { run } = createRunner({ [repository]: data });
+  const report = await createGitHubToolchainAuditClient({
+    allowlistedRepositories: [repository],
+    standards,
+    run
+  }).auditPortfolio();
+
+  assert.equal(report.complete, false);
+  assert.equal(report.repositories[0].status, 'unavailable');
+  assert.deepEqual(report.repositories[0].warnings, ['blob-size-mismatch']);
 });
 
 test('rejects out-of-portfolio repositories and invalid standards before making requests', () => {
