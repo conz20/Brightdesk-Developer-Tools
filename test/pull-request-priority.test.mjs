@@ -121,7 +121,7 @@ test('ranks a live complete queue without writing history', async () => {
   });
 
   assert.equal(result.complete, true);
-  assert.equal(result.inspected, 1);
+  assert.equal(result.inspected, 2);
   assert.equal(result.ranked[0].status, 'ready-for-owner-review');
   assert.equal(result.ranked[0].effort, 'easy');
   assert.equal(inspections, 2);
