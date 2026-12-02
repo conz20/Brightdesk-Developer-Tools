@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "verifiedOn": "2026-12-02",
+  "policy": "latest-official-stable-non-prerelease",
+  "toolchains": {
+    "node": {
+      "version": "26.14.0",
+      "channel": "LTS",
+      "sourceUrl": "https://nodejs.org/en/blog/release/v26.14.0"
+    },
+    "rust": {
+      "version": "1.100.1",
+      "channel": "stable",
+      "sourceUrl": "https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/"
+    },
+    "electron": {
+      "version": "45.5.0",
+      "channel": "stable",
+      "bundledNodeVersion": "24.22.3",
+      "sourceUrl": "https://releases.electronjs.org/release/v45.5.0"
+    },
+    "electronBuilder": {
+      "version": "26.18.1",
+      "channel": "stable",
+      "sourceUrl": "https://github.com/electron-userland/electron-builder/releases/tag/v26.18.1"
+    },
+    "python": {
+      "version": "3.15.2",
+      "channel": "stable",
+      "sourceUrl": "https://www.python.org/downloads/release/python-3152/"
+    },
+    "ruby": {
+      "version": "4.0.10",
+      "channel": "stable",
+      "sourceUrl": "https://www.ruby-lang.org/en/news/2026/11/18/ruby-4-0-10-released/"
+    },
+    "swift": {
+      "version": "6.4.3",
+      "channel": "stable",
+      "sourceUrl": "https://forums.swift.org/t/announcing-swift-6-4-3/90941"
+    },
+    "cmake": {
+      "version": "4.5.1",
+      "channel": "stable",
+      "sourceUrl": "https://cmake.org/cmake/help/latest/release/4.5.html"
+    },
+    "cCpp": {
+      "versionPolicy": "runner-managed",
+      "channel": "native-compiler",
+      "note": "Use the compiler already supplied by the relevant native OS runner and record its exact version; do not install unrelated SDKs into every job."
+    }
+  }
+}
