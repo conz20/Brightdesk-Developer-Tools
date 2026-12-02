@@ -305,7 +305,10 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / "src" / "lib.rs").write_text("pub fn ready() -> bool { true }\\n", encoding="utf-8")
         (pages / "src" / "mod.rs").write_text("pub mod ready;\\n", encoding="utf-8")
 
-        files = [path for path in pages.rglob("*") if path.is_file()]
+        files = sorted(
+            (path for path in pages.rglob("*") if path.is_file()),
+            reverse=True,
+        )
         result = toolchain_evidence(pages, files)
         rust_checks = [item for item in result["checks"] if item["id"] == "rust-toolchain"]
 
