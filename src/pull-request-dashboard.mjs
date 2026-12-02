@@ -117,7 +117,7 @@ export function renderPullRequestDashboard(result, { generatedAt = new Date() } 
   const unavailableMarkup = unavailable.length
     ? '<ul>' + unavailable.map(entry => '<li>' + escapeHtml(entry.repository) + ' — ' + escapeHtml(entry.reason) + '</li>').join('') + '</ul>'
     : '';
-  const warning = result.complete ? '' : '<div class="warning" role="status"><strong>Portfolio refresh is incomplete.</strong><p>Only returned pull requests are listed. Missing repositories or uninspected pull requests are not treated as empty or passing.</p>' + unavailableMarkup + '</div>';
+  const warning = result.complete ? '' : '<div class="warning" role="status"><strong>Portfolio refresh is incomplete.</strong><p>Only returned pull requests are listed. Missing repositories or uninspected pull requests are not treated as passing or empty.</p>' + unavailableMarkup + '</div>';
   const emptyMessage = result.complete
     ? 'No open pull requests were returned by the approved repository queue.'
     : 'No pull requests were returned from the accessible repositories. The full portfolio was not checked.';
