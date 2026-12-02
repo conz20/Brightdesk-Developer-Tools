@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import tempfile
@@ -92,13 +93,14 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(result["fontCount"], 1)
         self.assertEqual(result["evidenceMissing"][0]["kind"], "font")
 
-        digest = "a" * 64
+        digest = hashlib.sha256(font.read_bytes()).hexdigest()
         sidecar = Path(str(font) + ".license")
         sidecar.write_text(
             "Source: https://example.invalid/font\n"
             "SPDX-License-Identifier: OFL-1.1\n"
             "SHA256: " + digest + "\n"
-            "Redistribution: allowed\n",
+            "Redistribution: allowed\n"
+            "Embedding: allowed\n",
             encoding="utf-8",
         )
         result = scan_asset_evidence(fonts, [font, sidecar])
@@ -114,12 +116,89 @@ class PortfolioAuditTests(unittest.TestCase):
                 "path": "font.ttf",
                 "source": "Original commissioned design",
                 "license": "OFL-1.1",
-                "sha256": "b" * 64,
+                "sha256": hashlib.sha256(font.read_bytes()).hexdigest(),
                 "redistributionAllowed": True,
+                "embeddingAllowed": True,
             }]
         }), encoding="utf-8")
         result = scan_asset_evidence(fonts, [font, manifest])
         self.assertEqual(result["evidenceMissing"], [])
+
+    def test_brightdesk_assets_nested_manifest_and_rights_record_are_validated(self) -> None:
+        assets = self.repo("Brightdesk-Assets")
+        image = assets / "assets" / "placeholders" / "image.svg"
+        image.parent.mkdir(parents=True)
+        image.write_text("<svg/>", encoding="utf-8")
+        rights = assets / "docs" / "rights" / "placeholder-rights.md"
+        rights.parent.mkdir(parents=True)
+        rights.write_text("Original artwork rights record\\n", encoding="utf-8")
+        manifest = assets / "assets" / "manifest.json"
+        manifest.write_text(json.dumps({
+            "schemaVersion": 1,
+            "assets": [{
+                "id": "placeholder-image",
+                "path": "assets/placeholders/image.svg",
+                "source": {
+                    "type": "generated",
+                    "creator": "Original Brightdesk artwork",
+                    "reference": "https://github.com/conz20/Brightdesk-Assets"
+                },
+                "rights": {
+                    "name": "Project-owner approval record",
+                    "evidencePath": "docs/rights/placeholder-rights.md",
+                    "evidenceSha256": hashlib.sha256(rights.read_bytes()).hexdigest(),
+                    "redistribution": "approved",
+                    "bundleAllowed": True,
+                    "attributionRequired": False
+                },
+                "sha256": hashlib.sha256(image.read_bytes()).hexdigest()
+            }]
+        }), encoding="utf-8")
+        files = [image, rights, manifest]
+        result = scan_asset_evidence(assets, files)
+        self.assertEqual(result["approvedAssetCount"], 1)
+        self.assertEqual(result["evidenceMissing"], [])
+        self.assertEqual(result["unregisteredAssets"], [])
+
+    def test_brightdesk_asset_manifest_rejects_changed_asset_or_rights_evidence(self) -> None:
+        assets = self.repo("Brightdesk-Assets")
+        image = assets / "assets" / "placeholders" / "image.svg"
+        image.parent.mkdir(parents=True)
+        image.write_text("<svg/>", encoding="utf-8")
+        rights = assets / "docs" / "rights" / "placeholder-rights.md"
+        rights.parent.mkdir(parents=True)
+        rights.write_text("Original artwork rights record\\n", encoding="utf-8")
+        manifest = assets / "assets" / "manifest.json"
+        manifest.write_text(json.dumps({
+            "assets": [{
+                "path": "assets/placeholders/image.svg",
+                "source": {"type": "generated", "creator": "Brightdesk", "reference": "https://github.com/conz20/Brightdesk-Assets"},
+                "rights": {
+                    "name": "Owner approval",
+                    "evidencePath": "docs/rights/placeholder-rights.md",
+                    "evidenceSha256": "0" * 64,
+                    "redistribution": "approved",
+                    "bundleAllowed": True
+                },
+                "sha256": hashlib.sha256(image.read_bytes()).hexdigest()
+            }]
+        }), encoding="utf-8")
+        result = scan_asset_evidence(assets, [image, rights, manifest])
+        self.assertEqual(result["approvedAssetCount"], 0)
+        self.assertEqual(result["evidenceMissing"][0]["path"], "assets/placeholders/image.svg")
+
+    def test_unregistered_mirrored_artwork_is_not_misreported_as_a_broken_licence_record(self) -> None:
+        assets = self.repo("Brightdesk-Assets")
+        mirror = assets / "assets" / "product-icons" / "pages.svg"
+        mirror.parent.mkdir(parents=True)
+        mirror.write_text("<svg/>", encoding="utf-8")
+        result = scan_asset_evidence(assets, [mirror])
+        self.assertEqual(result["evidenceMissing"], [])
+        self.assertEqual(result["unregisteredAssets"], [{
+            "path": "assets/product-icons/pages.svg",
+            "kind": "image-asset",
+            "status": "not-approved-for-bundling"
+        }])
 
     def test_api_contract_without_git_baseline_is_not_assumed_compatible(self) -> None:
         pages = self.repo("Brightdesk-Pages")
