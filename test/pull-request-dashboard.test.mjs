@@ -164,6 +164,38 @@ test('offers repository, author and age filters alongside review status and prio
 });
 
 
+test('renders only validated links for related pull requests and explains the shared evidence', () => {
+  const html = renderPullRequestDashboard({
+    complete: true,
+    inspected: 2,
+    relatedGroups: [{
+      pullRequests: [
+        { repository: 'conz20/Brightdesk-Pages', number: 12, url: 'https://github.com/conz20/Brightdesk-Pages/pull/12' },
+        { repository: 'conz20/Brightdesk-Sheets', number: 20, url: 'https://github.com/conz20/Brightdesk-Sheets/pull/20' }
+      ],
+      reasons: ['shared-files', 'shared-issue']
+    }],
+    ranked: [item()]
+  });
+
+  assert.match(html, /Potentially related changes/);
+  assert.match(html, /overlapping changed files/);
+  assert.match(html, /shared issue reference/);
+  assert.match(html, /Brightdesk-Sheets #20/);
+  assert.throws(() => renderPullRequestDashboard({
+    complete: true,
+    inspected: 1,
+    relatedGroups: [{
+      pullRequests: [
+        { repository: 'conz20/Brightdesk-Pages', number: 12, url: 'https://example.com/unsafe' },
+        { repository: 'conz20/Brightdesk-Sheets', number: 20, url: 'https://github.com/conz20/Brightdesk-Sheets/pull/20' }
+      ],
+      reasons: ['shared-files']
+    }],
+    ranked: [item()]
+  }), /invalid related pull-request reference/);
+});
+
 test('rejects detail filenames containing control characters', () => {
   const invalid = item({
     details: {
