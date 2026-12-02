@@ -55,7 +55,7 @@ test('rejects malformed issue records and invalid observation times', () => {
 test('suggests exact and highly similar titles across repositories', () => {
   const pairs = findPotentialDuplicateIssues([
     issue(),
-    issue({ repository: 'conz20/Brightdesk-Sheets', number: 8, title: 'Editor loses formatting after saving' }),
+    issue({ repository: 'conz20/Brightdesk-Sheets', number: 8, title: 'Editor loses formatting after save process' }),
     issue({ repository: 'conz20/Brightdesk-Decks', number: 9, title: 'Add export to PDF' })
   ]);
   assert.equal(pairs.length, 1);
@@ -75,7 +75,7 @@ test('does not suggest duplicates for closed issues or short generic titles', ()
 test('allows an explicit stricter threshold and validates its bounds', () => {
   const pair = [
     issue(),
-    issue({ repository: 'conz20/Brightdesk-Sheets', number: 2, title: 'Editor loses formatting after saving' })
+    issue({ repository: 'conz20/Brightdesk-Sheets', number: 2, title: 'Editor loses formatting after save process' })
   ];
   assert.deepEqual(findPotentialDuplicateIssues(pair, { threshold: 0.9 }), []);
   assert.throws(() => findPotentialDuplicateIssues(pair, { threshold: 0.4 }), /threshold/);
