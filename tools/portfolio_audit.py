@@ -321,9 +321,41 @@ def has_complete_asset_evidence(
             and asset_digest.lower() == digest.lower()
         )
 
-    # Generic manifest contract for a third-party asset or font.
+    # Brightdesk Fonts catalogue records use structured publisher/source and
+    # exact licence-file references. Their own verifier checks full licence
+    # text semantics; this portfolio scan additionally confirms that the
+    # declared source, rights flags, local licence file and binary hash agree.
     source_value = record.get("source") or record.get("sourceUrl") or record.get("origin")
     licence = record.get("license") or record.get("licence") or record.get("spdx")
+    if isinstance(source_value, dict) and isinstance(licence, dict):
+        source_complete = (
+            isinstance(source_value.get("name"), str) and bool(source_value["name"].strip())
+            and isinstance(source_value.get("url"), str) and source_value["url"].startswith("https://")
+            and isinstance(source_value.get("retrievedAt"), str) and bool(source_value["retrievedAt"].strip())
+        )
+        license_file = contained_evidence_file(repository, licence.get("textFile")) if repository else None
+        license_text = read_text(license_file, 2_000_000) if license_file else None
+        license_complete = (
+            isinstance(licence.get("spdxId"), str) and bool(licence["spdxId"].strip())
+            and isinstance(licence.get("licenseUrl"), str) and licence["licenseUrl"].startswith("https://")
+            and isinstance(licence.get("copyright"), str) and bool(licence["copyright"].strip())
+            and isinstance(licence.get("author"), str) and bool(licence["author"].strip())
+            and licence.get("redistributionAllowed") is True
+            and licence.get("embeddingAllowed") is True
+            and isinstance(licence.get("modificationAllowed"), bool)
+            and isinstance(licence.get("reservedFontName"), bool)
+            and isinstance(license_text, str) and bool(license_text.strip())
+        )
+        if not source_complete or not license_complete:
+            return False
+        if not isinstance(digest, str) or re.fullmatch(r"[a-fA-F0-9]{64}", digest) is None:
+            return False
+        if asset is None:
+            return True
+        actual = file_sha256(asset)
+        return bool(actual and actual.lower() == digest.lower())
+
+    # Generic manifest contract for other third-party assets.
     redistribution = record.get("redistributionAllowed", record.get("redistributable"))
     embedding = record.get("embeddingAllowed", True)
     if not (
