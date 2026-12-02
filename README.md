@@ -20,7 +20,7 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the current Node.js 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
 
-## Approved toolchain alignment — 2 December 2026
+## Approved toolchain alignment — 3 December 2026
 
 - The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.0, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 are still Alpha prereleases, so neither is used as a stable production target.
 - `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, both GitHub Actions workflows, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to Node.js 26.14.0.
