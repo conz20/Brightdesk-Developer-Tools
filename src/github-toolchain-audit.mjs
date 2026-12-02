@@ -136,6 +136,15 @@ function findNearestFile(fileMap, sourcePath, names) {
   return null;
 }
 
+function findNearestFiles(fileMap, sourcePath, names) {
+  for (const directory of parentDirectories(dirname(sourcePath))) {
+    const found = names.map(name => directory ? directory + '/' + name : name)
+      .filter(candidate => fileMap.has(candidate));
+    if (found.length) return found;
+  }
+  return [];
+}
+
 function addCheck(checks, repository, id, status, expected, actual, path = null) {
   checks.push({
     repository,
@@ -256,7 +265,10 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
       addCheck(checks, repository, name + '-declared',
         declared === expected ? 'pass' : 'mismatch', expected, declared, item.path);
 
-      const lockPath = findNearestFile(files, item.path, ['package-lock.json', 'npm-shrinkwrap.json']);
+      const manifestDirectory = dirname(item.path);
+      const lockCandidates = ['package-lock.json', 'npm-shrinkwrap.json']
+        .map(name => manifestDirectory ? manifestDirectory + '/' + name : name);
+      const lockPath = lockCandidates.find(candidate => files.has(candidate)) ?? null;
       if (!lockPath) {
         addCheck(checks, repository, name + '-resolved', 'unknown',
           expected, 'no matching package-lock.json or npm-shrinkwrap.json', item.path);
@@ -289,6 +301,30 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
     addCheck(checks, repository, 'rust-toolchain',
       channel === expected ? 'pass' : 'mismatch',
       expected, channel || 'toolchain pin missing', toolchainPath ?? path);
+  }
+
+  const nodeTargets = [
+    ...packages.filter(item => item.data).map(item => item.path),
+    ...nodeSources
+  ];
+  const checkedNodeSelectors = new Set();
+  for (const target of nodeTargets) {
+    const selectorPaths = findNearestFiles(files, target, ['.node-version', '.nvmrc']);
+    if (!selectorPaths.length) {
+      if (nodeSources.includes(target) && !packages.some(item => item.path === target)) {
+        addCheck(checks, repository, 'node-runtime-selector', 'mismatch',
+          standards.toolchains.node.version, 'no .node-version or .nvmrc selector found', target);
+      }
+      continue;
+    }
+    for (const selectorPath of selectorPaths) {
+      if (checkedNodeSelectors.has(selectorPath)) continue;
+      checkedNodeSelectors.add(selectorPath);
+      const actual = readVersion(files.get(selectorPath));
+      addCheck(checks, repository, 'node-runtime-selector',
+        actual === standards.toolchains.node.version ? 'pass' : 'mismatch',
+        standards.toolchains.node.version, actual || 'empty selector', selectorPath);
+    }
   }
 
   const selectors = [
