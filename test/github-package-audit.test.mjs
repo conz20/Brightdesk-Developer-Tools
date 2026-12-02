@@ -112,7 +112,7 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
 
 test('flags a repository Node engine pin that differs from the exact portfolio runtime', async () => {
   const repository = 'conz20/Brightdesk-Design-System';
-  const { run } = createRunner({ [repository]: buildRepoFixture({ nodeVersion: '26.14.0' }) });
+  const { run } = createRunner({ [repository]: buildRepoFixture({ nodeVersion: '24.22.3' }) });
   const report = await createGitHubPackageAuditClient({
     allowlistedRepositories: [repository], run
   }).auditPortfolio();
