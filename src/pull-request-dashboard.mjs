@@ -208,8 +208,10 @@ function renderDetailPanel(item) {
       '<li><code>' + escapeHtml(file.filename) + '</code><span class="detail-stat">'
       + escapeHtml(file.status) + ' · +' + file.additions + ' / −' + file.deletions + '</span></li>').join('') + '</ul>'
     : '<p class="detail-note">No changed-file entries were returned.</p>';
-  const filesNote = details.changedFilesTruncated || details.changedFiles.length > 40
-    ? '<p class="detail-note">Showing the first 40 of ' + details.changedFilesCount + ' changed files. Total changes: +' + details.totalAdditions + ' / −' + details.totalDeletions + ' lines.</p>' : '';
+  const filesNote = (details.changedFilesTruncated || details.changedFiles.length > 40
+    ? '<p class="detail-note">Showing the first 40 of ' + details.changedFilesCount + ' changed files.</p>'
+    : '')
+    + '<p class="detail-note">Total changes: +' + details.totalAdditions + ' / −' + details.totalDeletions + ' lines.</p>';
   const checks = details.evidenceInspected
     ? (details.checks.length
       ? '<ul class="detail-list">' + details.checks.slice(0, 30).map(check =>
