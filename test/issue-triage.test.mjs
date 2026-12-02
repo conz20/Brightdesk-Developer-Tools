@@ -88,3 +88,20 @@ test('never emits mutation instructions or changes the supplied records', () => 
   assert.deepEqual(records, before);
   assert.ok(suggestions.every(item => !('action' in item) && !('close' in item)));
 });
+
+test('rejects issue metadata outside the approved conz20 repository owner', () => {
+  assert.throws(
+    () => rankGitHubIssues([issue({
+      repository: 'outside-owner/other-repository',
+      url: 'https://github.com/outside-owner/other-repository/issues/1'
+    })]),
+    /invalid GitHub issue record/
+  );
+  assert.throws(
+    () => findPotentialDuplicateIssues([issue({
+      repository: 'outside-owner/other-repository',
+      url: 'https://github.com/outside-owner/other-repository/issues/1'
+    })]),
+    /invalid GitHub issue record/
+  );
+});
