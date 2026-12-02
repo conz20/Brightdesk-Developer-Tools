@@ -248,7 +248,7 @@ export async function rankPortfolioPullRequests({
     });
   const portfolioRepositories = (queue.repositories ?? []).map(entry => {
     if (!entry || typeof entry !== 'object'
-        || typeof entry.repository !== 'string' || !/^conz20\\/[A-Za-z0-9_.-]+$/.test(entry.repository)
+        || typeof entry.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(entry.repository)
         || typeof entry.complete !== 'boolean'
         || !Array.isArray(entry.pullRequests)) {
       throw new TypeError('portfolio queue contains an invalid repository summary.');
