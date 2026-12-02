@@ -5,7 +5,7 @@ const TOOLCHAIN_STANDARDS = JSON.parse(fs.readFileSync(
   'utf8'
 ));
 const EXPECTED_NODE_VERSION = TOOLCHAIN_STANDARDS.toolchains.node.version;
-if (typeof EXPECTED_NODE_VERSION !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(EXPECTED_NODE_VERSION)) {
+if (typeof EXPECTED_NODE_VERSION !== 'string' || !/^\d+\.\d+\.\d+$/.test(EXPECTED_NODE_VERSION)) {
   throw new TypeError('The canonical Node.js toolchain version is invalid.');
 }
 const FILES = new Set(['package.json','package-lock.json','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock','Cargo.toml','Cargo.lock']);
