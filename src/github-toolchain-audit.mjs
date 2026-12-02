@@ -83,14 +83,19 @@ function parseHttpResponse(stdout) {
   return { status, data };
 }
 
-function decodeBlob(content) {
-  if (typeof content !== 'string') throw new GitHubToolchainAuditError('invalid-blob-content');
+function decodeBlob(content, expectedSize) {
+  if (typeof content !== 'string' || !Number.isSafeInteger(expectedSize)
+      || expectedSize < 0 || expectedSize > 1024 * 1024) {
+    throw new GitHubToolchainAuditError('invalid-blob-content');
+  }
   const value = content.replace(/\s+/g, '');
+  if (value.length > 1_400_000) throw new GitHubToolchainAuditError('toolchain-file-size-limit');
   if (value.length % 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)) {
     throw new GitHubToolchainAuditError('invalid-base64');
   }
   const bytes = Buffer.from(value, 'base64');
   if (bytes.toString('base64') !== value) throw new GitHubToolchainAuditError('invalid-base64');
+  if (bytes.byteLength !== expectedSize) throw new GitHubToolchainAuditError('blob-size-mismatch');
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
@@ -509,7 +514,10 @@ export function createGitHubToolchainAuditClient({
           const index = cursor++;
           const entry = relevant[index];
           const blob = await request(repository, '/repos/' + repository + '/git/blobs/' + entry.sha);
-          filesArray[index] = [entry.path, decodeBlob(blob.content)];
+          if (!Number.isSafeInteger(blob.size) || blob.size !== entry.size) {
+            throw new GitHubToolchainAuditError('blob-size-mismatch');
+          }
+          filesArray[index] = [entry.path, decodeBlob(blob.content, entry.size)];
         }
       }));
       const files = new Map(filesArray);
