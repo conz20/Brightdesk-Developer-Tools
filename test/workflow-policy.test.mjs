@@ -12,9 +12,9 @@ test('quality workflow checks the CLI on GitHub-hosted Windows macOS and Linux r
   assert.doesNotMatch(workflow, /self-hosted/);
 });
 
-test('quality workflow pins the current stable Node.js LTS runtime', () => {
-  assert.match(workflow, /name: Set up Node\.js 26\.14\.0/);
-  assert.match(workflow, /node-version:\s*26\.14\.0/);
+test('quality workflow pins the approved Brightdesk Node.js runtime', () => {
+  assert.match(workflow, /name: Set up Node\.js 24\.22\.2/);
+  assert.match(workflow, /node-version:\s*24\.22\.2/);
 });
 test('quality workflow pins current verified GitHub Actions releases', () => {
   assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
@@ -31,4 +31,14 @@ test('all GitHub Actions workflows retain read-only repository permissions', () 
 
 test('the Python audit regression suite is run on a GitHub-hosted Linux worker', () => {
   assert.match(workflow, /portfolio-audit-tests:[\s\S]*?runs-on:\s*ubuntu-latest[\s\S]*?python3 -m unittest discover/);
+});
+
+test('repository runtime files and lock metadata match the approved Node.js pin', () => {
+  const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert.equal(manifest.engines.node, '24.22.2');
+  assert.equal(lock.packages[''].engines.node, '24.22.2');
+  assert.equal(fs.readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '24.22.2');
+  assert.equal(fs.readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '24.22.2');
+  assert.equal(fs.readFileSync(new URL('../.npmrc', import.meta.url), 'utf8').trim(), 'engine-strict=true');
 });
