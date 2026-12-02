@@ -21,7 +21,7 @@ def load_toolchain_standards() -> dict[str, Any]:
     data = json.loads(TOOLCHAIN_STANDARDS_PATH.read_text(encoding="utf-8"))
     required = {"node", "rust", "electron", "electronBuilder", "python", "ruby", "swift", "cmake", "cCpp"}
     toolchains = data.get("toolchains") if isinstance(data, dict) else None
-    if data.get("schemaVersion") != 1 or not isinstance(toolchains, dict) or not required.issubset(toolchains):
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(toolchains, dict) or not required.issubset(toolchains):
         raise ValueError("The canonical toolchain standards file is invalid.")
     for name in required - {"cCpp"}:
         record = toolchains[name]
