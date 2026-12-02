@@ -28,7 +28,7 @@ function usage() {
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
-    'The prs command requires the GitHub CLI to be installed and authenticated.'
+    'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
