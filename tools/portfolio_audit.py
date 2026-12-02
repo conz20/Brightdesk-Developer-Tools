@@ -13,6 +13,26 @@ from pathlib import Path
 from typing import Any
 
 OWNER = "conz20"
+
+TOOLCHAIN_STANDARDS_PATH = Path(__file__).resolve().parents[1] / "config" / "toolchain-standards.json"
+
+
+def load_toolchain_standards() -> dict[str, Any]:
+    data = json.loads(TOOLCHAIN_STANDARDS_PATH.read_text(encoding="utf-8"))
+    required = {"node", "rust", "electron", "electronBuilder", "python", "ruby", "swift", "cmake", "cCpp"}
+    toolchains = data.get("toolchains") if isinstance(data, dict) else None
+    if data.get("schemaVersion") != 1 or not isinstance(toolchains, dict) or not required.issubset(toolchains):
+        raise ValueError("The canonical toolchain standards file is invalid.")
+    for name in required - {"cCpp"}:
+        record = toolchains[name]
+        if not isinstance(record, dict) or not isinstance(record.get("version"), str) or not record["version"]:
+            raise ValueError("The canonical toolchain version is missing: " + name)
+        if record.get("channel") not in {"LTS", "stable"}:
+            raise ValueError("The canonical toolchain must use a stable channel: " + name)
+    return data
+
+
+TOOLCHAIN_STANDARDS = load_toolchain_standards()
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "vendor", "dist", "build", "target",
     "coverage", ".venv", "venv", "__pycache__", ".next", ".cache", "release",
@@ -521,7 +541,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             checks.append({"id": "package-json", "status": "unknown", "expected": "valid JSON", "actual": "invalid JSON"})
     engines = package.get("engines", {}) if isinstance(package.get("engines"), dict) else {}
     node_declared = bool(package_text)
-    node_expected = "26.14.0"
+    node_expected = TOOLCHAIN_STANDARDS["toolchains"]["node"]["version"]
     if node_declared:
         actual = engines.get("node")
         status = "pass" if actual == node_expected else "mismatch"
@@ -562,7 +582,8 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                     and isinstance(package.get(section, {}).get(name), str)), None)
         for name in ("electron", "electron-builder")
     }
-    for name, expected in (("electron", "45.5.0"), ("electron-builder", "26.18.1")):
+    for name, standard_key in (("electron", "electron"), ("electron-builder", "electronBuilder")):
+        expected = TOOLCHAIN_STANDARDS["toolchains"][standard_key]["version"]
         if declared[name] is not None:
             actual = declared[name]
             checks.append({
@@ -608,8 +629,8 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
         for _, manifest, actual in nearest:
             checks.append({
                 "id": "rust-toolchain",
-                "status": "pass" if actual == "1.100.1" else "mismatch",
-                "expected": "1.100.1",
+                "status": "pass" if actual == TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"] else "mismatch",
+                "expected": TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"],
                 "actual": actual + " (" + manifest + ")",
             })
 
@@ -628,6 +649,62 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             "status": "pass" if actual == node_expected else "mismatch",
             "expected": node_expected,
             "actual": actual + " (" + relative + ")",
+        })
+
+
+    runtime_specs = (
+        ("python", {".py"}, (".python-version",), "Python"),
+        ("ruby", {".rb"}, (".ruby-version",), "Ruby"),
+        ("swift", {".swift"}, (".swift-version",), "Swift"),
+    )
+    for standard_key, suffixes, pin_names, label in runtime_specs:
+        source_files = [
+            relative for relative in by_relative
+            if Path(relative).suffix.lower() in suffixes
+            or (standard_key == "ruby" and (Path(relative).name == "Gemfile" or Path(relative).name.endswith(".gemspec")))
+            or (standard_key == "swift" and Path(relative).name == "Package.swift")
+        ]
+        if not source_files:
+            continue
+        expected = TOOLCHAIN_STANDARDS["toolchains"][standard_key]["version"]
+        selected_pins: set[str] = set()
+        for source in source_files:
+            parts = Path(source).parts[:-1]
+            selected = next((
+                (Path(*parts[:depth]) / pin_names[0]).as_posix() if depth else pin_names[0]
+                for depth in range(len(parts), -1, -1)
+                if ((Path(*parts[:depth]) / pin_names[0]).as_posix() if depth else pin_names[0]) in by_relative
+            ), None)
+            selected_pins.add(selected or "<missing>")
+        for selected in sorted(selected_pins):
+            raw = read_text(repository / selected, 256) if selected != "<missing>" else None
+            actual = raw.strip() if raw is not None else "version pin missing"
+            checks.append({
+                "id": standard_key + "-version",
+                "status": "pass" if actual.removeprefix("v") == expected else "mismatch",
+                "expected": expected,
+                "actual": actual + ("" if selected == "<missing>" else " (" + selected + ")"),
+            })
+
+    cmake_present = any(
+        Path(relative).name == "CMakeLists.txt" or Path(relative).suffix.lower() == ".cmake"
+        for relative in by_relative
+    )
+    if cmake_present:
+        checks.append({
+            "id": "cmake-runner-version",
+            "status": "unknown",
+            "expected": TOOLCHAIN_STANDARDS["toolchains"]["cmake"]["version"] + " on native CI runners",
+            "actual": "not executed by this read-only source audit",
+        })
+
+    cpp_suffixes = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx"}
+    if any(Path(relative).suffix.lower() in cpp_suffixes for relative in by_relative):
+        checks.append({
+            "id": "c-cpp-compiler",
+            "status": "unknown",
+            "expected": "native runner compiler version recorded per OS",
+            "actual": TOOLCHAIN_STANDARDS["toolchains"]["cCpp"]["note"],
         })
 
     mismatches = sum(item["status"] == "mismatch" for item in checks)
