@@ -1,5 +1,5 @@
 const OWNER = 'conz20';
-const EXPECTED_NODE_VERSION = '26.14.0';
+const EXPECTED_NODE_VERSION = '24.22.2';
 const FILES = new Set(['package.json','package-lock.json','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock','Cargo.toml','Cargo.lock']);
 const IGNORED = new Set(['.git','node_modules','vendor','target','dist','build','coverage','.next']);
 
