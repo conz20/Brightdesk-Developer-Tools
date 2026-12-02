@@ -634,10 +634,12 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                 "actual": actual + " (" + manifest + ")",
             })
 
-    rust_sources = [
+    # Sort source paths so one component's representative file is stable
+    # across filesystem enumeration order and operating systems.
+    rust_sources = sorted(
         relative for relative in by_relative
         if Path(relative).suffix.lower() == ".rs"
-    ]
+    )
     checked_rust_components: set[str] = set()
     for source in rust_sources:
         source_parts = Path(source).parts[:-1]
