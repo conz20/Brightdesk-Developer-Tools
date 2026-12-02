@@ -334,23 +334,3 @@ test('rejects code-scanning findings with an unknown severity label', async () =
     /code-scanning evidence is incomplete/
   );
 });
-
-test('returns only safe size counts and repository-qualified Brightdesk issue references', async () => {
-  const clients = createClients({
-    getPullRequest: async () => detail({
-      body: 'Fixes conz20/Brightdesk-Engine#21 and see conz20/Other#99',
-      changed_files: 2,
-      additions: 18,
-      deletions: 4
-    })
-  });
-  const reader = createPullRequestEvidenceReader(clients);
-  const evidence = await reader.inspect(queueItem);
-
-  assert.equal(evidence.changedFiles, 2);
-  assert.equal(evidence.additions, 18);
-  assert.equal(evidence.deletions, 4);
-  assert.deepEqual(evidence.linkedIssues, ['conz20/Brightdesk-Engine#21']);
-  assert.equal(Object.hasOwn(evidence, 'body'), false);
-  assert.equal(JSON.stringify(evidence).includes('Fixes conz20'), false);
-});

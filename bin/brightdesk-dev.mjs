@@ -2,7 +2,8 @@
 import { inspectProject } from '../src/doctor.mjs';
 import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
-import { createBrightdeskDashboardHistoryStore } from '../src/brightdesk-dashboard-history.mjs';
+import { createBrightdeskDashboardHistoryStore, loadBrightdeskRepositoryAllowlist } from '../src/brightdesk-dashboard-history.mjs';
+import { createGitHubPackageAuditClient, formatPackageAuditMarkdown } from '../src/github-package-audit.mjs';
 import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
 import { loadDashboardHistoryView } from '../src/dashboard-history-view.mjs';
 import { runGitHubCli } from '../src/github-cli-request.mjs';
@@ -12,6 +13,7 @@ import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mj
 import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
 import { rankPortfolioPullRequests, formatPullRequestPriorityReport } from '../src/pull-request-priority.mjs';
 import { renderPullRequestDashboard } from '../src/pull-request-dashboard.mjs';
+import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
 
 function usage() {
   return [
@@ -25,12 +27,16 @@ function usage() {
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
     '  brightdesk-dev prs [--json] --rank',
     '  brightdesk-dev prs --dashboard > brightdesk-pr-dashboard.html',
+    '  brightdesk-dev packages [--json] [--markdown]',
     '  brightdesk-dev auth-check [--json]',
+    '  brightdesk-dev portfolio-check [--json]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
+    'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
+    'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the current approved inventory. It is read-only.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
@@ -76,6 +82,36 @@ function renderText(report) {
 const args = process.argv.slice(2);
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
+} else if (args[0] === 'packages') {
+  const options = args.slice(1);
+  const allowed = new Set(['--json', '--markdown']);
+  const valid = options.every(option => allowed.has(option))
+    && new Set(options).size === options.length;
+  const json = options.includes('--json');
+  if (!valid || (json && options.includes('--markdown'))) {
+    console.error('Use packages with either --json or --markdown. The default output is readable Markdown.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const inventory = loadBrightdeskRepositoryAllowlist();
+      const allowlistedRepositories = inventory.repositories.map(item => item.fullName);
+      const repositoryRoles = Object.fromEntries(
+        inventory.repositories.map(item => [item.fullName, item.role])
+      );
+      const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
+      const report = await createGitHubPackageAuditClient({
+        allowlistedRepositories,
+        repositoryRoles,
+        run: githubRun
+      }).auditPortfolio();
+      console.log(json ? JSON.stringify(report, null, 2) : formatPackageAuditMarkdown(report));
+      if (!report.complete) process.exitCode = 1;
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
   const allowed = new Set([
@@ -95,7 +131,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
   if (!valid || (dashboardMode && json) || historyModeCount > 1 || cacheModeCount > 1
       || (historyModeCount > 0 && cacheModeCount > 0)) {
-    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history, --refresh-history or --rank. --json may be combined with any mode.');
+    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history, --refresh-history or --rank. --json may be combined with any mode except --dashboard.');
     console.error(usage());
     process.exitCode = 2;
   } else {
@@ -232,6 +268,49 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         }
         if (!result.complete) process.exitCode = 1;
       }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
+} else if (args[0] === 'portfolio-check') {
+  const options = args.slice(1);
+  const valid = options.every(option => option === '--json')
+    && new Set(options).size === options.length;
+  if (!valid) {
+    console.error('Use portfolio-check with only the optional --json flag.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const result = await checkBrightdeskPortfolio({
+        inventory: loadBrightdeskRepositoryAllowlist(),
+        run: runGitHubCli
+      });
+      if (options.includes('--json')) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        const lines = [
+          'Brightdesk live portfolio integrity check',
+          'Identity: ' + (result.identity ?? 'not verified'),
+          'Status: ' + result.status,
+          'Approved repositories: ' + result.expectedCount,
+          'Connected repositories: ' + result.connectedCount,
+          ''
+        ];
+        for (const item of result.repositories) {
+          lines.push(item.repository + ' — ' + item.status);
+        }
+        if (result.issues.length) {
+          lines.push('', 'Portfolio differences:');
+          for (const item of result.issues) {
+            lines.push('- ' + item.type + (item.repository ? ': ' + item.repository : ''));
+          }
+        }
+        if (result.message) lines.push('', result.message);
+        console.log(lines.join('\n'));
+      }
+      if (!result.complete) process.exitCode = 1;
     } catch (error) {
       console.error(error.message);
       process.exitCode = 1;

@@ -18,14 +18,30 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Latest feature-branch quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2, including syntax and JSON doctor-output verification. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
-The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the pinned Node.js 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
+The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on the owner's Mac or laptop being online. It uses the pinned Node.js 24.22.2 LTS runtime, read-only repository permissions and a 15-minute job limit.
 
-## Current toolchain update — 2 December 2026
+## Approved toolchain alignment — 2 December 2026
 
-- Upgraded the Developer Tools runtime pin from Node.js 24.22.2 to **Node.js 26.14.0 LTS**, the latest stable LTS release at the time of this update. Node.js 27 remains alpha and is not used.
-- Updated `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, the doctor regression fixtures and the GitHub-hosted quality workflow together.
-- The workflow continues to use the latest verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, pinned to their immutable commit SHAs.
-- Historical quality runs that used Node.js 24.22.2 remain recorded as historical evidence; they are not presented as tests of the new runtime.
+- The owner-approved Brightdesk runtime remains **Node.js 24.22.2**. The earlier 26.14.0 change on this feature branch was a project-standard mismatch and has been corrected.
+- `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, the GitHub-hosted quality workflow, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to 24.22.2.
+- The workflow continues to use the verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, pinned to their immutable commit SHAs.
+- Exact corrected implementation head `8ab0de106f0a417e36cceb4104936228c8bb0c77` passed quality run [46795500485](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/46795500485): macOS 203/203, Ubuntu 203/203, Windows 202 passed with 1 symlink-capability skip, and Python audit 27/27. This is Developer Tools verification, not evidence that Brightdesk customer apps or installers passed on all platforms.
+
+## Portfolio inventory tools
+
+- `brightdesk-dev packages` reads dependency manifests and committed lockfiles from the approved 29-repository Brightdesk inventory through GitHub API GET requests. It separates direct declarations from resolved package versions, reports unsupported lock formats and incomplete evidence, and never clones repositories, installs packages, executes project scripts or modifies repositories.
+- `python3 tools/language_inventory.py` scans local Brightdesk checkouts using the same checked-in allowlist. It reports real source-file language coverage and missing local checkouts separately, excludes generated/dependency folders and does not contact GitHub or execute project code. Use `--json` for machine-readable output and `--strict` to fail when any approved checkout is missing.
+- The language inventory tests run in the GitHub-hosted quality workflow alongside the Node.js regression suite.
+- The package audit compares declared Node.js engine pins against the repository's current exact toolchain target, Node.js 24.22.2. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
+
+- `python3 tools/portfolio_audit.py --root /path/to/brightdesk-checkouts` runs the local read-only security, licence, asset/font, API-contract and release-evidence audit across every checkout in the approved allowlist. Use `--json` for structured output and `--strict` to fail on missing local repositories, high-confidence secret-pattern hits or missing licence/provenance evidence or toolchain pin mismatches.
+- Secret findings report only the repository path, line and finding type; secret values are never printed. The scanner uses high-confidence patterns and is not a complete full-history secret scanner.
+- Asset/font auditing understands the checked-in Brightdesk Assets manifest (source creator/reference, rights-record path and SHA-256, explicit redistribution approval, bundle permission and the binary SHA-256) and the Brightdesk Fonts catalogue (source URL/date, SPDX ID, exact licence file, redistribution and embedding permissions, and per-file SHA-256). Registered records are checked against the actual local files. Other media files are reported separately as unregistered and not approved for bundling; their presence in a repository is not treated as licence approval.
+- API checks compare contract-file paths against a local Git base ref (default `main`). They validate the supplied Git ref, run a bounded read-only `git diff`, disable external diff and text-conversion helpers, and flag files needing human compatibility review; they do not claim semantic compatibility.
+- Release checks report README/licence/test/CI/release evidence and operating-system labels found in workflow files. Static labels are not successful native builds: the report always sets `nativeBuildsVerified` to false unless a separate verified platform-run evidence feature is added.
+- The same audit compares declared Node.js 24.22.2 pins, Electron 45.2.1 and electron-builder 26.18.0 when declared, resolved npm lockfile versions, Rust 1.99.1 when Cargo projects are present, and `actions/setup-node` workflow pins. It reports exact mismatches without changing dependency files.
+- The Developer Tools Node.js quality suite now runs on GitHub-hosted Windows, macOS and Linux runners. Python audit regression tests run in a separate Ubuntu job. This verifies the Developer Tools CLI on those systems; it does not prove the ten product applications build successfully on all platforms.
+- The audit scans only allowlisted local checkouts, ignores generated/dependency folders and symlinks, does not install or execute project code, and never writes to any inspected repository.
 
 ## Implemented foundation
 
@@ -34,8 +50,9 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - Supports human-readable output and structured JSON output for automation.
 - Detects malformed manifests, missing required lockfiles, conflicting npm/pnpm/yarn lockfiles and missing Rust toolchain pins when a Cargo project is present.
 - `test/doctor.test.mjs` contains seven regression tests for valid projects, Node version mismatch, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
-- `src/pull-request-priority.mjs` ranks current, already-classified PR evidence deterministically for human attention, with explicit reasons for security findings, stale open PRs, requested changes and unresolved review conversations. It estimates effort only when complete changed-file/line-count evidence is supplied, groups PRs only on explicit shared issue references or meaningful shared-file overlap, and never changes the underlying readiness classification or authorizes merging. `brightdesk-dev prs --rank` runs a live read-only evidence refresh and prints the ranked queue. When a portfolio refresh is incomplete, known PRs remain visible as not-inspected and inaccessible repositories are identified; missing repositories are never treated as empty or passing.
-- `src/pull-request-status.mjs` classifies already-fetched evidence. It requires the current PR head, check results, review evidence, repository approval-policy result, unresolved-conversation count and security-finding data. Unknown or incomplete evidence is never treated as a pass or as approval.
+- `src/pull-request-status.mjs` classifies already-fetched evidence. It requires the current PR head, check results, review evidence, repository approval-policy result, unresolved-conversation count and code-scanning alert data. Unknown or incomplete evidence is never treated as a pass or as approval.
+- `src/pull-request-priority.mjs` ranks already-classified PR evidence deterministically for human attention, explaining security findings, stale PRs, requested changes and unresolved review conversations. It estimates effort only with complete change-size evidence, groups only on explicit shared issue references or meaningful file overlap, and never changes readiness or authorises merging. On an incomplete portfolio refresh, known PRs remain visible as `not-inspected` and unavailable repositories are identified.
+- `src/pull-request-dashboard.mjs` renders a self-contained local HTML summary with search and status/priority filters. It escapes untrusted values, restricts links to canonical GitHub PR URLs, uses a content-security policy and has no external assets or remote browser requests.
 - The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
 - `createGitHubDashboardHistoryStore(...)` validates, loads and appends approved history records. Reads validate schema and repository/PR identity; writes suppress unchanged refreshes, retain bounded snapshots and use the current GitHub blob SHA.
@@ -49,6 +66,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - `src/github-review-rest.mjs` provides fixed, allowlisted GET readers for PR details, reviews, check runs, combined commit statuses, active branch rules, classic branch protection and PR-filtered code-scanning alerts. It validates and paginates responses, maps rate limits and access failures to safe errors, and exposes no write method.
 - `src/pull-request-evidence.mjs` combines those REST reads with review-thread counts for the exact current PR head. It strips PR bodies, review bodies and alert details from its returned evidence; normalizes only the fields used by the deterministic classifier; checks required review counts and status contexts; and fails closed for unsupported rules or incomplete sources.
 - `src/github-rate-limit.mjs` wraps the queue, REST, GraphQL and GitHub Contents calls with one per-command rate-limit circuit breaker. It honours primary/secondary rate-limit reset/retry times, detects GraphQL `rateLimit.remaining/resetAt`, pauses further requests and returns a safe retry time without exposing raw error details.
+- `src/portfolio-integrity.mjs` compares the current owner-approved inventory with GitHub's live owner repository list. It validates account identity, repository presence, visibility, archive state and default branch, and fails closed when the response is incomplete or malformed. The CLI exposes this as `brightdesk-dev portfolio-check` for an explicit read-only portfolio acceptance check.
 
 
 ## Current repository portfolio
@@ -82,8 +100,10 @@ node bin/brightdesk-dev.mjs prs --clear-cache
 node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
-node bin/brightdesk-dev.mjs prs --rank
-node bin/brightdesk-dev.mjs prs --dashboard > brightdesk-pr-dashboard.html
+node bin/brightdesk-dev.mjs packages
+python3 tools/language_inventory.py
+node bin/brightdesk-dev.mjs portfolio-check
+node bin/brightdesk-dev.mjs portfolio-check --json
 ~~~
 
 To inspect another project:
@@ -97,6 +117,8 @@ The JSON doctor report includes the inspected path, operating system, actual and
 
 `brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
 
+`brightdesk-dev portfolio-check` independently reconciles the live owner inventory against the checked-in allowlist. It verifies the authenticated owner, all Brightdesk repository names, expected public/private visibility, unarchived status and the `main` default branch. It reports missing and unexpected Brightdesk repositories and configuration drift without changing GitHub. It uses two fixed GET requests and never returns credentials or raw API errors. This is the live connection/inventory acceptance check; it is separate from the PR access smoke test.
+
 ### Disposable local pull-request cache
 
 - `brightdesk-dev prs --cache` fetches the live allowlisted PR queue and saves it locally only when the complete portfolio refresh succeeds.
@@ -107,12 +129,19 @@ The JSON doctor report includes the inspected path, operating system, actual and
 - Cache reads open the file with `O_NOFOLLOW` where supported and compare the opened file's device, inode, type and size with the earlier metadata check before parsing. A regression test simulates a symlink swap between those steps.
 - An incomplete queue is never saved. A corrupt cache is reported as invalid instead of being treated as an empty portfolio.
 
+### Deterministic ranking and local HTML dashboard
+
+- `brightdesk-dev prs --rank` reads current PR evidence and prints a deterministic human-review priority list. It does not approve, merge or modify pull requests.
+- `brightdesk-dev prs --rank --json` returns the same ranking as structured JSON.
+- `brightdesk-dev prs --dashboard` prints a self-contained HTML review snapshot. Save it with shell redirection, for example `brightdesk-dev prs --dashboard > brightdesk-pr-dashboard.html`.
+- When the portfolio refresh is incomplete, known pull requests remain visible as `not-inspected` and inaccessible repositories are named. Missing repositories are never treated as empty or passing.
+
 
 ## Pull-request review dashboard
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer and shared rate-limit circuit breaker are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from private GitHub storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. Both history paths are covered by tests, but live authenticated `gh` reads/writes have not yet been performed. No live PR history records have been saved. The disposable local queue cache is implemented and tested. Remaining work is the accessible local portfolio/repository/detail interface and live/cross-platform authentication smoke tests.
+The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer, shared rate-limit circuit breaker and disposable local queue cache are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from private GitHub storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect current PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. The deterministic priority command (`--rank`) and self-contained local HTML dashboard (`--dashboard`) are also implemented. Ranking keeps known PRs visible as `not-inspected` when a portfolio refresh is incomplete and identifies repositories that could not be checked. The HTML output is a local review aid, not the full interactive detail interface. Live authenticated `gh` reads/writes have not yet been performed, and no live PR history records have been saved. Remaining work is the accessible local portfolio/repository/detail interface and live/cross-platform authentication acceptance.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
@@ -120,8 +149,8 @@ The dashboard is a local, operator-only engineering tool for reviewing Brightdes
 
 - A portfolio-wide queue of open pull requests, grouped and filterable by repository, age, author, draft state, review state, CI state and attention needed.
 - A repository view showing each open pull request and its current head commit.
-- A pull-request detail view showing the description, changed-file summary, checks, reviews, review decision, unresolved conversations, merge-conflict state and available security findings.
-- Clear indicators for stale approvals, requested changes, unresolved critical/high findings, failing checks, conflicts, checks still running, checks not run, cancelled checks and skipped checks.
+- A pull-request detail view showing the description, changed-file summary, checks, reviews, review decision, unresolved conversations, merge-conflict state and available code-scanning alerts.
+- Clear indicators for stale approvals, requested changes, unresolved critical/high code-scanning alerts, failing checks, conflicts, checks still running, checks not run, cancelled checks and skipped checks.
 - Optional ingestion of CodeRabbit or other review-app findings only when they are already available through the authorised GitHub connection. Such tools must not be required for the dashboard to function.
 - A transparent, deterministic status explanation for every pull request. Show the evidence behind every status; do not hide uncertainty behind a single unexplained quality score.
 - Explicit separation of drafts, needs-work, conflicted, not-inspected, checking, CI-not-run, waiting-for-review, reviewable and ready-for-owner-review states. A cancelled or skipped check is never evidence of a pass. A stale approval never approves a newer head commit.

@@ -3,12 +3,6 @@ const RESOLVED_ALERT_STATES = new Set(['fixed', 'dismissed', 'closed']);
 const UNSUPPORTED_REVIEW_RULES = new Set(['workflows', 'required_deployments', 'code_scanning']);
 const KNOWN_SECURITY_SEVERITIES = new Set(['critical', 'high', 'medium', 'low', 'error', 'warning', 'note']);
 
-function extractLinkedBrightdeskIssues(body) {
-  if (typeof body !== 'string' || body.length === 0) return [];
-  const matches = body.match(/conz20\/Brightdesk-[A-Za-z0-9_.-]+#[1-9][0-9]*/g) ?? [];
-  return [...new Set(matches)];
-}
-
 function requireRecord(value, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new Error(label + ' is incomplete.');
@@ -317,10 +311,6 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
       headSha,
       draft,
       mergeable,
-      ...(Number.isSafeInteger(detail.changed_files) && detail.changed_files >= 0 ? { changedFiles: detail.changed_files } : {}),
-      ...(Number.isSafeInteger(detail.additions) && detail.additions >= 0 ? { additions: detail.additions } : {}),
-      ...(Number.isSafeInteger(detail.deletions) && detail.deletions >= 0 ? { deletions: detail.deletions } : {}),
-      linkedIssues: extractLinkedBrightdeskIssues(detail.body),
       checks,
       reviews: normalizedReviews,
       approvalRequirementSatisfied: policySatisfied,
