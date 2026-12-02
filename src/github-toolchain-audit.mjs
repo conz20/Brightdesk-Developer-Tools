@@ -16,7 +16,7 @@ const SOURCE_SUFFIXES = Object.freeze({
   cpp: new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx', '.m', '.mm'])
 });
 const SHA = /^[a-f0-9]{40}$/i;
-const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
 export class GitHubToolchainAuditError extends Error {
   constructor(kind) {
