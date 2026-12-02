@@ -42,6 +42,9 @@ function validateDetails(details) {
       || typeof details.evidenceInspected !== 'boolean'
       || !Array.isArray(details.changedFiles) || details.changedFiles.length > 100
       || typeof details.changedFilesTruncated !== 'boolean'
+      || !Number.isSafeInteger(details.changedFilesCount) || details.changedFilesCount < details.changedFiles.length
+      || !Number.isSafeInteger(details.totalAdditions) || details.totalAdditions < 0
+      || !Number.isSafeInteger(details.totalDeletions) || details.totalDeletions < 0
       || !Array.isArray(details.checks) || details.checks.length > 100
       || typeof details.checksTruncated !== 'boolean'
       || !Array.isArray(details.reviews) || details.reviews.length > 100
@@ -205,7 +208,7 @@ function renderDetailPanel(item) {
       + escapeHtml(file.status) + ' · +' + file.additions + ' / −' + file.deletions + '</span></li>').join('') + '</ul>'
     : '<p class="detail-note">No changed-file entries were returned.</p>';
   const filesNote = details.changedFilesTruncated || details.changedFiles.length > 40
-    ? '<p class="detail-note">Showing the first 40 changed files. The full returned list was larger.</p>' : '';
+    ? '<p class="detail-note">Showing the first 40 of ' + details.changedFilesCount + ' changed files. Total changes: +' + details.totalAdditions + ' / −' + details.totalDeletions + ' lines.</p>' : '';
   const checks = details.evidenceInspected
     ? (details.checks.length
       ? '<ul class="detail-list">' + details.checks.slice(0, 30).map(check =>
