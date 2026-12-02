@@ -5,6 +5,7 @@ import {
   createBrightdeskGitHubReviewThreadReader,
   createBrightdeskGitHubReviewRestClient,
   createBrightdeskPullRequestEvidenceReader,
+  createBrightdeskGitHubActionsAuditClient,
   loadBrightdeskGitHubRepositoryNames
 } from '../src/brightdesk-github.mjs';
 import { GitHubReadError } from '../src/github-readonly.mjs';
@@ -177,4 +178,30 @@ test('connects the current-head evidence inspector to the approved GitHub reader
   assert.equal(result.headSha, 'a'.repeat(40));
   assert.equal(result.mergeable, false);
   assert.equal(Object.hasOwn(result, 'checks'), false);
+});
+
+
+test('connects Actions health reads to the checked-in Brightdesk portfolio allowlist', async () => {
+  const { run, calls } = fakeRunner([
+    { stdout: httpResponse({ total_count: 0, workflow_runs: [] }) }
+  ]);
+  const client = createBrightdeskGitHubActionsAuditClient({ run });
+  const result = await client.inspectRepository('conz20/Brightdesk-Pages');
+
+  assert.equal(result.repository, 'conz20/Brightdesk-Pages');
+  assert.equal(result.status, 'no-runs');
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].includes('/repos/conz20/Brightdesk-Pages/actions/runs'));
+  assert.ok(calls[0].includes('--method'));
+  assert.equal(calls[calls[0].indexOf('--method') + 1], 'GET');
+});
+
+test('Brightdesk Actions health reader refuses an unapproved repository', async () => {
+  const { run, calls } = fakeRunner([]);
+  const client = createBrightdeskGitHubActionsAuditClient({ run });
+  await assert.rejects(
+    () => client.inspectRepository('someone/else'),
+    /outside the approved Brightdesk allowlist/
+  );
+  assert.equal(calls.length, 0);
 });
