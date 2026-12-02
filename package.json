@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Read-only cross-platform diagnostics and deterministic pull-request review logic for Brightdesk development repositories.",
   "engines": {
-    "node": "24.22.3"
+    "node": "26.14.0"
   },
   "bin": {
     "brightdesk-dev": "./bin/brightdesk-dev.mjs"
