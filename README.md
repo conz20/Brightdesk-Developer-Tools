@@ -104,6 +104,8 @@ node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
 node bin/brightdesk-dev.mjs packages
+node bin/brightdesk-dev.mjs toolchains
+node bin/brightdesk-dev.mjs toolchains --json
 python3 tools/language_inventory.py
 node bin/brightdesk-dev.mjs portfolio-check
 node bin/brightdesk-dev.mjs portfolio-check --json
@@ -117,6 +119,8 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 ~~~
 
 The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
+
+`brightdesk-dev toolchains` performs a live, read-only audit of stable toolchain pins on the `main` branch of every repository in the current allowlist. It uses GitHub API GET requests only and reads only bounded manifests, version-selector files and workflow configuration; it does not clone source trees, run project code, install compilers or write to any monitored repository. It checks Node.js, Rust, Electron/electron-builder, Python, Ruby and Swift where applicable. CMake and C/C++ compiler versions remain unknown until the relevant native CI runner reports the actual installed version. Missing or inaccessible repositories and incomplete evidence are reported explicitly. Use `--json` for machine-readable results.
 
 `brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
 
