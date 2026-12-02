@@ -100,6 +100,7 @@ function standardProject() {
     '.python-version': '3.15.2\n',
     '.ruby-version': '4.0.10\n',
     '.swift-version': '6.4.3\n',
+    '.powershell-version': '7.6.6\n',
     'rust-toolchain.toml': '[toolchain]\nchannel = "1.100.1"\n',
     'Cargo.toml': '[package]\nname = "fixture"\nversion = "0.1.0"\n',
     'CMakeLists.txt': 'cmake_minimum_required(VERSION 4.0)\n',
@@ -118,6 +119,7 @@ function standardProject() {
     'tools/audit.py',
     'scripts/release.rb',
     'Sources/main.swift',
+    'tools/automation.ps1',
     'native/main.cpp',
     'src/main.rs'
   ]);
@@ -147,6 +149,7 @@ test('audits current stable versions across the approved GitHub main branch usin
   assert.ok(byId('python-version').some(item => item.status === 'pass'));
   assert.ok(byId('ruby-version').some(item => item.status === 'pass'));
   assert.ok(byId('swift-version').some(item => item.status === 'pass'));
+  assert.ok(byId('powershell-version').some(item => item.status === 'pass'));
   assert.ok(byId('workflow-node-version-file').some(item => item.status === 'pass'));
   assert.ok(byId('workflow-python-version-file').some(item => item.status === 'pass'));
   assert.ok(byId('cmake-runner-version').some(item => item.status === 'unknown'));
@@ -160,9 +163,10 @@ test('flags missing and outdated version selectors instead of treating them as c
   const data = fixture({
     'package.json': JSON.stringify({ name: 'pages', engines: { node: '26.13.1' } }),
     '.python-version': '3.15.1\n',
+    '.powershell-version': '7.5.11\n',
     'rust-toolchain': '1.99.1\n',
     'native/Cargo.toml': '[package]\nname = "native-fixture"\nversion = "0.1.0"\n'
-  }, ['src/main.js', 'audit.py', 'native/lib.rs', 'scripts/build.rb', 'Sources/main.swift']);
+  }, ['src/main.js', 'audit.py', 'native/lib.rs', 'scripts/build.rb', 'Sources/main.swift', 'tools/build.ps1']);
   const { run } = createRunner({ [repository]: data });
   const report = await createGitHubToolchainAuditClient({
     allowlistedRepositories: [repository],
@@ -174,6 +178,7 @@ test('flags missing and outdated version selectors instead of treating them as c
   assert.ok(checks.some(item => item.id === 'python-version' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'ruby-version' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'swift-version' && item.status === 'mismatch'));
+  assert.ok(checks.some(item => item.id === 'powershell-version' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'rust-toolchain' && item.status === 'mismatch'));
   assert.equal(report.complete, false);
 });
