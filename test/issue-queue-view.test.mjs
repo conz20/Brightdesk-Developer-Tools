@@ -8,7 +8,7 @@ import {
 
 const repository = 'conz20/Brightdesk-Pages';
 const issue = {
-  repository, number: 1, title: 'A title with\\nANSI\\u001b[31m controls',
+  repository, number: 1, title: 'A title with\nANSI\u001b[31m controls',
   url: 'https://github.com/' + repository + '/issues/1',
   state: 'open', labels: ['bug'], comments: 0
 };
@@ -21,7 +21,7 @@ test('renders only normalized issue metadata and sanitises terminal controls in 
   });
   assert.match(output, /Brightdesk open-issue queue/);
   assert.match(output, /A title with ANSI \[31m controls/);
-  assert.doesNotMatch(output, /\\u001b/);
+  assert.doesNotMatch(output, /\u001b/);
 });
 
 test('shows incomplete repositories without treating them as empty', () => {
