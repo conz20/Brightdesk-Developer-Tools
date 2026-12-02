@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const cliPath = new URL('../bin/brightdesk-dev.mjs', import.meta.url);
+const cliPath = fileURLToPath(new URL('../bin/brightdesk-dev.mjs', import.meta.url));
 const source = fs.readFileSync(cliPath, 'utf8');
 
 test('CLI advertises the live read-only toolchain audit', () => {
-  const output = execFileSync(process.execPath, [cliPath.pathname, '--help'], {
+  const output = execFileSync(process.execPath, [cliPath, '--help'], {
     encoding: 'utf8',
     timeout: 5000
   });
