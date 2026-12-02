@@ -34,6 +34,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - Supports human-readable output and structured JSON output for automation.
 - Detects malformed manifests, missing required lockfiles, conflicting npm/pnpm/yarn lockfiles and missing Rust toolchain pins when a Cargo project is present.
 - `test/doctor.test.mjs` contains seven regression tests for valid projects, Node version mismatch, missing metadata, malformed package JSON, lockfile conflicts, Rust checks and read-only behavior.
+- `src/pull-request-priority.mjs` ranks current, already-classified PR evidence deterministically for human attention, with explicit reasons for security findings, stale open PRs, requested changes and unresolved review conversations. It estimates effort only when complete changed-file/line-count evidence is supplied, groups PRs only on explicit shared issue references or meaningful shared-file overlap, and never changes the underlying readiness classification or authorizes merging. `brightdesk-dev prs --rank` runs a live read-only evidence refresh and prints the ranked queue; incomplete evidence and rate limits remain visible.
 - `src/pull-request-status.mjs` classifies already-fetched evidence. It requires the current PR head, check results, review evidence, repository approval-policy result, unresolved-conversation count and security-finding data. Unknown or incomplete evidence is never treated as a pass or as approval.
 - The classifier ignores superseded reviews from the same reviewer, rejects stale approvals as current evidence, and treats cancelled/skipped CI checks as non-passing. `ready-for-owner-review` is not permission to merge.
 - `src/dashboard-history.mjs` builds allowlisted, schema-versioned records containing only approved metadata. It validates identifiers, timestamps and counts, suppresses unchanged refreshes, applies bounded retention and serializes stable JSON.
@@ -81,6 +82,7 @@ node bin/brightdesk-dev.mjs prs --clear-cache
 node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
+node bin/brightdesk-dev.mjs prs --rank
 ~~~
 
 To inspect another project:
