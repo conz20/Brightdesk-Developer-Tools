@@ -275,8 +275,10 @@ export async function rankPortfolioPullRequests({
       draft: pullRequest.draft,
       classification,
       ...(Array.isArray(evidence?.changedFiles) ? { changedFilePaths: evidence.changedFiles, changedFiles: evidence.changedFiles.length } : {}),
+      ...(Number.isSafeInteger(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
       ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
       ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
+      ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {}),
       ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {})
     });
   }
