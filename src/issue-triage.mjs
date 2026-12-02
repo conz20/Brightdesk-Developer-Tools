@@ -1,8 +1,6 @@
 const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const PRIORITY_LABELS = new Set(['priority:critical', 'priority:high', 'critical', 'urgent', 'security']);
 const BUG_LABELS = new Set(['bug', 'type:bug']);
-const DEFERRED_STATES = new Set(['closed']);
-
 function validDate(value, name) {
   if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) {
     throw new TypeError(name + ' must be a valid timestamp.');
@@ -66,7 +64,7 @@ export function rankGitHubIssues(issues, { now = new Date() } = {}) {
       reasons.push('high-discussion');
     }
     const priority = issue.state === 'closed' ? 'deferred'
-      : score >= 70 ? 'action-required'
+      : score >= 60 ? 'action-required'
       : score >= 45 ? 'owner-attention'
       : score >= 30 ? 'inspect'
       : 'normal';
