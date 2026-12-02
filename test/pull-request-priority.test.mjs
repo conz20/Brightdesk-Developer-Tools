@@ -41,7 +41,7 @@ test('ranks ready-for-owner-review ahead of reviewable and drafts', () => {
 test('raises unresolved high-severity security findings and old active PRs', () => {
   const ranked = rankPullRequests([
     item({ number: 1, updatedAt: '2026-12-01T00:00:00Z', classification: { status: 'needs-work', reasons: [], unresolvedHighSeverityFindings: 0 } }),
-    item({ number: 2, updatedAt: '2026-10-01T00:00:00Z', classification: { status: 'needs-work', reasons: [], unresolvedHighSeverityFindings: 2 } })
+    item({ number: 2, createdAt: '2026-09-01T00:00:00Z', updatedAt: '2026-10-01T00:00:00Z', classification: { status: 'needs-work', reasons: [], unresolvedHighSeverityFindings: 2 } })
   ], { now: new Date('2026-12-02T00:00:00Z') });
 
   assert.equal(ranked[0].number, 2);
@@ -75,9 +75,9 @@ test('estimates effort only when complete change-size evidence is supplied', () 
 test('groups PRs only on explicit shared issue IDs or meaningful shared files', () => {
   const groups = findRelatedPullRequestGroups([
     item({ number: 1, linkedIssues: ['conz20/Brightdesk-Pages#42'], changedFiles: ['src/editor.mjs'] }),
-    item({ number: 2, linkedIssueNumbers: [42], changedFiles: ['src/editor.mjs'] }),
+    item({ number: 2, linkedIssues: ['conz20/Brightdesk-Pages#42'], changedFiles: ['src/editor.mjs'] }),
     item({ number: 3, linkedIssues: [], changedFiles: ['package-lock.json'] }),
-    item({ number: 4, linkedIssueNumbers: [], changedFiles: ['package-lock.json'] })
+    item({ number: 4, linkedIssues: [], changedFiles: ['package-lock.json'] })
   ]);
 
   assert.equal(groups.length, 1);
