@@ -103,16 +103,18 @@ test('ranks a live complete queue without writing history', async () => {
     draft: false
   };
   let inspections = 0;
+  const secondQueueItem = { ...queueItem, number: 9, url: 'https://github.com/conz20/Brightdesk-Pages/pull/9' };
   const { rankPortfolioPullRequests } = await import('../src/pull-request-priority.mjs');
   const result = await rankPortfolioPullRequests({
-    queueClient: { listPortfolioOpenPullRequests: async () => ({ complete: true, pullRequests: [queueItem] }) },
+    queueClient: { listPortfolioOpenPullRequests: async () => ({ complete: true, pullRequests: [queueItem, secondQueueItem] }) },
     inspectPullRequest: async () => {
       inspections += 1;
       return {
         headSha: sha, draft: false, mergeable: true,
         checks: [{ name: 'quality', status: 'completed', conclusion: 'success' }],
         reviews: [{ reviewer: 'reviewer', state: 'APPROVED', commitId: sha, submittedAt: '2026-12-01T00:00:00Z' }],
-        approvalRequirementSatisfied: true, unresolvedConversations: 0, securityFindings: []
+        approvalRequirementSatisfied: true, unresolvedConversations: 0, securityFindings: [],
+        changedFiles: 2, additions: 20, deletions: 5, linkedIssues: ['conz20/Brightdesk-Engine#21']
       };
     },
     now: () => new Date('2026-12-02T00:00:00Z')
@@ -121,8 +123,10 @@ test('ranks a live complete queue without writing history', async () => {
   assert.equal(result.complete, true);
   assert.equal(result.inspected, 1);
   assert.equal(result.ranked[0].status, 'ready-for-owner-review');
-  assert.equal(inspections, 1);
-  assert.deepEqual(result.relatedGroups, []);
+  assert.equal(result.ranked[0].effort, 'easy');
+  assert.equal(inspections, 2);
+  assert.equal(result.relatedGroups.length, 1);
+  assert.ok(result.relatedGroups[0].reasons.includes('shared-issue'));
 });
 
 test('keeps uninspected PRs visible after a rate limit without pretending they passed', async () => {
