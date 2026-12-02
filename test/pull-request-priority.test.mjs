@@ -4,7 +4,7 @@ import { rankPullRequests, findRelatedPullRequestGroups } from '../src/pull-requ
 
 const sha = 'a'.repeat(40);
 function item(overrides = {}) {
-  return {
+  const value = {
     repository: 'conz20/Brightdesk-Pages',
     number: 1,
     url: 'https://github.com/conz20/Brightdesk-Pages/pull/1',
@@ -22,6 +22,8 @@ function item(overrides = {}) {
     },
     ...overrides
   };
+  value.url = 'https://github.com/' + value.repository + '/pull/' + value.number;
+  return value;
 }
 
 test('ranks ready-for-owner-review ahead of reviewable and drafts', () => {
