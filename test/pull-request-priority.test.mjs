@@ -156,7 +156,10 @@ test('uses dashboard changed-file detail for effort estimates and related groupi
       displayDetails: {
         title: 'Local-only review title',
         body: '',
-        changedFiles: [{ filename: 'src/editor.mjs', status: 'modified', additions: 20, deletions: 5 }]
+        changedFiles: [{ filename: 'src/editor.mjs', status: 'modified', additions: 20, deletions: 5 }],
+        changedFilesCount: 1,
+        totalAdditions: 20,
+        totalDeletions: 5
       }
     }),
     now: () => new Date('2026-12-02T00:00:00Z')
