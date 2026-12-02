@@ -348,7 +348,7 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(checks["swift-version"]["status"], "pass")
         self.assertEqual(checks["swift-version"]["expected"], "6.4.3")
         self.assertEqual(checks["powershell-version"]["status"], "pass")
-        self.assertEqual(checks["powershell-version"]["expected"], "7.6.6")
+        self.assertEqual(checks["powershell-version"]["expected"], "7.7.0")
 
     def test_language_toolchain_audit_flags_missing_and_outdated_pins(self) -> None:
         pages = self.repo("Brightdesk-Pages")
