@@ -41,6 +41,27 @@ export function createBrightdeskGitHubReadOnlyClient({
 }
 
 /**
+ * Create the live read-only issue queue client for Brightdesk.
+ * It shares the current repository allowlist and fixed GET-only CLI transport;
+ * issue titles and labels stay in the local operator session.
+ */
+export function createBrightdeskGitHubIssueReadOnlyClient({
+  run,
+  maxPages
+} = {}) {
+  const allowlistedRepositories = loadBrightdeskGitHubRepositoryNames();
+  const requestOptions = { allowlistedRepositories };
+  if (run !== undefined) requestOptions.run = run;
+
+  const request = createGitHubCliReadOnlyRequest(requestOptions);
+  return createGitHubReadOnlyClient({
+    allowlistedRepositories,
+    request,
+    ...(maxPages === undefined ? {} : { maxPages })
+  });
+}
+
+/**
  * Create the read-only GraphQL review-thread reader using the current
  * owner-approved repository inventory and the operator's authenticated gh CLI.
  * It retrieves only thread resolution flags, never comment text.
