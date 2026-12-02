@@ -64,5 +64,5 @@ test('formats duplicate candidates as suggestions and never implies automatic cl
   });
   assert.match(output, /Suggestions: 1/);
   assert.match(output, /review suggestions only/);
-  assert.match(output, /no issue has been changed or closed/);
+  assert.match(output, /no issue has been changed or closed/i);
 });
