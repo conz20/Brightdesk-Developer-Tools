@@ -225,6 +225,59 @@ function normalizeThreadSummary(value) {
   return value.unresolved;
 }
 
+function normalizeChangedFiles(value) {
+  const allowedStatuses = new Set(['added', 'removed', 'modified', 'renamed', 'copied', 'changed', 'unchanged']);
+  if (!Array.isArray(value)) throw new Error('changed-file evidence is incomplete.');
+  return value.map(file => {
+    if (!file || typeof file !== 'object' || Array.isArray(file)
+        || typeof file.filename !== 'string' || file.filename.length < 1 || file.filename.length > 1024
+        || /[\\u0000-\\u001f\\u007f]/.test(file.filename)
+        || typeof file.status !== 'string' || !allowedStatuses.has(file.status)
+        || !Number.isSafeInteger(file.additions) || file.additions < 0
+        || !Number.isSafeInteger(file.deletions) || file.deletions < 0) {
+      throw new Error('changed-file evidence is incomplete.');
+    }
+    return {
+      filename: file.filename,
+      status: file.status,
+      additions: file.additions,
+      deletions: file.deletions
+    };
+  });
+}
+
+function makeDisplayDetails(detail, changedFiles, evidence = null) {
+  if (typeof detail.title !== 'string') throw new Error('pull-request title is incomplete.');
+  if (detail.body !== undefined && detail.body !== null && typeof detail.body !== 'string') {
+    throw new Error('pull-request description is incomplete.');
+  }
+  const rawBody = detail.body ?? '';
+  const rawTitle = detail.title;
+  const checks = evidence?.checks ?? [];
+  const reviews = evidence?.reviews ?? [];
+  const securityFindings = evidence?.securityFindings ?? [];
+  return {
+    title: rawTitle.slice(0, 300),
+    titleTruncated: rawTitle.length > 300,
+    body: rawBody.slice(0, 12000),
+    bodyTruncated: rawBody.length > 12000,
+    headBranch: typeof detail.head?.ref === 'string' ? detail.head.ref.slice(0, 255) : null,
+    baseBranch: typeof detail.base?.ref === 'string' ? detail.base.ref.slice(0, 255) : null,
+    mergeable: typeof detail.mergeable === 'boolean' ? detail.mergeable : null,
+    evidenceInspected: Boolean(evidence),
+    changedFiles: changedFiles.slice(0, 100),
+    changedFilesTruncated: changedFiles.length > 100,
+    checks: checks.slice(0, 100),
+    checksTruncated: checks.length > 100,
+    reviews: reviews.slice(0, 100),
+    reviewsTruncated: reviews.length > 100,
+    approvalRequirementSatisfied: evidence?.approvalRequirementSatisfied ?? null,
+    unresolvedConversations: evidence?.unresolvedConversations ?? null,
+    securityFindings: securityFindings.slice(0, 50),
+    securityFindingsTruncated: securityFindings.length > 50
+  };
+}
+
 function addMissingRequiredChecks(checks, contexts) {
   const known = new Set(checks.map(check => check.name));
   for (const context of contexts) {
@@ -255,7 +308,8 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
     'getCombinedStatus',
     'listBranchRules',
     'getBranchProtection',
-    'listCodeScanningAlerts'
+    'listCodeScanningAlerts',
+    'listChangedFiles'
   ];
   if (!restClient || requiredMethods.some(name => typeof restClient[name] !== 'function')) {
     throw new TypeError('restClient is missing required read-only methods.');
@@ -264,7 +318,8 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
     throw new TypeError('reviewThreadReader.list is required.');
   }
 
-  async function inspect(queuePullRequest) {
+  async function inspect(queuePullRequest, { includeDetails = false } = {}) {
+    if (typeof includeDetails !== 'boolean') throw new TypeError('includeDetails must be a boolean.');
     requireQueuePullRequest(queuePullRequest);
     const detail = requireRecord(
       await restClient.getPullRequest(queuePullRequest.repository, queuePullRequest.number),
@@ -286,7 +341,16 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
 
     const partial = { headSha, draft, mergeable };
     if (!headSha || headSha !== queuePullRequest.headSha.toLowerCase()) return partial;
-    if (draft === true || mergeable === false || mergeable !== true || !baseBranch) return partial;
+    if (draft === true || mergeable === false || mergeable !== true || !baseBranch) {
+      if (!includeDetails) return partial;
+      const changedFiles = normalizeChangedFiles(
+        await restClient.listChangedFiles(queuePullRequest.repository, queuePullRequest.number)
+      );
+      return {
+        ...partial,
+        displayDetails: makeDisplayDetails(detail, changedFiles)
+      };
+    }
 
     const reviewsRaw = await restClient.listReviews(queuePullRequest.repository, queuePullRequest.number);
     const checkRunsRaw = await restClient.listCheckRuns(queuePullRequest.repository, headSha);
@@ -307,7 +371,7 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
     const unresolvedConversations = normalizeThreadSummary(threadSummary);
     const securityFindings = normalizeSecurityFindings(codeScanningAlerts);
 
-    return {
+    const evidence = {
       headSha,
       draft,
       mergeable,
@@ -317,6 +381,13 @@ export function createPullRequestEvidenceReader({ restClient, reviewThreadReader
       unresolvedConversations,
       securityFindings
     };
+    if (includeDetails) {
+      const changedFiles = normalizeChangedFiles(
+        await restClient.listChangedFiles(queuePullRequest.repository, queuePullRequest.number)
+      );
+      evidence.displayDetails = makeDisplayDetails(detail, changedFiles, evidence);
+    }
+    return evidence;
   }
 
   return Object.freeze({ inspect });
