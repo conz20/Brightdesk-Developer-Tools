@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "owner": "conz20",
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-12-02",
   "repositories": [
     {
       "fullName": "conz20/Brightdesk-AI",
@@ -119,6 +119,12 @@
     },
     {
       "fullName": "conz20/Brightdesk-Release-Tools",
+      "role": "engineering",
+      "productName": null,
+      "visibility": "private"
+    },
+    {
+      "fullName": "conz20/Brightdesk-Resource-Delivery",
       "role": "engineering",
       "productName": null,
       "visibility": "private"
