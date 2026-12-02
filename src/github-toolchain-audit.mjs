@@ -2,7 +2,7 @@ const OWNER = 'conz20';
 const IGNORED = new Set(['.git', 'node_modules', 'vendor', 'dist', 'build', 'target', 'coverage']);
 const CONFIG_NAMES = new Set([
   'package.json', 'package-lock.json', 'npm-shrinkwrap.json',
-  '.node-version', '.nvmrc', '.python-version', '.ruby-version', '.swift-version',
+  '.node-version', '.nvmrc', '.python-version', '.ruby-version', '.swift-version', '.powershell-version',
   'rust-toolchain', 'rust-toolchain.toml', 'Cargo.toml', 'Cargo.lock',
   'CMakeLists.txt'
 ]);
