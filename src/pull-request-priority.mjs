@@ -225,11 +225,45 @@ export async function rankPortfolioPullRequests({
   }
   const queue = await queueClient.listPortfolioOpenPullRequests();
   if (!queue || typeof queue !== 'object' || typeof queue.complete !== 'boolean'
-      || !Array.isArray(queue.pullRequests)) {
+      || !Array.isArray(queue.pullRequests)
+      || (queue.repositories !== undefined && !Array.isArray(queue.repositories))) {
     throw new TypeError('portfolio pull-request queue is invalid.');
   }
+  const unavailableRepositories = (queue.repositories ?? [])
+    .filter(entry => entry && typeof entry === 'object' && entry.complete === false)
+    .map(entry => {
+      if (typeof entry.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(entry.repository)) {
+        throw new TypeError('portfolio queue contains an invalid unavailable repository.');
+      }
+      const kind = typeof entry.error?.kind === 'string' ? entry.error.kind : 'unknown-error';
+      const allowedKinds = new Set([
+        'rate-limited', 'forbidden', 'authentication-required', 'not-found-or-inaccessible',
+        'network-unavailable', 'repository-not-allowlisted', 'invalid-pull-request-data',
+        'invalid-api-response', 'github-unavailable', 'pagination-limit-reached'
+      ]);
+      return { repository: entry.repository, reason: allowedKinds.has(kind) ? kind : 'unknown-error' };
+    });
+
   if (!queue.complete) {
-    return { complete: false, inspected: 0, ranked: [], relatedGroups: [], reason: 'portfolio-incomplete' };
+    const partialItems = queue.pullRequests.map(pullRequest => ({
+      repository: pullRequest.repository,
+      number: pullRequest.number,
+      url: pullRequest.url,
+      author: pullRequest.author,
+      headSha: pullRequest.headSha,
+      createdAt: pullRequest.createdAt,
+      updatedAt: pullRequest.updatedAt,
+      draft: pullRequest.draft,
+      classification: { status: 'not-inspected', reasons: ['portfolio-incomplete'] }
+    }));
+    return {
+      complete: false,
+      inspected: 0,
+      ranked: rankPullRequests(partialItems, { now: now() }),
+      relatedGroups: findRelatedPullRequestGroups(partialItems),
+      reason: 'portfolio-incomplete',
+      unavailableRepositories
+    };
   }
 
   const items = [];
