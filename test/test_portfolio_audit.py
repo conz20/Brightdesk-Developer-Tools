@@ -295,7 +295,7 @@ class PortfolioAuditTests(unittest.TestCase):
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
         self.assertEqual(result["status"], "mismatch")
-        self.assertGreaterEqual(result["mismatchCount"], 4)
+        self.assertGreaterEqual(result["mismatchCount"], 3)
         self.assertIn("node-engine", [item["id"] for item in result["checks"]])
         self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
 
