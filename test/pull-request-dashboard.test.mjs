@@ -162,3 +162,40 @@ test('offers repository, author and age filters alongside review status and prio
   assert.match(html, /reviewer-a/);
   assert.match(html, /data-head-sha/);
 });
+
+
+test('rejects detail filenames containing control characters', () => {
+  const invalid = item({
+    details: {
+      title: 'Title',
+      titleTruncated: false,
+      body: '',
+      bodyTruncated: false,
+      headBranch: 'feature/detail',
+      baseBranch: 'main',
+      mergeable: true,
+      evidenceInspected: true,
+      changedFiles: [{
+        filename: 'src/a' + String.fromCharCode(0) + '.mjs',
+        status: 'modified',
+        additions: 1,
+        deletions: 0
+      }],
+      changedFilesTruncated: false,
+      checks: [],
+      checksTruncated: false,
+      reviews: [],
+      reviewsTruncated: false,
+      approvalRequirementSatisfied: true,
+      unresolvedConversations: 0,
+      securityFindings: [],
+      securityFindingsTruncated: false
+    }
+  });
+
+  assert.throws(() => renderPullRequestDashboard({
+    complete: true,
+    inspected: 1,
+    ranked: [invalid]
+  }), /invalid changed-file detail data/);
+});
