@@ -370,7 +370,7 @@ test('inherits the root Node.js baseline and lockfile for npm workspace packages
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
-    '.node-version': '26.14.0\\n',
+    '.node-version': '26.14.0',
     'apps/pages/package.json': JSON.stringify({
       name: '@brightdesk/pages',
       devDependencies: { electron: '45.6.0', 'electron-builder': '26.18.1' }
