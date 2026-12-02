@@ -23,7 +23,7 @@ test('quality workflow pins current verified GitHub Actions releases', () => {
 
 test('the GitHub CLI authentication smoke workflow also pins setup-node v7.2.0', () => {
   const authSmoke = fs.readFileSync(new URL('../.github/workflows/github-cli-auth-smoke.yml', import.meta.url), 'utf8');
-  assert.match(authSmoke, /actions\\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
+  assert.match(authSmoke, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
 });
 
 test('quality workflow does not depend on the repository owner\'s computer', () => {
@@ -79,7 +79,7 @@ test('repository runtime files and lock metadata match the approved Node.js pin'
 
 test('README labels current Node.js and Electron prerelease channels correctly', () => {
   const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
-  assert.match(readme, /Node\\.js 27 and Electron 46 are still Alpha prereleases/);
+  assert.match(readme, /Node\.js 27 and Electron 46 are still Alpha prereleases/);
 });
 
 test('the remote dependency audit reads Node.js from the canonical toolchain standards', () => {
