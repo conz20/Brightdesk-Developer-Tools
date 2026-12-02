@@ -13,7 +13,7 @@ const SOURCE_SUFFIXES = Object.freeze({
   swift: new Set(['.swift']),
   powershell: new Set(['.ps1', '.psm1', '.psd1']),
   rust: new Set(['.rs']),
-  cpp: new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'])
+  cpp: new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx', '.m', '.mm'])
 });
 const SHA = /^[a-f0-9]{40}$/i;
 const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -241,7 +241,8 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   const cargoManifests = [...files.keys()].filter(path => path.split('/').at(-1) === 'Cargo.toml');
   const nodeSources = sourcePaths.filter(path => isSourceFile(path, 'node'));
   const pythonSources = sourcePaths.filter(path => isSourceFile(path, 'python'));
-  const rubySources = sourcePaths.filter(path => isSourceFile(path, 'ruby'));
+  const rubySources = sourcePaths.filter(path => isSourceFile(path, 'ruby')
+    || path.split('/').at(-1) === 'Gemfile' || path.endsWith('.gemspec'));
   const swiftSources = sourcePaths.filter(path => isSourceFile(path, 'swift'));
   const powershellSources = sourcePaths.filter(path => isSourceFile(path, 'powershell'));
   const rustSources = sourcePaths.filter(path => isSourceFile(path, 'rust'));
@@ -489,7 +490,7 @@ export function createGitHubToolchainAuditClient({
         const isWorkflow = entry.path.startsWith('.github/workflows/') && /\.(?:yml|yaml)$/i.test(entry.path);
         const isConfig = CONFIG_NAMES.has(base) || isWorkflow || entry.path.endsWith('.cmake');
         const isSource = Object.values(SOURCE_SUFFIXES).some(set => set.has(entry.path.slice(entry.path.lastIndexOf('.')).toLowerCase()))
-          || base === 'CMakeLists.txt' || entry.path.endsWith('.cmake');
+          || base === 'CMakeLists.txt' || base === 'Gemfile' || base.endsWith('.gemspec') || entry.path.endsWith('.cmake');
         if (isSource) sourcePaths.push(entry.path);
         if (isConfig) relevant.push(entry);
       }
