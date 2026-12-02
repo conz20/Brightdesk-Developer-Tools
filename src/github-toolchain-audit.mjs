@@ -11,6 +11,7 @@ const SOURCE_SUFFIXES = Object.freeze({
   python: new Set(['.py']),
   ruby: new Set(['.rb']),
   swift: new Set(['.swift']),
+  rust: new Set(['.rs']),
   cpp: new Set(['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'])
 });
 const SHA = /^[a-f0-9]{40}$/i;
@@ -241,6 +242,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   const pythonSources = sourcePaths.filter(path => isSourceFile(path, 'python'));
   const rubySources = sourcePaths.filter(path => isSourceFile(path, 'ruby'));
   const swiftSources = sourcePaths.filter(path => isSourceFile(path, 'swift'));
+  const rustSources = sourcePaths.filter(path => isSourceFile(path, 'rust'));
   const cppSources = sourcePaths.filter(path => isSourceFile(path, 'cpp'));
   const cmakeSources = sourcePaths.filter(path => path.split('/').at(-1) === 'CMakeLists.txt' || path.endsWith('.cmake'));
 
@@ -291,8 +293,13 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
     }
   }
 
-  for (const path of cargoManifests) {
-    const toolchainPath = findNearestFile(files, path, ['rust-toolchain.toml', 'rust-toolchain']);
+  const rustTargets = [...new Set([...cargoManifests, ...rustSources])];
+  const checkedRustPins = new Set();
+  for (const target of rustTargets) {
+    const toolchainPath = findNearestFile(files, target, ['rust-toolchain.toml', 'rust-toolchain']);
+    const checkKey = toolchainPath ?? target;
+    if (checkedRustPins.has(checkKey)) continue;
+    checkedRustPins.add(checkKey);
     const source = toolchainPath ? files.get(toolchainPath) : '';
     const channel = toolchainPath?.endsWith('.toml')
       ? source.match(/^[ \t]*channel[ \t]*=[ \t]*["']([^"']+)["']/m)?.[1] ?? ''
@@ -300,7 +307,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
     const expected = standards.toolchains.rust.version;
     addCheck(checks, repository, 'rust-toolchain',
       channel === expected ? 'pass' : 'mismatch',
-      expected, channel || 'toolchain pin missing', toolchainPath ?? path);
+      expected, channel || 'toolchain pin missing', toolchainPath ?? target);
   }
 
   const nodeTargets = [
@@ -360,7 +367,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   checkWorkflowPins(workflows, files, standards, checks, repository);
 
   const hasApplicableWork = Boolean(
-    packages.length || cargoManifests.length || nodeSources.length || pythonSources.length
+    packages.length || cargoManifests.length || rustSources.length || nodeSources.length || pythonSources.length
     || rubySources.length || swiftSources.length || cppSources.length || cmakeSources.length
     || workflows.length
   );
