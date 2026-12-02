@@ -43,6 +43,17 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - The Developer Tools Node.js quality suite now runs on GitHub-hosted Windows, macOS and Linux runners. Python audit regression tests run in a separate Ubuntu job. This verifies the Developer Tools CLI on those systems; it does not prove the ten product applications build successfully on all platforms.
 - The audit scans only allowlisted local checkouts, ignores generated/dependency folders and symlinks, does not install or execute project code, and never writes to any inspected repository.
 
+## Read-only GitHub issue triage
+
+The issue queue reuses the checked-in repository allowlist and the existing fixed GET-only GitHub CLI transport. It reads open issue metadata only; GitHub pull requests returned by the mixed Issues endpoint are filtered out. It does not fetch issue bodies, comments or attachments.
+
+- `brightdesk-dev issues` lists open issues from the approved portfolio.
+- `brightdesk-dev issues --rank` orders them using deterministic label, age and discussion signals.
+- `brightdesk-dev issues --duplicates` suggests likely similar open issues across repositories for human review.
+- Add `--json` for structured local output.
+
+The report identifies incomplete repositories separately and never treats an inaccessible or unchecked repository as an empty queue. Similarity is a suggestion, not proof of duplication. The command never creates comments, labels, assignments, closes issues, edits pull requests or merges code. Issue bodies and comments are not persisted or sent to external model providers.
+
 ## Implemented foundation
 
 - `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
