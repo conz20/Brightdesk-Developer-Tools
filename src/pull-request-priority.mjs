@@ -44,11 +44,14 @@ function validateItem(item) {
 }
 
 function effort(item) {
-  const values = [item.changedFiles, item.additions, item.deletions];
+  const changedCount = Number.isSafeInteger(item.changedFiles)
+    ? item.changedFiles
+    : Array.isArray(item.changedFilePaths) ? item.changedFilePaths.length : null;
+  const values = [changedCount, item.additions, item.deletions];
   if (!values.every(value => Number.isSafeInteger(value) && value >= 0)) return 'unknown';
   const lines = item.additions + item.deletions;
-  if (item.changedFiles <= 3 && lines <= 100) return 'easy';
-  if (item.changedFiles <= 10 && lines <= 500) return 'moderate';
+  if (changedCount <= 3 && lines <= 100) return 'easy';
+  if (changedCount <= 10 && lines <= 500) return 'moderate';
   return 'complex';
 }
 
@@ -142,8 +145,9 @@ export function findRelatedPullRequestGroups(items) {
     const linkedIssues = Array.isArray(item.linkedIssues)
       ? item.linkedIssues.filter(value => typeof value === 'string' && /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+#\d+$/.test(value))
       : [];
-    const changedFiles = Array.isArray(item.changedFiles)
-      ? item.changedFiles.filter(value => typeof value === 'string' && value.trim() === value && value.length > 0
+    const paths = Array.isArray(item.changedFilePaths) ? item.changedFilePaths : item.changedFiles;
+    const changedFiles = Array.isArray(paths)
+      ? paths.filter(value => typeof value === 'string' && value.trim() === value && value.length > 0
         && !IGNORED_SHARED_FILES.has(value.split('/').at(-1)))
       : [];
     return { ...item, linkedIssues, changedFiles };
@@ -270,7 +274,7 @@ export async function rankPortfolioPullRequests({
       updatedAt: pullRequest.updatedAt,
       draft: pullRequest.draft,
       classification,
-      ...(Array.isArray(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
+      ...(Array.isArray(evidence?.changedFiles) ? { changedFilePaths: evidence.changedFiles, changedFiles: evidence.changedFiles.length } : {}),
       ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
       ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
       ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {})
