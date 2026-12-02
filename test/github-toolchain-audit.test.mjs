@@ -100,7 +100,7 @@ function standardProject() {
     '.python-version': '3.15.2\n',
     '.ruby-version': '4.0.10\n',
     '.swift-version': '6.4.3\n',
-    '.powershell-version': '7.6.6\n',
+    '.powershell-version': '7.7.0\n',
     'rust-toolchain.toml': '[toolchain]\nchannel = "1.100.1"\n',
     'Cargo.toml': '[package]\nname = "fixture"\nversion = "0.1.0"\n',
     'CMakeLists.txt': 'cmake_minimum_required(VERSION 4.0)\n',

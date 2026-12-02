@@ -335,7 +335,7 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / ".python-version").write_text("3.15.2\n", encoding="utf-8")
         (pages / ".ruby-version").write_text("4.0.10\n", encoding="utf-8")
         (pages / ".swift-version").write_text("6.4.3\n", encoding="utf-8")
-        (pages / ".powershell-version").write_text("7.6.6\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.7.0\n", encoding="utf-8")
 
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)

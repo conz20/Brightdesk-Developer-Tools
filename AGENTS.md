@@ -18,7 +18,7 @@ Use the latest official stable, non-prerelease release for each supported toolch
 - Python 3.15.2
 - Ruby 4.0.10
 - Swift 6.4.3
-- PowerShell 7.6.6 LTS
+- PowerShell 7.7.0 (stable)
 - CMake 4.5.1
 - C/C++/Objective-C compilers: use and record the actual compiler supplied by the relevant native OS runner; do not force one cross-platform compiler pin.
 

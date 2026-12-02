@@ -50,7 +50,7 @@ test('the canonical toolchain standards record current stable releases and their
     python: '3.15.2',
     ruby: '4.0.10',
     swift: '6.4.3',
-    powershell: '7.6.6',
+    powershell: '7.7.0',
     cmake: '4.5.1'
   };
   for (const [name, version] of Object.entries(expected)) {
@@ -81,7 +81,7 @@ test('the remote dependency audit reads Node.js from the canonical toolchain sta
 
 test('contributor guidance records the latest stable Brightdesk toolchain baselines', () => {
   const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
-  for (const baseline of ['Node.js 26.14.0 LTS', 'Rust 1.100.1', 'Electron 45.6.0', 'electron-builder 26.18.1', 'PowerShell 7.6.6 LTS']) {
+  for (const baseline of ['Node.js 26.14.0 LTS', 'Rust 1.100.1', 'Electron 45.6.0', 'electron-builder 26.18.1', 'PowerShell 7.7.0 (stable)']) {
     assert.ok(agents.includes(baseline), baseline);
   }
   assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));
