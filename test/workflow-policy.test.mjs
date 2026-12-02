@@ -71,6 +71,13 @@ test('repository runtime files and lock metadata match the approved Node.js pin'
   assert.equal(fs.readFileSync(new URL('../.npmrc', import.meta.url), 'utf8').trim(), 'engine-strict=true');
 });
 
+test('the remote dependency audit reads Node.js from the canonical toolchain standards', () => {
+  const packageAudit = fs.readFileSync(new URL('../src/github-package-audit.mjs', import.meta.url), 'utf8');
+  assert.match(packageAudit, /config\/toolchain-standards\.json/);
+  assert.match(packageAudit, /EXPECTED_NODE_VERSION = TOOLCHAIN_STANDARDS\.toolchains\.node\.version/);
+  assert.doesNotMatch(packageAudit, /EXPECTED_NODE_VERSION = ['"]26\.14\.0['"]/);
+});
+
 test('contributor guidance records the latest stable Brightdesk toolchain baselines', () => {
   const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
   for (const baseline of ['Node.js 26.14.0 LTS', 'Rust 1.100.1', 'Electron 45.5.0', 'electron-builder 26.18.1']) {
