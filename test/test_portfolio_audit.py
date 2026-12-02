@@ -299,6 +299,59 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertIn("node-engine", [item["id"] for item in result["checks"]])
         self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
 
+    def test_language_toolchain_audit_accepts_canonical_python_ruby_and_swift_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "tools").mkdir()
+        (pages / "tools" / "audit.py").write_text("print('audit')\\n", encoding="utf-8")
+        (pages / "tools" / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
+        (pages / "Sources" ).mkdir()
+        (pages / "Sources" / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / ".python-version").write_text("3.15.2\\n", encoding="utf-8")
+        (pages / ".ruby-version").write_text("4.0.10\\n", encoding="utf-8")
+        (pages / ".swift-version").write_text("6.4.3\\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["python-version"]["status"], "pass")
+        self.assertEqual(checks["python-version"]["expected"], "3.15.2")
+        self.assertEqual(checks["ruby-version"]["status"], "pass")
+        self.assertEqual(checks["ruby-version"]["expected"], "4.0.10")
+        self.assertEqual(checks["swift-version"]["status"], "pass")
+        self.assertEqual(checks["swift-version"]["expected"], "6.4.3")
+
+    def test_language_toolchain_audit_flags_missing_and_outdated_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "tool.py").write_text("print('tool')\\n", encoding="utf-8")
+        (pages / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
+        (pages / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / ".python-version").write_text("3.15.1\\n", encoding="utf-8")
+        (pages / ".ruby-version").write_text("3.4.13\\n", encoding="utf-8")
+        (pages / ".swift-version").write_text("6.4.2\\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["python-version"]["status"], "mismatch")
+        self.assertEqual(checks["ruby-version"]["status"], "mismatch")
+        self.assertEqual(checks["swift-version"]["status"], "mismatch")
+        self.assertGreaterEqual(result["mismatchCount"], 3)
+
+    def test_cmake_and_c_cpp_compiler_versions_are_not_assumed_verified(self) -> None:
+        pages = self.repo("Brightdesk-Engine")
+        (pages / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.24)\\n", encoding="utf-8")
+        (pages / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["cmake-runner-version"]["status"], "unknown")
+        self.assertEqual(checks["c-cpp-compiler"]["status"], "unknown")
+        self.assertEqual(result["status"], "incomplete")
+
     def test_release_evidence_does_not_claim_native_builds_passed(self) -> None:
         pages = self.repo("Brightdesk-Pages")
         (pages / "README.md").write_text("# Brightdesk Pages\n", encoding="utf-8")
