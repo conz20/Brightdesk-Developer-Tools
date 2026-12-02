@@ -323,8 +323,15 @@ export async function rankPortfolioPullRequests({
     const changedFilePaths = Array.isArray(evidence?.changedFiles)
       ? evidence.changedFiles
       : detailFiles?.map(file => file.filename);
-    const detailAdditions = detailFiles?.reduce((total, file) => total + file.additions, 0);
-    const detailDeletions = detailFiles?.reduce((total, file) => total + file.deletions, 0);
+    const detailChangedFileCount = Number.isSafeInteger(evidence?.displayDetails?.changedFilesCount)
+      ? evidence.displayDetails.changedFilesCount
+      : null;
+    const detailAdditions = Number.isSafeInteger(evidence?.displayDetails?.totalAdditions)
+      ? evidence.displayDetails.totalAdditions
+      : null;
+    const detailDeletions = Number.isSafeInteger(evidence?.displayDetails?.totalDeletions)
+      ? evidence.displayDetails.totalDeletions
+      : null;
     items.push({
       repository: pullRequest.repository,
       number: pullRequest.number,
@@ -335,7 +342,10 @@ export async function rankPortfolioPullRequests({
       updatedAt: pullRequest.updatedAt,
       draft: pullRequest.draft,
       classification,
-      ...(Array.isArray(changedFilePaths) ? { changedFilePaths, changedFiles: changedFilePaths.length } : {}),
+      ...(Array.isArray(changedFilePaths) ? { changedFilePaths } : {}),
+      ...(Number.isSafeInteger(detailChangedFileCount)
+        ? { changedFiles: detailChangedFileCount }
+        : Array.isArray(changedFilePaths) ? { changedFiles: changedFilePaths.length } : {}),
       ...(Number.isSafeInteger(detailAdditions) ? { additions: detailAdditions } : {}),
       ...(Number.isSafeInteger(detailDeletions) ? { deletions: detailDeletions } : {}),
       ...(Number.isSafeInteger(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
