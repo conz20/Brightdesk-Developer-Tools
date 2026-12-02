@@ -34,11 +34,13 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - The language inventory tests run in the GitHub-hosted quality workflow alongside the Node.js regression suite.
 - The package audit compares declared Node.js engine pins against the repository's current exact toolchain target, Node.js 26.14.0. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
 
-- `python3 tools/portfolio_audit.py --root /path/to/brightdesk-checkouts` runs the local read-only security, licence, asset/font, API-contract and release-evidence audit across every checkout in the approved allowlist. Use `--json` for structured output and `--strict` to fail on missing local repositories, high-confidence secret-pattern hits or missing licence/provenance evidence.
+- `python3 tools/portfolio_audit.py --root /path/to/brightdesk-checkouts` runs the local read-only security, licence, asset/font, API-contract and release-evidence audit across every checkout in the approved allowlist. Use `--json` for structured output and `--strict` to fail on missing local repositories, high-confidence secret-pattern hits or missing licence/provenance evidence or toolchain pin mismatches.
 - Secret findings report only the repository path, line and finding type; secret values are never printed. The scanner uses high-confidence patterns and is not a complete full-history secret scanner.
 - Font/image assets require recorded source, SPDX licence, SHA-256 and explicit redistribution permission in a supported manifest or adjacent `.license` sidecar. Missing evidence is flagged for review; legal rights are never inferred.
 - API checks compare contract-file paths against a local Git base ref (default `main`). They flag files needing human compatibility review; they do not claim semantic compatibility.
 - Release checks report README/licence/test/CI/release evidence and operating-system labels found in workflow files. Static labels are not successful native builds: the report always sets `nativeBuildsVerified` to false unless a separate verified platform-run evidence feature is added.
+- The same audit compares declared Node.js 26.14.0 pins, Electron 45.2.1 and electron-builder 26.18.0 when declared, resolved npm lockfile versions, Rust 1.99.1 when Cargo projects are present, and `actions/setup-node` workflow pins. It reports exact mismatches without changing dependency files.
+- The Developer Tools Node.js quality suite now runs on GitHub-hosted Windows, macOS and Linux runners. Python audit regression tests run in a separate Ubuntu job. This verifies the Developer Tools CLI on those systems; it does not prove the ten product applications build successfully on all platforms.
 - The audit scans only allowlisted local checkouts, ignores generated/dependency folders and symlinks, does not install or execute project code, and never writes to any inspected repository.
 
 ## Implemented foundation
