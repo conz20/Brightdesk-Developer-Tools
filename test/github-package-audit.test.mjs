@@ -21,7 +21,7 @@ function blobEntry(path, source, sha) {
   };
 }
 
-function buildRepoFixture({ packageVersion = '4.4.0', nodeVersion = '26.14.0', includeCargo = false, includeNpmDependencies = true, includeWorkspace = false } = {}) {
+function buildRepoFixture({ packageVersion = '4.4.0', nodeVersion = '26.13.1', includeCargo = false, includeNpmDependencies = true, includeWorkspace = false } = {}) {
   const files = new Map();
   let counter = 0;
   function add(path, source) {
@@ -33,15 +33,15 @@ function buildRepoFixture({ packageVersion = '4.4.0', nodeVersion = '26.14.0', i
     name: 'brightdesk-fixture',
     version: '0.1.0',
     engines: { node: nodeVersion },
-    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.2.1' } } : {})
+    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.5.0' } } : {})
   });
   const packageLock = JSON.stringify({
     name: 'brightdesk-fixture',
     lockfileVersion: 3,
     packages: {
-      '': { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.2.1' } },
+      '': { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.5.0' } },
       'node_modules/exceljs': { version: packageVersion },
-      'node_modules/electron': { version: '45.2.1' },
+      'node_modules/electron': { version: '45.5.0' },
       'node_modules/transitive-fixture': { version: '1.2.3' }
     }
   });
@@ -100,7 +100,7 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
   assert.equal(result.complete, true);
   assert.equal(result.summary.repositoriesExpected, 2);
   assert.equal(result.summary.repositoriesChecked, 2);
-  assert.deepEqual(result.repositories[0].nodeEnginePins, ['26.14.0']);
+  assert.deepEqual(result.repositories[0].nodeEnginePins, ['26.13.1']);
   assert.equal(result.npmDirectPackages.find(item => item.name === 'exceljs').repositoryCount, 2);
   assert.deepEqual(result.npmDirectPackages.find(item => item.name === 'exceljs').versions, ['4.4.0']);
   assert.equal(result.npmDirectPackages.find(item => item.name === 'electron').repositoryCount, 2);
@@ -117,10 +117,10 @@ test('flags a repository Node engine pin that differs from the exact portfolio r
     allowlistedRepositories: [repository], run
   }).auditPortfolio();
 
-  assert.equal(report.expectedNodeVersion, '26.14.0');
+  assert.equal(report.expectedNodeVersion, '26.13.1');
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'review-needed');
-  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 26.14.0'));
+  assert.ok(report.repositories[0].warnings.join(' ').includes('expected exactly 26.13.1'));
 });
 
 test('separates internal workspace links from external NPM dependencies and shows repository usage', async () => {
