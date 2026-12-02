@@ -398,3 +398,35 @@ test('inherits the root Node.js baseline and lockfile for npm workspace packages
       && item.status === 'pass'
   ));
 });
+
+
+test('recognizes recursive workspace patterns and respects workspace exclusions', async () => {
+  const repository = 'conz20/Brightdesk-Suite';
+  const data = fixture({
+    'package.json': JSON.stringify({
+      name: 'suite',
+      engines: { node: '26.14.0' },
+      workspaces: {
+        packages: ['apps/*', 'packages/*', 'shared/**', '!shared/private/*']
+      }
+    }),
+    '.node-version': '26.14.0\\n',
+    'shared/tools/compiler/package.json': JSON.stringify({ name: '@brightdesk/compiler' }),
+    'shared/private/internal/package.json': JSON.stringify({ name: '@brightdesk/private-internal' })
+  });
+  const { run } = createRunner({ [repository]: data });
+  const report = await createGitHubToolchainAuditClient({
+    allowlistedRepositories: [repository],
+    standards,
+    run
+  }).auditPortfolio();
+
+  const checks = report.repositories[0].checks.filter(item => item.id === 'node-engine');
+  const inherited = checks.find(item => item.path === 'shared/tools/compiler/package.json');
+  const excluded = checks.find(item => item.path === 'shared/private/internal/package.json');
+
+  assert.equal(inherited?.status, 'pass');
+  assert.match(inherited?.actual ?? '', /inherited from package.json/);
+  assert.equal(excluded?.status, 'mismatch');
+  assert.equal(excluded?.actual, 'missing engines.node');
+});
