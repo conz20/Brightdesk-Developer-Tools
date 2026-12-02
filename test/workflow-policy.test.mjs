@@ -13,8 +13,8 @@ test('quality workflow checks the CLI on GitHub-hosted Windows macOS and Linux r
 });
 
 test('quality workflow pins the approved Brightdesk Node.js runtime', () => {
-  assert.match(workflow, /name: Set up Node\.js 24\.22\.2/);
-  assert.match(workflow, /node-version:\s*24\.22\.2/);
+  assert.match(workflow, /name: Set up Node\.js 26\.14\.0/);
+  assert.match(workflow, /node-version:\s*26\.14\.0/);
 });
 test('quality workflow pins current verified GitHub Actions releases', () => {
   assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
@@ -36,9 +36,17 @@ test('the Python audit regression suite is run on a GitHub-hosted Linux worker',
 test('repository runtime files and lock metadata match the approved Node.js pin', () => {
   const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
-  assert.equal(manifest.engines.node, '24.22.2');
-  assert.equal(lock.packages[''].engines.node, '24.22.2');
-  assert.equal(fs.readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '24.22.2');
-  assert.equal(fs.readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '24.22.2');
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(lock.packages[''].engines.node, '26.14.0');
+  assert.equal(fs.readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '26.14.0');
+  assert.equal(fs.readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '26.14.0');
   assert.equal(fs.readFileSync(new URL('../.npmrc', import.meta.url), 'utf8').trim(), 'engine-strict=true');
+});
+
+test('contributor guidance records the latest stable Brightdesk toolchain baselines', () => {
+  const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
+  for (const baseline of ['Node.js 26.14.0 LTS', 'Rust 1.100.1', 'Electron 45.5.0', 'electron-builder 26.18.1']) {
+    assert.ok(agents.includes(baseline), baseline);
+  }
+  assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));
 });
