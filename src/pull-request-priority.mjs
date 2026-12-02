@@ -355,5 +355,11 @@ export function formatPullRequestPriorityReport(result) {
     }
   }
   if (!result.complete && result.reason) lines.push('', 'Refresh incomplete: ' + result.reason);
+  if (result.unavailableRepositories?.length) {
+    lines.push('', 'Repositories not inspected:');
+    for (const entry of result.unavailableRepositories) {
+      lines.push('- ' + entry.repository + ' — ' + entry.reason);
+    }
+  }
   return lines.join('\n');
 }
