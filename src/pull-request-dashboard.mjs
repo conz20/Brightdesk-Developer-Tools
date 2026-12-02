@@ -43,6 +43,7 @@ function validateDetails(details) {
       || !Array.isArray(details.changedFiles) || details.changedFiles.length > 100
       || typeof details.changedFilesTruncated !== 'boolean'
       || !Number.isSafeInteger(details.changedFilesCount) || details.changedFilesCount < details.changedFiles.length
+      || details.changedFilesTruncated !== (details.changedFilesCount > details.changedFiles.length)
       || !Number.isSafeInteger(details.totalAdditions) || details.totalAdditions < 0
       || !Number.isSafeInteger(details.totalDeletions) || details.totalDeletions < 0
       || !Array.isArray(details.checks) || details.checks.length > 100
