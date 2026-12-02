@@ -299,6 +299,29 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertIn("node-engine", [item["id"] for item in result["checks"]])
         self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
 
+    def test_rust_source_without_cargo_manifest_still_requires_a_stable_toolchain_pin(self) -> None:
+        pages = self.repo("Brightdesk-Engine")
+        (pages / "src").mkdir()
+        (pages / "src" / "lib.rs").write_text("pub fn ready() -> bool { true }\\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        rust_checks = [item for item in result["checks"] if item["id"] == "rust-toolchain"]
+
+        self.assertEqual(len(rust_checks), 1)
+        self.assertEqual(rust_checks[0]["status"], "mismatch")
+        self.assertEqual(rust_checks[0]["actual"], "toolchain file missing (src/lib.rs)")
+
+    def test_local_audit_counts_unknown_toolchain_evidence(self) -> None:
+        engine = self.repo("Brightdesk-Engine")
+        (engine / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 4.0)\\n", encoding="utf-8")
+        (engine / "src").mkdir()
+        (engine / "src" / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
+        self.repo("Brightdesk-Developer-Tools")
+
+        report = build_report(self.root)
+        self.assertGreaterEqual(report["summary"]["toolchainUnknowns"], 2)
+
     def test_language_toolchain_audit_accepts_canonical_python_ruby_and_swift_pins(self) -> None:
         pages = self.repo("Brightdesk-Pages")
         (pages / "tools").mkdir()
