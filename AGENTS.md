@@ -11,7 +11,7 @@ Use the checked-in config/repository-allowlist.json as the authoritative reposit
 ## Approved toolchains
 
 Use the latest official stable, non-prerelease release for each supported toolchain. The checked and approved baselines as of 2 December 2026 are:
-- Node.js 26.14.0 LTS
+- Node.js 26.13.1 LTS
 - Rust 1.100.1
 - Electron 45.5.0
 - electron-builder 26.18.1
