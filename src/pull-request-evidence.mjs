@@ -296,9 +296,12 @@ function addMissingRequiredChecks(checks, contexts) {
  * different observation. Drafts, conflicts and unresolved mergeability are
  * returned as partial evidence for the classifier to mark appropriately.
  *
- * Raw PR bodies, review bodies and alert details are reduced in memory to
- * the exact fields needed by the deterministic classifier and are never
- * included in the returned evidence object.
+ * By default, raw PR bodies, review bodies and alert details are reduced
+ * in memory to the exact fields needed by the deterministic classifier and
+ * are never included in the returned evidence object. The explicit
+ * includeDetails option adds bounded display-only PR text and changed-file
+ * metadata for the local HTML dashboard. Callers must keep that optional
+ * detail object out of durable dashboard-history records.
  */
 export function createPullRequestEvidenceReader({ restClient, reviewThreadReader } = {}) {
   const requiredMethods = [
