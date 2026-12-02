@@ -2,7 +2,7 @@ name: Brightdesk Developer Tools quality
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'feat/deterministic-pr-priority']
   push:
     branches: [main]
   workflow_dispatch:
