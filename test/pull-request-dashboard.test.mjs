@@ -16,20 +16,39 @@ function item(overrides = {}) {
   };
 }
 
-test('renders a self-contained dashboard with safe pull-request links and summary counts', () => {
-  const html = renderPullRequestDashboard({
+function renderBaselineDashboard() {
+  return renderPullRequestDashboard({
     complete: true, inspected: 1, ranked: [item()]
   }, { generatedAt: new Date('2026-12-02T00:00:00Z') });
+}
 
-  assert.match(html, /Brightdesk PR Review Dashboard/);
-  assert.match(html, /conz20\/Brightdesk-Pages #12/);
-  assert.match(html, /Action required/);
-  assert.match(html, /34 days/);
-  assert.match(html, /content-security-policy/i);
-  assert.match(html, /default-src &#39;none&#39;/);
-  assert.doesNotMatch(html, /https?:\/\/(?!github\.com\/)/i);
+test('renders the dashboard title', () => {
+  assert.match(renderBaselineDashboard(), /Brightdesk PR Review Dashboard/);
 });
 
+test('renders the canonical repository and pull-request reference', () => {
+  assert.match(renderBaselineDashboard(), /conz20\\/Brightdesk-Pages #12/);
+});
+
+test('renders the human-readable action-required label', () => {
+  assert.match(renderBaselineDashboard(), /Action required/);
+});
+
+test('renders the pull-request age in days', () => {
+  assert.match(renderBaselineDashboard(), /34 days/);
+});
+
+test('includes a Content Security Policy', () => {
+  assert.match(renderBaselineDashboard(), /content-security-policy/i);
+});
+
+test('restricts default content sources in the Content Security Policy', () => {
+  assert.match(renderBaselineDashboard(), /default-src &#39;none&#39;/);
+});
+
+test('uses only approved GitHub destinations', () => {
+  assert.doesNotMatch(renderBaselineDashboard(), /https?:\\/\\/(?!github\\.com\\/)/i);
+});
 test('escapes untrusted review reason text rather than executing markup', () => {
   const html = renderPullRequestDashboard({
     complete: true, inspected: 1,
