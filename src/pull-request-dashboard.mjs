@@ -6,6 +6,11 @@ const STATUSES = new Set([
 ]);
 const PRIORITIES = new Set(['action-required', 'owner-review', 'inspect', 'review', 'deferred']);
 const EFFORTS = new Set(['easy', 'moderate', 'complex', 'unknown']);
+const QUEUE_ERROR_KINDS = new Set([
+  'rate-limited', 'forbidden', 'authentication-required', 'not-found-or-inaccessible',
+  'network-unavailable', 'repository-not-allowlisted', 'invalid-pull-request-data',
+  'invalid-api-response', 'github-unavailable', 'pagination-limit-reached', 'unknown-error'
+]);
 const REASONS = Object.freeze({
   'action-required': 'Action required',
   'owner-review-ready': 'Ready for owner review',
@@ -28,8 +33,17 @@ function validateResult(result) {
   if (!result || typeof result !== 'object' || Array.isArray(result)
       || typeof result.complete !== 'boolean'
       || !Number.isSafeInteger(result.inspected) || result.inspected < 0
-      || !Array.isArray(result.ranked)) {
+      || !Array.isArray(result.ranked)
+      || (result.unavailableRepositories !== undefined && !Array.isArray(result.unavailableRepositories))) {
     throw new TypeError('dashboard data is invalid.');
+  }
+  for (const unavailable of result.unavailableRepositories ?? []) {
+    if (!unavailable || typeof unavailable !== 'object'
+        || typeof unavailable.repository !== 'string'
+        || !/^conz20\/[A-Za-z0-9_.-]+$/.test(unavailable.repository)
+        || !QUEUE_ERROR_KINDS.has(unavailable.reason)) {
+      throw new TypeError('dashboard contains an invalid unavailable repository record.');
+    }
   }
   for (const item of result.ranked) {
     if (!item || typeof item !== 'object'
@@ -99,10 +113,17 @@ export function renderPullRequestDashboard(result, { generatedAt = new Date() } 
   const counts = Object.fromEntries([...PRIORITIES].map(priority =>
     [priority, result.ranked.filter(item => item.priority === priority).length]));
   const completeLabel = result.complete ? 'Complete evidence refresh' : 'Incomplete evidence refresh';
-  const warning = result.complete ? '' : '<p class="warning" role="status">Some pull requests could not be inspected. Uninspected work remains visible and is not treated as passing.</p>';
+  const unavailable = result.unavailableRepositories ?? [];
+  const unavailableMarkup = unavailable.length
+    ? '<ul>' + unavailable.map(entry => '<li>' + escapeHtml(entry.repository) + ' — ' + escapeHtml(entry.reason) + '</li>').join('') + '</ul>'
+    : '';
+  const warning = result.complete ? '' : '<div class="warning" role="status"><strong>Portfolio refresh is incomplete.</strong><p>Only returned pull requests are listed. Missing repositories or uninspected pull requests are not treated as empty or passing.</p>' + unavailableMarkup + '</div>';
+  const emptyMessage = result.complete
+    ? 'No open pull requests were returned by the approved repository queue.'
+    : 'No pull requests were returned from the accessible repositories. The full portfolio was not checked.';
   const rows = result.ranked.length
     ? result.ranked.map(renderRow).join('')
-    : '<tr><td colspan="6" class="empty">No open pull requests were returned by the approved repository queue.</td></tr>';
+    : '<tr><td colspan="6" class="empty">' + escapeHtml(emptyMessage) + '</td></tr>';
   const cspHash = createHash('sha256').update(DASHBOARD_SCRIPT).digest('base64');
   const csp = "default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'none'; connect-src 'none'; object-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-" + cspHash + "'";
   return `<!doctype html>
