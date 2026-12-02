@@ -330,3 +330,24 @@ test('renders safe Markdown and preserves unknown native toolchain evidence', as
   assert.match(markdown, /C\/C\+\+ compiler is runner-managed/);
   assert.match(markdown, /not treated as passing/);
 });
+
+test('rejects prerelease toolchain versions even when incorrectly labelled stable', () => {
+  const invalidStandards = {
+    ...standards,
+    toolchains: {
+      ...standards.toolchains,
+      node: {
+        ...standards.toolchains.node,
+        version: '26.14.0-rc.1'
+      }
+    }
+  };
+
+  assert.throws(() => createGitHubToolchainAuditClient({
+    allowlistedRepositories: ['conz20/Brightdesk-Pages'],
+    standards: invalidStandards,
+    run: async () => {
+      throw new Error('GitHub must not be contacted for invalid standards');
+    }
+  }), /canonical stable toolchain record is missing or invalid: node/);
+});
