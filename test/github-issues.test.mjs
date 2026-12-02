@@ -127,7 +127,7 @@ test('the GitHub CLI transport permits only the fixed GET issues endpoint', asyn
     run: async args => {
       calls.push(args);
       return {
-        stdout: 'HTTP/2.0 200 OK\\r\\ncontent-type: application/json\\r\\n\\r\\n' + JSON.stringify([issue(9)])
+        stdout: 'HTTP/2.0 200 OK\r\ncontent-type: application/json\r\n\r\n' + JSON.stringify([issue(9)])
       };
     }
   });
