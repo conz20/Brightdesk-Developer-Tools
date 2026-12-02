@@ -24,7 +24,7 @@ Brightdesk should share engineering conventions without forcing every repository
 - Do not introduce Adobe dependencies, subscriptions, telemetry, cloud sync or customer-data uploads.
 - Keep native code in the repository that owns the corresponding platform capability; use shared libraries only for genuinely shared behavior.
 - Do not duplicate implementations across the Suite and product repositories. Prefer a shared package or engine API with clear ownership.
-- Preserve each repository's supported runtime and build system. The current Brightdesk Node.js pin remains **26.14.0**; do not silently change it.
+- Preserve each repository's supported runtime and build system. The current Brightdesk Node.js pin remains **26.13.1**; do not silently change it.
 - A language is considered adopted only when real implementation code, automated checks and maintainer documentation exist.
 
 ## Inspect actual language coverage
