@@ -140,6 +140,7 @@ test('audits current stable versions across the approved GitHub main branch usin
   assert.equal(report.complete, false);
   assert.equal(report.repositories[0].status, 'incomplete');
   assert.ok(byId('node-engine').some(item => item.status === 'pass'));
+  assert.equal(byId('node-runtime-selector').filter(item => item.status === 'pass').length, 2);
   assert.ok(byId('electron-declared').some(item => item.status === 'pass'));
   assert.ok(byId('electron-resolved').some(item => item.status === 'pass'));
   assert.ok(byId('rust-toolchain').some(item => item.status === 'pass'));
@@ -160,7 +161,7 @@ test('flags missing and outdated version selectors instead of treating them as c
     'package.json': JSON.stringify({ name: 'pages', engines: { node: '26.13.1' } }),
     '.python-version': '3.15.1\n',
     'rust-toolchain': '1.99.1\n'
-  }, ['src/main.js', 'audit.py', 'native/Cargo.toml', 'native/lib.rs']);
+  }, ['src/main.js', 'audit.py', 'native/Cargo.toml', 'native/lib.rs', 'scripts/build.rb', 'Sources/main.swift']);
   const { run } = createRunner({ [repository]: data });
   const report = await createGitHubToolchainAuditClient({
     allowlistedRepositories: [repository],
@@ -170,6 +171,8 @@ test('flags missing and outdated version selectors instead of treating them as c
   const checks = report.repositories[0].checks;
   assert.ok(checks.some(item => item.id === 'node-engine' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'python-version' && item.status === 'mismatch'));
+  assert.ok(checks.some(item => item.id === 'ruby-version' && item.status === 'mismatch'));
+  assert.ok(checks.some(item => item.id === 'swift-version' && item.status === 'mismatch'));
   assert.ok(checks.some(item => item.id === 'rust-toolchain' && item.status === 'mismatch'));
   assert.equal(report.complete, false);
 });
