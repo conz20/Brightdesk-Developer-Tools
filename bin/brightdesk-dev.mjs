@@ -37,7 +37,7 @@ function usage() {
     'The doctor command is read-only and inspects local metadata only.',
     'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
     'The prs and issues commands require the GitHub CLI to be installed and authenticated.',
-    'The issues command reads open issue metadata from the approved repository allowlist using GET requests only. Use --rank for deterministic priorities or --duplicates for human-review suggestions.'
+    'The issues command reads open issue metadata from the approved repository allowlist using GET requests only. Use --rank for deterministic priorities or --duplicates for human-review suggestions.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
     'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the current approved inventory. It is read-only.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
