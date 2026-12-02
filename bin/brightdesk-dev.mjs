@@ -14,6 +14,7 @@ import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
 import { rankPortfolioPullRequests, formatPullRequestPriorityReport } from '../src/pull-request-priority.mjs';
 import { renderPullRequestDashboard } from '../src/pull-request-dashboard.mjs';
 import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
+import { createBrightdeskGitHubActionsAuditClient } from '../src/brightdesk-github.mjs';
 
 function usage() {
   return [
@@ -30,6 +31,7 @@ function usage() {
     '  brightdesk-dev packages [--json] [--markdown]',
     '  brightdesk-dev auth-check [--json]',
     '  brightdesk-dev portfolio-check [--json]',
+    '  brightdesk-dev ci-check [--json]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
@@ -37,6 +39,7 @@ function usage() {
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
     'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the current approved inventory. It is read-only.',
+    'Use ci-check to inspect the latest main-branch GitHub Actions run and runner/step evidence for every approved repository. It is GET-only and never retries or changes workflows or runners.'
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
@@ -267,6 +270,56 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           console.log(lines.join('\n'));
         }
         if (!result.complete) process.exitCode = 1;
+      }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
+} else if (args[0] === 'ci-check') {
+  const options = args.slice(1);
+  const valid = options.every(option => option === '--json')
+    && new Set(options).size === options.length;
+  if (!valid) {
+    console.error('Use ci-check with only the optional --json flag.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
+      const result = await createBrightdeskGitHubActionsAuditClient({ run: githubRun }).auditPortfolio();
+      if (options.includes('--json')) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        const lines = [
+          'Brightdesk portfolio GitHub Actions health check',
+          'Repositories checked: ' + result.checkedCount + '/' + result.expectedCount,
+          'Inventory complete: ' + (result.complete ? 'yes' : 'no'),
+          ''
+        ];
+        for (const item of result.repositories) {
+          lines.push(item.repository + ' — ' + item.status);
+          if (item.run) {
+            lines.push('  Workflow: ' + item.run.name + ' (' + item.run.event + ')');
+            lines.push('  Updated: ' + item.run.updatedAt);
+            lines.push('  Commit: ' + item.run.headSha);
+            lines.push('  Jobs: ' + item.jobs.length + '; runners assigned: ' + (item.runnerAssigned ? 'yes' : 'no'));
+            lines.push('  Failed jobs: ' + (item.failedJobs ?? 0) + '; steps recorded: ' + item.stepsRecorded);
+            lines.push('  Run: ' + item.run.url);
+            for (const job of item.jobs) {
+              lines.push('    ' + job.name + ' — ' + job.status + ' / ' + (job.conclusion ?? 'no conclusion')
+                + '; runner: ' + (job.runnerName ?? 'not assigned') + '; steps: ' + job.steps.length);
+            }
+          } else if (item.reason) {
+            lines.push('  Reason: ' + item.reason);
+          } else if (item.status === 'no-runs') {
+            lines.push('  No main-branch workflow run was found; this is not a passing result.');
+          }
+        }
+        console.log(lines.join('\\n'));
+      }
+      if (!result.complete || result.repositories.some(item => item.status !== 'passed')) {
+        process.exitCode = 1;
       }
     } catch (error) {
       console.error(error.message);
