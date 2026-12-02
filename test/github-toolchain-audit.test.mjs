@@ -410,7 +410,7 @@ test('recognizes recursive workspace patterns and respects workspace exclusions'
         packages: ['apps/*', 'packages/*', 'shared/**', '!shared/private/*']
       }
     }),
-    '.node-version': '26.14.0\\n',
+    '.node-version': '26.14.0\n',
     'shared/tools/compiler/package.json': JSON.stringify({ name: '@brightdesk/compiler' }),
     'shared/private/internal/package.json': JSON.stringify({ name: '@brightdesk/private-internal' })
   });
