@@ -134,12 +134,27 @@ def iter_regular_files(repository: Path):
 def read_text(path: Path, maximum: int = 1_000_000) -> str | None:
     descriptor: int | None = None
     try:
-        # O_NOFOLLOW prevents a path swapped to a symlink from escaping the
-        # approved checkout on systems that support the flag.
+        # Reject symlinks/reparse points on every platform. O_NOFOLLOW adds
+        # open-time protection on systems that support the flag; matching the
+        # opened file identity to the path before and after opening also helps
+        # detect path replacement on platforms without O_NOFOLLOW.
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode):
+            return None
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
         descriptor = os.open(path, flags)
         info = os.fstat(descriptor)
-        if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+        after = path.lstat()
+        before_identity = (before.st_dev, before.st_ino)
+        opened_identity = (info.st_dev, info.st_ino)
+        after_identity = (after.st_dev, after.st_ino)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or not stat.S_ISREG(after.st_mode)
+            or info.st_size > maximum
+            or (before.st_ino and before_identity != opened_identity)
+            or (after.st_ino and after_identity != opened_identity)
+        ):
             os.close(descriptor)
             descriptor = None
             return None
