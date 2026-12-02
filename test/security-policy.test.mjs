@@ -6,12 +6,15 @@ const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8')
 const security = fs.readFileSync(new URL('../SECURITY.md', import.meta.url), 'utf8');
 const codeowners = fs.readFileSync(new URL('../.github/CODEOWNERS', import.meta.url), 'utf8');
 
-test('contributor guidance uses the current approved toolchain pins', () => {
-  assert.match(agents, /Node\.js 24\.22\.2/);
-  assert.match(agents, /Rust 1\.99\.1/);
-  assert.match(agents, /Electron 45\.2\.1/);
-  assert.match(agents, /electron-builder 26\.18\.0/);
-  assert.doesNotMatch(agents, /Node\.js 26\.14\.0/);
+test('contributor guidance uses the current approved stable toolchain pins', () => {
+  assert.match(agents, /Node\.js 26\.14\.0 LTS/);
+  assert.match(agents, /Rust 1\.100\.1/);
+  assert.match(agents, /Electron 45\.6\.0/);
+  assert.match(agents, /electron-builder 26\.18\.1/);
+  assert.match(agents, /Python 3\.15\.2/);
+  assert.match(agents, /PowerShell 7\.7\.0/);
+  assert.match(agents, /CMake 4\.5\.1/);
+  assert.doesNotMatch(agents, /Node\.js 24\.22\.2/);
 });
 
 test('contributor guidance preserves the exact ten-product portfolio boundary', () => {
