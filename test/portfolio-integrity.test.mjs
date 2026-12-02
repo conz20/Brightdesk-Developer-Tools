@@ -37,7 +37,7 @@ test('checks the authenticated owner and reconciles every allowlisted repository
   assert.deepEqual(result.issues, []);
   assert.deepEqual(fake.calls, [
     ['api', 'user', '--jq', '.login'],
-    ['api', 'user/repos', '-F', 'affiliation=owner', '-F', 'per_page=100', '-F', 'page=1']
+    ['api', '--paginate', '--slurp', 'user/repos', '-F', 'affiliation=owner', '-F', 'per_page=100']
   ]);
 });
 
@@ -60,6 +60,18 @@ test('reports missing, unexpected and configuration-drifted repositories without
   assert.ok(result.issues.some(item => item.type === 'default-branch-mismatch' && item.repository === 'conz20/Brightdesk-Pages'));
   assert.ok(result.issues.some(item => item.type === 'archived' && item.repository === 'conz20/Brightdesk-Sheets'));
   assert.ok(result.issues.some(item => item.type === 'unexpected' && item.repository === 'conz20/Brightdesk-Extra'));
+});
+
+test('fails closed when a repository full name disagrees with its owner identity', async () => {
+  const remote = inventory.repositories.map(item => repository(item.fullName, { private: item.visibility === 'private' }));
+  remote[0] = { ...remote[0], owner: { login: 'another-account' } };
+  const fake = fakeRunner({ repositories: remote });
+
+  const result = await checkBrightdeskPortfolio({ inventory, run: fake.run });
+
+  assert.equal(result.status, 'unavailable');
+  assert.equal(result.complete, false);
+  assert.equal(result.connectedCount, 0);
 });
 
 test('refuses to inspect repositories when the authenticated GitHub account is not conz20', async () => {
