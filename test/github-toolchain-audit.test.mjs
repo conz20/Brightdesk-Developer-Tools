@@ -102,6 +102,7 @@ function standardProject() {
     '.swift-version': '6.4.3\n',
     'rust-toolchain.toml': '[toolchain]\nchannel = "1.100.1"\n',
     'Cargo.toml': '[package]\nname = "fixture"\nversion = "0.1.0"\n',
+    'CMakeLists.txt': 'cmake_minimum_required(VERSION 4.0)\n',
     '.github/workflows/quality.yml': [
       'steps:',
       '  - uses: actions/setup-node@v7',
@@ -118,8 +119,7 @@ function standardProject() {
     'scripts/release.rb',
     'Sources/main.swift',
     'native/main.cpp',
-    'src/main.rs',
-    'CMakeLists.txt'
+    'src/main.rs'
   ]);
 }
 
@@ -160,8 +160,9 @@ test('flags missing and outdated version selectors instead of treating them as c
   const data = fixture({
     'package.json': JSON.stringify({ name: 'pages', engines: { node: '26.13.1' } }),
     '.python-version': '3.15.1\n',
-    'rust-toolchain': '1.99.1\n'
-  }, ['src/main.js', 'audit.py', 'native/Cargo.toml', 'native/lib.rs', 'scripts/build.rb', 'Sources/main.swift']);
+    'rust-toolchain': '1.99.1\n',
+    'native/Cargo.toml': '[package]\nname = "native-fixture"\nversion = "0.1.0"\n'
+  }, ['src/main.js', 'audit.py', 'native/lib.rs', 'scripts/build.rb', 'Sources/main.swift']);
   const { run } = createRunner({ [repository]: data });
   const report = await createGitHubToolchainAuditClient({
     allowlistedRepositories: [repository],
