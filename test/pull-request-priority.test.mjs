@@ -70,9 +70,9 @@ test('estimates effort only when complete change-size evidence is supplied', () 
 
 test('groups PRs only on explicit shared issue IDs or meaningful shared files', () => {
   const groups = findRelatedPullRequestGroups([
-    item({ number: 1, linkedIssueNumbers: [42], changedFiles: ['src/editor.mjs'] }),
+    item({ number: 1, linkedIssues: ['conz20/Brightdesk-Pages#42'], changedFiles: ['src/editor.mjs'] }),
     item({ number: 2, linkedIssueNumbers: [42], changedFiles: ['src/editor.mjs'] }),
-    item({ number: 3, linkedIssueNumbers: [], changedFiles: ['package-lock.json'] }),
+    item({ number: 3, linkedIssues: [], changedFiles: ['package-lock.json'] }),
     item({ number: 4, linkedIssueNumbers: [], changedFiles: ['package-lock.json'] })
   ]);
 
