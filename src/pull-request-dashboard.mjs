@@ -207,7 +207,7 @@ function renderDetailPanel(item) {
   const security = details.evidenceInspected
     ? (details.securityFindings.length
       ? '<ul class="detail-list">' + details.securityFindings.slice(0, 20).map(finding =>
-        '<li><strong>' + escapeHtml(finding.severity.toUpperCase()) + '</strong><span class="detail-stat">'
+        '<li><strong>' + escapeHtml(finding.severity.charAt(0).toUpperCase() + finding.severity.slice(1).toLowerCase()) + '</strong><span class="detail-stat">'
         + escapeHtml(finding.state) + (finding.resolved ? ' · resolved' : ' · open') + '</span></li>').join('') + '</ul>'
       : '<p class="detail-note">No open code-scanning alerts were reported.</p>')
     : '<p class="detail-note">Code-scanning evidence was not inspected.</p>';
