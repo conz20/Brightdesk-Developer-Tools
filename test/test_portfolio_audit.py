@@ -259,11 +259,11 @@ class PortfolioAuditTests(unittest.TestCase):
         pages = self.repo("Brightdesk-Pages")
         package = pages / "package.json"
         package.write_text(json.dumps({
-            "engines": {"node": "26.14.0"},
+            "engines": {"node": "26.13.1"},
             "devDependencies": {"electron": "45.5.0", "electron-builder": "26.18.1"},
         }), encoding="utf-8")
-        (pages / ".node-version").write_text("26.14.0\n", encoding="utf-8")
-        (pages / ".nvmrc").write_text("v26.14.0\n", encoding="utf-8")
+        (pages / ".node-version").write_text("26.13.1\n", encoding="utf-8")
+        (pages / ".nvmrc").write_text("v26.13.1\n", encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({
             "packages": {
                 "node_modules/electron": {"version": "45.5.0"},
@@ -275,7 +275,7 @@ class PortfolioAuditTests(unittest.TestCase):
         workflows = pages / ".github" / "workflows"
         workflows.mkdir(parents=True)
         (workflows / "quality.yml").write_text(
-            "steps:\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 26.14.0\n",
+            "steps:\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 26.13.1\n",
             encoding="utf-8",
         )
         files = [path for path in pages.rglob("*") if path.is_file()]
