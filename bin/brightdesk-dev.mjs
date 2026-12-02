@@ -11,6 +11,7 @@ import { createDashboardCache } from '../src/dashboard-cache.mjs';
 import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
 import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
 import { rankPortfolioPullRequests, formatPullRequestPriorityReport } from '../src/pull-request-priority.mjs';
+import { renderPullRequestDashboard } from '../src/pull-request-dashboard.mjs';
 
 function usage() {
   return [
@@ -23,6 +24,7 @@ function usage() {
     '  brightdesk-dev prs [--json] --clear-cache',
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
     '  brightdesk-dev prs [--json] --rank',
+    '  brightdesk-dev prs --dashboard > brightdesk-pr-dashboard.html',
     '  brightdesk-dev auth-check [--json]',
     '  brightdesk-dev --help',
     '',
@@ -33,6 +35,7 @@ function usage() {
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
     'Use --rank to inspect current PR evidence and produce a deterministic, read-only human review priority list. It never merges or changes PRs.',
+    'Use --dashboard to print a self-contained local HTML review dashboard. Redirect the output to save it; it makes no remote browser requests.',
     'Use --cache to save a complete minimal queue locally, --cached to read it offline, and --clear-cache to remove it.'
   ].join('\n');
 }
@@ -76,7 +79,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
   const allowed = new Set([
-    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache', '--rank'
+    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache', '--rank', '--dashboard'
   ]);
   const valid = options.every(option => allowed.has(option))
     && new Set(options).size === options.length;
@@ -87,7 +90,8 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   const showCached = options.includes('--cached');
   const clearCache = options.includes('--clear-cache');
   const rankMode = options.includes('--rank');
-  const historyModeCount = [refreshHistory, showHistory, rankMode].filter(Boolean).length;
+  const dashboardMode = options.includes('--dashboard');
+  const historyModeCount = [refreshHistory, showHistory, rankMode, dashboardMode].filter(Boolean).length;
   const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
   if (!valid || historyModeCount > 1 || cacheModeCount > 1
       || (historyModeCount > 0 && cacheModeCount > 0)) {
@@ -163,13 +167,13 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         }
         console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
         if (!result.complete) process.exitCode = 1;
-      } else if (rankMode) {
+      } else if (rankMode || dashboardMode) {
         const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await rankPortfolioPullRequests({
           queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
           inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest)
         });
-        console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestPriorityReport(result));
+        console.log(dashboardMode ? renderPullRequestDashboard(result) : json ? JSON.stringify(result, null, 2) : formatPullRequestPriorityReport(result));
         if (!result.complete) process.exitCode = 1;
       } else if (showHistory) {
         const result = await loadDashboardHistoryView({
