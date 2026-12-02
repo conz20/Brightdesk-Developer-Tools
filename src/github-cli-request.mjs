@@ -101,11 +101,11 @@ function validateAllowlist(values) {
 }
 
 function validateQueueRequest({ method, path, query }, allowlist) {
-  if (method !== 'GET') throw new Error('GitHub pull-request queue transport is GET-only.');
-  if (typeof path !== 'string') throw new TypeError('GitHub pull-request queue path must be a string.');
-  const match = /^\/repos\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/pulls$/.exec(path);
+  if (method !== 'GET') throw new Error('GitHub issue and pull-request queue transport is GET-only.');
+  if (typeof path !== 'string') throw new TypeError('GitHub queue path must be a string.');
+  const match = /^\/repos\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)\/(pulls|issues)$/.exec(path);
   if (!match || match[1] !== SAFE_OWNER) {
-    throw new Error('only the approved pull-request queue endpoint is allowed.');
+    throw new Error('only the approved pull-request or issue queue endpoint is allowed.');
   }
   const repository = match[1] + '/' + match[2];
   if (!allowlist.has(repository)) {
@@ -114,20 +114,20 @@ function validateQueueRequest({ method, path, query }, allowlist) {
   if (!query || typeof query !== 'object' || Array.isArray(query)
       || Object.keys(query).length !== QUERY_KEYS.length
       || QUERY_KEYS.some(key => !Object.hasOwn(query, key))) {
-    throw new TypeError('GitHub pull-request queue query contains missing or unsupported fields.');
+    throw new TypeError('GitHub issue and pull-request queue query contains missing or unsupported fields.');
   }
   if (query.state !== 'open'
       || !Number.isInteger(query.per_page) || query.per_page < 1 || query.per_page > 100
       || !Number.isInteger(query.page) || query.page < 1) {
-    throw new TypeError('GitHub pull-request queue query values are invalid.');
+    throw new TypeError('GitHub issue and pull-request queue query values are invalid.');
   }
   return { repository, query };
 }
 
 /**
- * A narrow GET-only transport for the existing Brightdesk open-PR queue client.
- * It allows only /repos/conz20/<allowlisted-repository>/pulls and a fixed,
- * validated pagination query. No arbitrary endpoint or write method is exposed.
+ * A narrow GET-only transport for the Brightdesk issue and open-PR queues.
+ * It allows only /repos/conz20/<allowlisted-repository>/{issues|pulls} and a
+ * fixed, validated pagination query. No arbitrary endpoint or write method is exposed.
  */
 export function createGitHubCliReadOnlyRequest({ allowlistedRepositories, run = runGitHubCli } = {}) {
   const allowlist = validateAllowlist(allowlistedRepositories);
