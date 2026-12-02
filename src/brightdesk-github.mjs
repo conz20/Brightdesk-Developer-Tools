@@ -9,6 +9,7 @@ import { createGitHubCliReadOnlyRequest } from './github-cli-request.mjs';
 import { createGitHubReviewThreadReader } from './github-review-threads.mjs';
 import { createGitHubReviewRestClient } from './github-review-rest.mjs';
 import { createPullRequestEvidenceReader } from './pull-request-evidence.mjs';
+import { createGitHubActionsAuditClient } from './github-ci-audit.mjs';
 
 /**
  * Return the validated repository names from the current checked-in allowlist.
@@ -82,5 +83,17 @@ export function createBrightdeskPullRequestEvidenceReader({
   return createPullRequestEvidenceReader({
     restClient: resolvedRestClient,
     reviewThreadReader: resolvedThreadReader
+  });
+}
+
+
+/**
+ * Create the read-only Actions health auditor for the current owner-approved
+ * Brightdesk inventory. The caller supplies the authenticated GET-only runner.
+ */
+export function createBrightdeskGitHubActionsAuditClient({ run } = {}) {
+  return createGitHubActionsAuditClient({
+    allowlistedRepositories: loadBrightdeskGitHubRepositoryNames(),
+    run
   });
 }
