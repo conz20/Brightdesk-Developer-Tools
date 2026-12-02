@@ -10,6 +10,7 @@ import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
 import { createDashboardCache } from '../src/dashboard-cache.mjs';
 import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
 import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
+import { rankPortfolioPullRequests, formatPullRequestPriorityReport } from '../src/pull-request-priority.mjs';
 
 function usage() {
   return [
@@ -21,6 +22,7 @@ function usage() {
     '  brightdesk-dev prs [--json] --cached',
     '  brightdesk-dev prs [--json] --clear-cache',
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
+    '  brightdesk-dev prs [--json] --rank',
     '  brightdesk-dev auth-check [--json]',
     '  brightdesk-dev --help',
     '',
@@ -30,6 +32,7 @@ function usage() {
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
+    'Use --rank to inspect current PR evidence and produce a deterministic, read-only human review priority list. It never merges or changes PRs.'
     'Use --cache to save a complete minimal queue locally, --cached to read it offline, and --clear-cache to remove it.'
   ].join('\n');
 }
@@ -73,7 +76,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
   const allowed = new Set([
-    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache'
+    '--json', '--history', '--refresh-history', '--cache', '--cached', '--clear-cache', '--rank'
   ]);
   const valid = options.every(option => allowed.has(option))
     && new Set(options).size === options.length;
@@ -83,11 +86,12 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   const saveCache = options.includes('--cache');
   const showCached = options.includes('--cached');
   const clearCache = options.includes('--clear-cache');
-  const historyModeCount = [refreshHistory, showHistory].filter(Boolean).length;
+  const rankMode = options.includes('--rank');
+  const historyModeCount = [refreshHistory, showHistory, rankMode].filter(Boolean).length;
   const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
   if (!valid || historyModeCount > 1 || cacheModeCount > 1
       || (historyModeCount > 0 && cacheModeCount > 0)) {
-    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history or --refresh-history. --json may be combined with any mode.');
+    console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history, --refresh-history or --rank. --json may be combined with any mode.');
     console.error(usage());
     process.exitCode = 2;
   } else {
@@ -158,6 +162,14 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
           } else if (item.reason) lines.push('  Not saved: ' + item.reason);
         }
         console.log(json ? JSON.stringify(result, null, 2) : lines.join('\n'));
+        if (!result.complete) process.exitCode = 1;
+      } else if (rankMode) {
+        const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
+        const result = await rankPortfolioPullRequests({
+          queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
+          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest)
+        });
+        console.log(json ? JSON.stringify(result, null, 2) : formatPullRequestPriorityReport(result));
         if (!result.complete) process.exitCode = 1;
       } else if (showHistory) {
         const result = await loadDashboardHistoryView({
