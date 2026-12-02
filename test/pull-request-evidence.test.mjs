@@ -367,11 +367,13 @@ test('returns local-only PR detail data when explicitly requested for the dashbo
 
   assert.deepEqual(evidence.displayDetails, {
     title: '<script>alert(1)</script> feature title',
+    titleTruncated: false,
     body: '<img src=x onerror=alert(1)>',
     bodyTruncated: false,
     headBranch: 'feature/detail-view',
     baseBranch: 'main',
     mergeable: true,
+    evidenceInspected: true,
     changedFiles: [{
       filename: 'src/<unsafe>.mjs',
       status: 'modified',
@@ -380,15 +382,18 @@ test('returns local-only PR detail data when explicitly requested for the dashbo
     }],
     changedFilesTruncated: false,
     checks: [{ name: 'quality', status: 'completed', conclusion: 'success' }],
+    checksTruncated: false,
     reviews: [{
       reviewer: 'reviewer-a',
       state: 'APPROVED',
       commitId: sha,
       submittedAt: '2026-11-12T00:30:00Z'
     }],
+    reviewsTruncated: false,
     approvalRequirementSatisfied: true,
     unresolvedConversations: 2,
-    securityFindings: []
+    securityFindings: [],
+    securityFindingsTruncated: false
   });
   assert.equal(JSON.stringify(evidence.displayDetails).includes('private source patch'), false);
   assert.equal(JSON.stringify(evidence.displayDetails).includes('private review body'), false);
