@@ -381,6 +381,9 @@ test('returns local-only PR detail data when explicitly requested for the dashbo
       deletions: 3
     }],
     changedFilesTruncated: false,
+    changedFilesCount: 1,
+    totalAdditions: 12,
+    totalDeletions: 3,
     checks: [{ name: 'quality', status: 'completed', conclusion: 'success' }],
     checksTruncated: false,
     reviews: [{
@@ -397,6 +400,27 @@ test('returns local-only PR detail data when explicitly requested for the dashbo
   });
   assert.equal(JSON.stringify(evidence.displayDetails).includes('private source patch'), false);
   assert.equal(JSON.stringify(evidence.displayDetails).includes('private review body'), false);
+});
+
+test('retains complete changed-file totals when the dashboard displays only a bounded sample', async () => {
+  const allFiles = Array.from({ length: 125 }, (_, index) => ({
+    filename: 'src/file-' + index + '.mjs',
+    status: 'modified',
+    additions: index + 1,
+    deletions: 2
+  }));
+  const clients = createClients({
+    listChangedFiles: async () => allFiles
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+  const evidence = await reader.inspect(queueItem, { includeDetails: true });
+
+  assert.equal(evidence.displayDetails.changedFiles.length, 100);
+  assert.equal(evidence.displayDetails.changedFilesTruncated, true);
+  assert.equal(evidence.displayDetails.changedFilesCount, 125);
+  assert.equal(evidence.displayDetails.totalAdditions, 7875);
+  assert.equal(evidence.displayDetails.totalDeletions, 250);
+  assert.equal(JSON.stringify(evidence.displayDetails).includes('patch'), false);
 });
 
 test('does not fetch or return PR descriptions or changed files during ordinary status inspection', async () => {
