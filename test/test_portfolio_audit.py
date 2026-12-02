@@ -314,11 +314,10 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(rust_checks[0]["actual"], "toolchain file missing (src/lib.rs)")
 
     def test_local_audit_counts_unknown_toolchain_evidence(self) -> None:
-        engine = self.repo("Brightdesk-Engine")
-        (engine / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 4.0)\\n", encoding="utf-8")
-        (engine / "src").mkdir()
-        (engine / "src" / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
-        self.repo("Brightdesk-Developer-Tools")
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 4.0)\\n", encoding="utf-8")
+        (pages / "src").mkdir()
+        (pages / "src" / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
 
         report = build_report(self.root)
         self.assertGreaterEqual(report["summary"]["toolchainUnknowns"], 2)
