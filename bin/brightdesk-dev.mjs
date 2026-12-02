@@ -11,6 +11,7 @@ import { createGitHubRateLimitAwareRunner } from '../src/github-rate-limit.mjs';
 import { createDashboardCache } from '../src/dashboard-cache.mjs';
 import { loadBrightdeskGitHubRepositoryNames } from '../src/brightdesk-github.mjs';
 import { checkGitHubCliAccess } from '../src/github-auth-smoke.mjs';
+import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
 
 function usage() {
   return [
@@ -24,12 +25,14 @@ function usage() {
     '  brightdesk-dev prs [--json] [--history] [--refresh-history]',
     '  brightdesk-dev packages [--json] [--markdown]',
     '  brightdesk-dev auth-check [--json]',
+    '  brightdesk-dev portfolio-check [--json]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
+    'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the current approved inventory. It is read-only.',
     'It reads open PR metadata from the approved private Brightdesk repository allowlist.',
     'Use --history to read saved snapshots from private GitHub storage.',
     'Use --refresh-history to inspect current PR evidence and save minimal history records to private GitHub storage.',
@@ -249,6 +252,49 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         }
         if (!result.complete) process.exitCode = 1;
       }
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
+} else if (args[0] === 'portfolio-check') {
+  const options = args.slice(1);
+  const valid = options.every(option => option === '--json')
+    && new Set(options).size === options.length;
+  if (!valid) {
+    console.error('Use portfolio-check with only the optional --json flag.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const result = await checkBrightdeskPortfolio({
+        inventory: loadBrightdeskRepositoryAllowlist(),
+        run: runGitHubCli
+      });
+      if (options.includes('--json')) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        const lines = [
+          'Brightdesk live portfolio integrity check',
+          'Identity: ' + (result.identity ?? 'not verified'),
+          'Status: ' + result.status,
+          'Approved repositories: ' + result.expectedCount,
+          'Connected repositories: ' + result.connectedCount,
+          ''
+        ];
+        for (const item of result.repositories) {
+          lines.push(item.repository + ' — ' + item.status);
+        }
+        if (result.issues.length) {
+          lines.push('', 'Portfolio differences:');
+          for (const item of result.issues) {
+            lines.push('- ' + item.type + (item.repository ? ': ' + item.repository : ''));
+          }
+        }
+        if (result.message) lines.push('', result.message);
+        console.log(lines.join('\n'));
+      }
+      if (!result.complete) process.exitCode = 1;
     } catch (error) {
       console.error(error.message);
       process.exitCode = 1;

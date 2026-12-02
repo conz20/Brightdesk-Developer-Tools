@@ -64,6 +64,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - `src/github-review-rest.mjs` provides fixed, allowlisted GET readers for PR details, reviews, check runs, combined commit statuses, active branch rules, classic branch protection and PR-filtered code-scanning alerts. It validates and paginates responses, maps rate limits and access failures to safe errors, and exposes no write method.
 - `src/pull-request-evidence.mjs` combines those REST reads with review-thread counts for the exact current PR head. It strips PR bodies, review bodies and alert details from its returned evidence; normalizes only the fields used by the deterministic classifier; checks required review counts and status contexts; and fails closed for unsupported rules or incomplete sources.
 - `src/github-rate-limit.mjs` wraps the queue, REST, GraphQL and GitHub Contents calls with one per-command rate-limit circuit breaker. It honours primary/secondary rate-limit reset/retry times, detects GraphQL `rateLimit.remaining/resetAt`, pauses further requests and returns a safe retry time without exposing raw error details.
+- `src/portfolio-integrity.mjs` compares the current owner-approved inventory with GitHub's live owner repository list. It validates account identity, repository presence, visibility, archive state and default branch, and fails closed when the response is incomplete or malformed. The CLI exposes this as `brightdesk-dev portfolio-check` for an explicit read-only portfolio acceptance check.
 
 
 ## Current repository portfolio
@@ -99,6 +100,8 @@ node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
 node bin/brightdesk-dev.mjs packages
 python3 tools/language_inventory.py
+node bin/brightdesk-dev.mjs portfolio-check
+node bin/brightdesk-dev.mjs portfolio-check --json
 ~~~
 
 To inspect another project:
@@ -111,6 +114,8 @@ node /path/to/Brightdesk-Developer-Tools/bin/brightdesk-dev.mjs doctor --root /p
 The JSON doctor report includes the inspected path, operating system, actual and required Node.js versions, each individual check result and an overall pass/fail value.
 
 `brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
+
+`brightdesk-dev portfolio-check` independently reconciles the live owner inventory against the checked-in allowlist. It verifies the authenticated owner, all Brightdesk repository names, expected public/private visibility, unarchived status and the `main` default branch. It reports missing and unexpected Brightdesk repositories and configuration drift without changing GitHub. It uses two fixed GET requests and never returns credentials or raw API errors. This is the live connection/inventory acceptance check; it is separate from the PR access smoke test.
 
 ### Disposable local pull-request cache
 
