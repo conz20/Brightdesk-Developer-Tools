@@ -38,6 +38,7 @@ Markdown is the default output. JSON is suitable for later reporting and dashboa
 | Python | `.python-version` and literal or file-based `actions/setup-python` pins when Python source is present |
 | Ruby | `.ruby-version` when Ruby source is present |
 | Swift | `.swift-version` when Swift source is present |
+| PowerShell | `.powershell-version` when PowerShell source is present |
 | CMake | Reports unknown until the native runner's actual CMake version is captured |
 | C/C++ | Reports unknown until the native runner's actual compiler version is captured |
 
