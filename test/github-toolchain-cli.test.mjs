@@ -26,7 +26,7 @@ test('toolchains CLI loads the canonical standards and the live read-only client
 });
 
 test('toolchains CLI rejects unknown options before any remote request', () => {
-  const result = spawnSync(process.execPath, [cliPath.pathname, 'toolchains', '--unsafe'], {
+  const result = spawnSync(process.execPath, [cliPath, 'toolchains', '--unsafe'], {
     encoding: 'utf8',
     timeout: 5000
   });
