@@ -138,20 +138,20 @@ class PortfolioAuditTests(unittest.TestCase):
             "engines": {"node": "26.14.0"},
             "devDependencies": {"electron": "45.2.1", "electron-builder": "26.18.0"},
         }), encoding="utf-8")
-        (pages / ".node-version").write_text("26.14.0\\n", encoding="utf-8")
-        (pages / ".nvmrc").write_text("v26.14.0\\n", encoding="utf-8")
+        (pages / ".node-version").write_text("26.14.0\n", encoding="utf-8")
+        (pages / ".nvmrc").write_text("v26.14.0\n", encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({
             "packages": {
                 "node_modules/electron": {"version": "45.2.1"},
                 "node_modules/electron-builder": {"version": "26.18.0"},
             }
         }), encoding="utf-8")
-        (pages / "Cargo.toml").write_text("[package]\\nname='native'\\n", encoding="utf-8")
-        (pages / "rust-toolchain.toml").write_text('[toolchain]\\nchannel = "1.99.1"\\n', encoding="utf-8")
+        (pages / "Cargo.toml").write_text("[package]\nname='native'\n", encoding="utf-8")
+        (pages / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.99.1"\n', encoding="utf-8")
         workflows = pages / ".github" / "workflows"
         workflows.mkdir(parents=True)
         (workflows / "quality.yml").write_text(
-            "steps:\\n  - uses: actions/setup-node@v7\\n    with:\\n      node-version: 26.14.0\\n",
+            "steps:\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 26.14.0\n",
             encoding="utf-8",
         )
         files = [path for path in pages.rglob("*") if path.is_file()]
@@ -166,8 +166,8 @@ class PortfolioAuditTests(unittest.TestCase):
             "dependencies": {"electron": "45.2.1"},
         }), encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
-        (pages / "Cargo.toml").write_text("[package]\\nname='native'\\n", encoding="utf-8")
-        (pages / "rust-toolchain").write_text("1.100.1\\n", encoding="utf-8")
+        (pages / "Cargo.toml").write_text("[package]\nname='native'\n", encoding="utf-8")
+        (pages / "rust-toolchain").write_text("1.100.1\n", encoding="utf-8")
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
         self.assertEqual(result["status"], "mismatch")
