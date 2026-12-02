@@ -33,6 +33,34 @@ test('the Python audit regression suite is run on a GitHub-hosted Linux worker',
   assert.match(workflow, /portfolio-audit-tests:[\s\S]*?runs-on:\s*ubuntu-latest[\s\S]*?python3 -m unittest discover/);
 });
 
+test('the Python audit suite uses the pinned stable Python runtime and action', () => {
+  assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
+  assert.match(workflow, /python-version-file:\s*\.python-version/);
+  assert.equal(fs.readFileSync(new URL('../.python-version', import.meta.url), 'utf8').trim(), '3.15.2');
+});
+
+test('the canonical toolchain standards record current stable releases and their sources', () => {
+  const standards = JSON.parse(fs.readFileSync(new URL('../config/toolchain-standards.json', import.meta.url), 'utf8'));
+  assert.equal(standards.policy, 'latest-official-stable-non-prerelease');
+  const expected = {
+    node: '26.14.0',
+    rust: '1.100.1',
+    electron: '45.5.0',
+    electronBuilder: '26.18.1',
+    python: '3.15.2',
+    ruby: '4.0.10',
+    swift: '6.4.3',
+    cmake: '4.5.1'
+  };
+  for (const [name, version] of Object.entries(expected)) {
+    assert.equal(standards.toolchains[name].version, version, name);
+    assert.ok(standards.toolchains[name].sourceUrl.startsWith('https://'), name + ' source URL');
+    assert.ok(['LTS', 'stable'].includes(standards.toolchains[name].channel), name + ' stable channel');
+  }
+  assert.equal(standards.toolchains.electron.bundledNodeVersion, '24.22.3');
+  assert.equal(standards.toolchains.cCpp.versionPolicy, 'runner-managed');
+});
+
 test('repository runtime files and lock metadata match the approved Node.js pin', () => {
   const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
