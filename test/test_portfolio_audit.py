@@ -91,7 +91,9 @@ class PortfolioAuditTests(unittest.TestCase):
         font.write_bytes(b"not-a-real-font")
         result = scan_asset_evidence(fonts, [font])
         self.assertEqual(result["fontCount"], 1)
-        self.assertEqual(result["evidenceMissing"][0]["kind"], "font")
+        self.assertEqual(result["evidenceMissing"], [])
+        self.assertEqual(result["unregisteredAssets"][0]["kind"], "font")
+        self.assertEqual(result["unregisteredAssets"][0]["status"], "not-approved-for-bundling")
 
         digest = hashlib.sha256(font.read_bytes()).hexdigest()
         sidecar = Path(str(font) + ".license")
