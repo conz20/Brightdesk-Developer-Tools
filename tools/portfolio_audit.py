@@ -19,7 +19,7 @@ TOOLCHAIN_STANDARDS_PATH = Path(__file__).resolve().parents[1] / "config" / "too
 
 def load_toolchain_standards() -> dict[str, Any]:
     data = json.loads(TOOLCHAIN_STANDARDS_PATH.read_text(encoding="utf-8"))
-    required = {"node", "rust", "electron", "electronBuilder", "python", "ruby", "swift", "cmake", "cCpp"}
+    required = {"node", "rust", "electron", "electronBuilder", "python", "ruby", "swift", "powershell", "cmake", "cCpp"}
     toolchains = data.get("toolchains") if isinstance(data, dict) else None
     if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(toolchains, dict) or not required.issubset(toolchains):
         raise ValueError("The canonical toolchain standards file is invalid.")
@@ -698,6 +698,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
         ("python", {".py"}, (".python-version",), "Python"),
         ("ruby", {".rb"}, (".ruby-version",), "Ruby"),
         ("swift", {".swift"}, (".swift-version",), "Swift"),
+        ("powershell", {".ps1", ".psm1", ".psd1"}, (".powershell-version",), "PowerShell"),
     )
     for standard_key, suffixes, pin_names, label in runtime_specs:
         source_files = [
