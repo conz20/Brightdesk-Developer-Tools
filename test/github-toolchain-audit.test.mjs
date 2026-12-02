@@ -351,3 +351,50 @@ test('rejects prerelease toolchain versions even when incorrectly labelled stabl
     }
   }), /canonical stable toolchain record is missing or invalid: node/);
 });
+
+
+test('inherits the root Node.js baseline and lockfile for npm workspace packages', async () => {
+  const repository = 'conz20/Brightdesk-Suite';
+  const data = fixture({
+    'package.json': JSON.stringify({
+      name: 'suite',
+      engines: { node: '26.14.0' },
+      workspaces: ['apps/*', 'packages/*']
+    }),
+    'package-lock.json': JSON.stringify({
+      name: 'suite',
+      lockfileVersion: 3,
+      packages: {
+        '': { engines: { node: '26.14.0' } },
+        'node_modules/electron': { version: '45.6.0' },
+        'node_modules/electron-builder': { version: '26.18.1' }
+      }
+    }),
+    '.node-version': '26.14.0\\n',
+    'apps/pages/package.json': JSON.stringify({
+      name: '@brightdesk/pages',
+      devDependencies: { electron: '45.6.0', 'electron-builder': '26.18.1' }
+    })
+  }, ['apps/pages/src/index.js']);
+  const { run } = createRunner({ [repository]: data });
+  const report = await createGitHubToolchainAuditClient({
+    allowlistedRepositories: [repository],
+    standards,
+    run
+  }).auditPortfolio();
+
+  const checks = report.repositories[0].checks;
+  const inheritedNode = checks.find(item => item.id === 'node-engine' && item.path === 'apps/pages/package.json');
+  assert.equal(inheritedNode?.status, 'pass');
+  assert.match(inheritedNode?.actual ?? '', /inherited/);
+  assert.ok(checks.some(item =>
+    item.id === 'electron-resolved'
+      && item.path === 'package-lock.json'
+      && item.status === 'pass'
+  ));
+  assert.ok(checks.some(item =>
+    item.id === 'electron-builder-resolved'
+      && item.path === 'package-lock.json'
+      && item.status === 'pass'
+  ));
+});
