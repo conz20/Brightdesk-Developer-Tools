@@ -792,6 +792,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
     missing_asset_evidence = sum(len(item.get("assetEvidence", {}).get("evidenceMissing", [])) for item in present)
     unregistered_assets = sum(len(item.get("assetEvidence", {}).get("unregisteredAssets", [])) for item in present)
     toolchain_mismatches = sum(item.get("toolchainEvidence", {}).get("mismatchCount", 0) for item in present)
+    toolchain_unknowns = sum(item.get("toolchainEvidence", {}).get("unknownCount", 0) for item in present)
     return {
         "owner": OWNER,
         "repositoryCount": len(portfolio),
@@ -803,6 +804,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "assetsMissingProvenanceEvidence": missing_asset_evidence,
             "assetsNotApprovedForBundling": unregistered_assets,
             "toolchainMismatches": toolchain_mismatches,
+            "toolchainUnknowns": toolchain_unknowns,
             "apiContractsNeedingReview": sum(
                 len(item.get("apiContracts", {}).get("changedContractFiles", [])) for item in present
             ),
@@ -815,6 +817,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "API checks identify changed contract files against the selected local Git base ref; they do not prove semantic compatibility.",
             "Platform workflow labels are not build results. Successful Windows, macOS and Linux builds require current CI run evidence.",
             "Only local checkouts named in the checked-in conz20 allowlist are inspected. Missing checkouts are reported, never silently skipped.",
+            "CMake and C/C++ toolchain versions remain unknown until actual native runner evidence is recorded; unknown is not a passing result.",
             "Repository files are read only. No project script, build, install, network request or repository write is performed.",
         ],
     }
@@ -825,7 +828,7 @@ def main() -> int:
     parser.add_argument("--root", type=Path, help="Directory containing the approved Brightdesk checkouts.")
     parser.add_argument("--base-ref", default="main", help="Local Git base ref for API-contract path comparison.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
-    parser.add_argument("--strict", action="store_true", help="Fail on secret hits, missing licence or asset evidence, or missing local checkouts.")
+    parser.add_argument("--strict", action="store_true", help="Fail on secret hits, missing licence or asset evidence, mismatches or unknown toolchain evidence, or missing local checkouts.")
     args = parser.parse_args()
     root = args.root or (Path.cwd().parent if Path.cwd().name == "Brightdesk-Developer-Tools" else Path.cwd())
     try:
@@ -842,6 +845,7 @@ def main() -> int:
         print(f"  Registered assets with invalid rights/hash evidence: {summary['assetsMissingProvenanceEvidence']}")
         print(f"  Unregistered assets not approved for bundling: {summary['assetsNotApprovedForBundling']}")
         print(f"  Toolchain pin mismatches: {summary['toolchainMismatches']}")
+        print(f"  Unknown toolchain evidence: {summary['toolchainUnknowns']}")
         print(f"  API contract changes needing review: {summary['apiContractsNeedingReview']}")
         print("  Verified native builds: 0 (current platform CI evidence required)")
         if report["missingRepositories"]:
@@ -867,7 +871,7 @@ def main() -> int:
         return int(bool(
             report["missingRepositories"] or summary["secretFindings"]
             or summary["repositoriesMissingLicenceEvidence"] or summary["assetsMissingProvenanceEvidence"]
-            or summary["toolchainMismatches"]
+            or summary["toolchainMismatches"] or summary["toolchainUnknowns"]
         ))
     return 0
 
