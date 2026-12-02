@@ -32,7 +32,7 @@ Markdown is the default output. JSON is suitable for later reporting and dashboa
 | Area | Evidence checked |
 |---|---|
 | Node.js | Exact `engines.node`, nearest `.node-version` / `.nvmrc`, and literal or file-based `actions/setup-node` workflow pins |
-| Rust | `rust-toolchain` / `rust-toolchain.toml` when a `Cargo.toml` is present |
+| Rust | `rust-toolchain` / `rust-toolchain.toml` when a `Cargo.toml` or source-only `.rs` component is present |
 | Electron | Declared version and resolved npm lockfile version when declared |
 | electron-builder | Declared version and resolved npm lockfile version when declared |
 | Python | `.python-version` and literal or file-based `actions/setup-python` pins when Python source is present |
