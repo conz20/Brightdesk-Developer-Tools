@@ -235,3 +235,20 @@ test('rejects malformed changed-file metadata instead of hiding incomplete detai
     /changed-file evidence is incomplete/
   );
 });
+
+
+test('rejects control characters in changed filenames', async () => {
+  const { run } = fakeRunner([{
+    stdout: httpResponse([{
+      filename: 'src/editor' + String.fromCharCode(0) + '.mjs',
+      status: 'modified',
+      additions: 1,
+      deletions: 0
+    }])
+  }]);
+  const client = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run });
+  await assert.rejects(
+    () => client.listChangedFiles(repository, 12),
+    /changed-file evidence is incomplete/
+  );
+});
