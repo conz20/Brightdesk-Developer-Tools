@@ -139,7 +139,7 @@ function validateResult(result) {
   }
   for (const item of result.ranked) {
     if (!item || typeof item !== 'object'
-        || typeof item.repository !== 'string' || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(item.repository)
+        || typeof item.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(item.repository)
         || !Number.isSafeInteger(item.number) || item.number < 1
         || item.url !== 'https://github.com/' + item.repository + '/pull/' + item.number
         || typeof item.author !== 'string' || !/^[A-Za-z0-9-]{1,39}$/.test(item.author)
