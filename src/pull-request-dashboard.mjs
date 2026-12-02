@@ -6,6 +6,7 @@ const STATUSES = new Set([
 ]);
 const PRIORITIES = new Set(['action-required', 'owner-review', 'inspect', 'review', 'deferred']);
 const EFFORTS = new Set(['easy', 'moderate', 'complex', 'unknown']);
+const FILE_STATUSES = new Set(['added', 'removed', 'modified', 'renamed', 'copied', 'changed', 'unchanged']);
 const QUEUE_ERROR_KINDS = new Set([
   'rate-limited', 'forbidden', 'authentication-required', 'not-found-or-inaccessible',
   'network-unavailable', 'repository-not-allowlisted', 'invalid-pull-request-data',
@@ -29,12 +30,69 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function validateDetails(details) {
+  if (!details || typeof details !== 'object' || Array.isArray(details)
+      || typeof details.title !== 'string' || details.title.length > 300
+      || typeof details.titleTruncated !== 'boolean'
+      || typeof details.body !== 'string' || details.body.length > 12000
+      || typeof details.bodyTruncated !== 'boolean'
+      || !(details.headBranch === null || (typeof details.headBranch === 'string' && details.headBranch.length <= 255))
+      || !(details.baseBranch === null || (typeof details.baseBranch === 'string' && details.baseBranch.length <= 255))
+      || !(details.mergeable === null || typeof details.mergeable === 'boolean')
+      || typeof details.evidenceInspected !== 'boolean'
+      || !Array.isArray(details.changedFiles) || details.changedFiles.length > 100
+      || typeof details.changedFilesTruncated !== 'boolean'
+      || !Array.isArray(details.checks) || details.checks.length > 100
+      || typeof details.checksTruncated !== 'boolean'
+      || !Array.isArray(details.reviews) || details.reviews.length > 100
+      || typeof details.reviewsTruncated !== 'boolean'
+      || !(details.approvalRequirementSatisfied === null || typeof details.approvalRequirementSatisfied === 'boolean')
+      || !(details.unresolvedConversations === null
+        || (Number.isSafeInteger(details.unresolvedConversations) && details.unresolvedConversations >= 0))
+      || !Array.isArray(details.securityFindings) || details.securityFindings.length > 50
+      || typeof details.securityFindingsTruncated !== 'boolean') {
+    throw new TypeError('dashboard contains invalid pull-request detail data.');
+  }
+  for (const file of details.changedFiles) {
+    if (!file || typeof file.filename !== 'string' || file.filename.length < 1 || file.filename.length > 1024
+        || /[\\u0000-\\u001f\\u007f]/.test(file.filename)
+        || !FILE_STATUSES.has(file.status)
+        || !Number.isSafeInteger(file.additions) || file.additions < 0
+        || !Number.isSafeInteger(file.deletions) || file.deletions < 0) {
+      throw new TypeError('dashboard contains invalid changed-file detail data.');
+    }
+  }
+  for (const check of details.checks) {
+    if (!check || typeof check.name !== 'string' || check.name.length > 300
+        || typeof check.status !== 'string' || check.status.length > 100
+        || !(check.conclusion === null || (typeof check.conclusion === 'string' && check.conclusion.length <= 100))) {
+      throw new TypeError('dashboard contains invalid check detail data.');
+    }
+  }
+  for (const review of details.reviews) {
+    if (!review || typeof review.reviewer !== 'string' || !/^[A-Za-z0-9-]{1,39}$/.test(review.reviewer)
+        || typeof review.state !== 'string' || review.state.length > 32
+        || !(review.commitId === null || (typeof review.commitId === 'string' && /^[a-f0-9]{40}$/i.test(review.commitId)))
+        || !(review.submittedAt === null || (typeof review.submittedAt === 'string' && review.submittedAt.length <= 50))) {
+      throw new TypeError('dashboard contains invalid review detail data.');
+    }
+  }
+  for (const finding of details.securityFindings) {
+    if (!finding || typeof finding.severity !== 'string' || finding.severity.length > 32
+        || typeof finding.state !== 'string' || finding.state.length > 32
+        || typeof finding.resolved !== 'boolean') {
+      throw new TypeError('dashboard contains invalid security detail data.');
+    }
+  }
+}
+
 function validateResult(result) {
   if (!result || typeof result !== 'object' || Array.isArray(result)
       || typeof result.complete !== 'boolean'
       || !Number.isSafeInteger(result.inspected) || result.inspected < 0
       || !Array.isArray(result.ranked)
-      || (result.unavailableRepositories !== undefined && !Array.isArray(result.unavailableRepositories))) {
+      || (result.unavailableRepositories !== undefined && !Array.isArray(result.unavailableRepositories))
+      || (result.repositories !== undefined && !Array.isArray(result.repositories))) {
     throw new TypeError('dashboard data is invalid.');
   }
   for (const unavailable of result.unavailableRepositories ?? []) {
@@ -43,6 +101,16 @@ function validateResult(result) {
         || !/^conz20\/[A-Za-z0-9_.-]+$/.test(unavailable.repository)
         || !QUEUE_ERROR_KINDS.has(unavailable.reason)) {
       throw new TypeError('dashboard contains an invalid unavailable repository record.');
+    }
+  }
+  for (const repository of result.repositories ?? []) {
+    if (!repository || typeof repository !== 'object'
+        || typeof repository.repository !== 'string' || !/^conz20\\/[A-Za-z0-9_.-]+$/.test(repository.repository)
+        || typeof repository.complete !== 'boolean'
+        || !(repository.pullRequestCount === null
+          || (Number.isSafeInteger(repository.pullRequestCount) && repository.pullRequestCount >= 0))
+        || (repository.reason !== undefined && !QUEUE_ERROR_KINDS.has(repository.reason))) {
+      throw new TypeError('dashboard contains an invalid repository record.');
     }
   }
   for (const item of result.ranked) {
@@ -55,9 +123,11 @@ function validateResult(result) {
         || !Number.isSafeInteger(item.score) || item.score < 0 || item.score > 100
         || !EFFORTS.has(item.effort)
         || !Number.isSafeInteger(item.ageDays) || item.ageDays < 0
+        || typeof item.headSha !== 'string' || !/^[a-f0-9]{40}$/i.test(item.headSha)
         || !Array.isArray(item.reasons) || !item.reasons.every(reason => typeof reason === 'string')) {
       throw new TypeError('dashboard contains an invalid pull-request record.');
     }
+    if (item.details !== undefined && item.details !== null) validateDetails(item.details);
   }
 }
 
@@ -66,37 +136,129 @@ const DASHBOARD_SCRIPT = `
   const search = document.querySelector('#search');
   const status = document.querySelector('#status-filter');
   const priority = document.querySelector('#priority-filter');
+  const repository = document.querySelector('#repository-filter');
+  const author = document.querySelector('#author-filter');
+  const age = document.querySelector('#age-filter');
   const rows = [...document.querySelectorAll('[data-pr-row]')];
   const visible = document.querySelector('#visible-count');
   function applyFilters() {
     const term = search.value.trim().toLowerCase();
     let count = 0;
     for (const row of rows) {
+      const ageDays = Number(row.dataset.ageDays);
+      const ageMatches = !age.value
+        || (age.value === 'under-7' && ageDays < 7)
+        || (age.value === '7-to-29' && ageDays >= 7 && ageDays < 30)
+        || (age.value === '30-plus' && ageDays >= 30);
       const matches = row.dataset.search.includes(term)
         && (!status.value || row.dataset.status === status.value)
-        && (!priority.value || row.dataset.priority === priority.value);
+        && (!priority.value || row.dataset.priority === priority.value)
+        && (!repository.value || row.dataset.repository === repository.value)
+        && (!author.value || row.dataset.author === author.value)
+        && ageMatches;
       row.hidden = !matches;
       if (matches) count += 1;
     }
     visible.textContent = String(count);
   }
-  for (const control of [search, status, priority]) control.addEventListener('input', applyFilters);
+  search.addEventListener('input', applyFilters);
+  for (const control of [status, priority, repository, author, age]) control.addEventListener('change', applyFilters);
+  for (const shortcut of document.querySelectorAll('[data-repository-shortcut]')) {
+    shortcut.addEventListener('click', () => {
+      repository.value = shortcut.dataset.repositoryShortcut;
+      applyFilters();
+      repository.focus();
+    });
+  }
   applyFilters();
 })();
 `.trim();
 
+function renderDetailPanel(item) {
+  const details = item.details;
+  if (!details) {
+    return '<details class="detail-panel"><summary>Details not inspected</summary><p class="detail-note">Current detail data was not loaded for this pull request. No checks or reviews are implied by this row.</p></details>';
+  }
+  const changedFiles = details.changedFiles.length
+    ? '<ul class="detail-list">' + details.changedFiles.slice(0, 40).map(file =>
+      '<li><code>' + escapeHtml(file.filename) + '</code><span class="detail-stat">'
+      + escapeHtml(file.status) + ' · +' + file.additions + ' / −' + file.deletions + '</span></li>').join('') + '</ul>'
+    : '<p class="detail-note">No changed-file entries were returned.</p>';
+  const filesNote = details.changedFilesTruncated || details.changedFiles.length > 40
+    ? '<p class="detail-note">Showing the first 40 changed files. The full returned list was larger.</p>' : '';
+  const checks = details.evidenceInspected
+    ? (details.checks.length
+      ? '<ul class="detail-list">' + details.checks.slice(0, 30).map(check =>
+        '<li><strong>' + escapeHtml(check.name) + '</strong><span class="detail-stat">'
+        + escapeHtml(check.status) + ' · ' + escapeHtml(check.conclusion ?? 'no conclusion') + '</span></li>').join('') + '</ul>'
+      : '<p class="detail-note">No check runs or status contexts were reported.</p>')
+    : '<p class="detail-note">Check evidence was not inspected. No passing result is implied.</p>';
+  const checksNote = details.checksTruncated || details.checks.length > 30
+    ? '<p class="detail-note">Showing the first 30 check results.</p>' : '';
+  const reviews = details.evidenceInspected
+    ? (details.reviews.length
+      ? '<ul class="detail-list">' + details.reviews.slice(0, 20).map(review =>
+        '<li><strong>' + escapeHtml(review.reviewer) + '</strong><span class="detail-stat">'
+        + escapeHtml(review.state) + ' · ' + escapeHtml(review.submittedAt ?? 'date unavailable') + '</span></li>').join('') + '</ul>'
+      : '<p class="detail-note">No submitted reviews were reported.</p>')
+    : '<p class="detail-note">Review evidence was not inspected.</p>';
+  const reviewsNote = details.reviewsTruncated || details.reviews.length > 20
+    ? '<p class="detail-note">Showing the first 20 review submissions.</p>' : '';
+  const security = details.evidenceInspected
+    ? (details.securityFindings.length
+      ? '<ul class="detail-list">' + details.securityFindings.slice(0, 20).map(finding =>
+        '<li><strong>' + escapeHtml(finding.severity.toUpperCase()) + '</strong><span class="detail-stat">'
+        + escapeHtml(finding.state) + (finding.resolved ? ' · resolved' : ' · open') + '</span></li>').join('') + '</ul>'
+      : '<p class="detail-note">No open code-scanning alerts were reported.</p>')
+    : '<p class="detail-note">Code-scanning evidence was not inspected.</p>';
+  const securityNote = details.securityFindingsTruncated || details.securityFindings.length > 20
+    ? '<p class="detail-note">Showing the first 20 security findings.</p>' : '';
+  const mergeable = details.mergeable === true ? 'GitHub reports this pull request as mergeable.'
+    : details.mergeable === false ? 'Merge conflict detected.'
+    : 'GitHub has not calculated mergeability.';
+  const approval = details.approvalRequirementSatisfied === true ? 'Required approval condition satisfied.'
+    : details.approvalRequirementSatisfied === false ? 'Required approval condition not satisfied.'
+    : 'Required approval state not available.';
+  const description = details.body
+    ? '<div class="detail-body">' + escapeHtml(details.body) + '</div>'
+    : '<p class="detail-note">No description provided.</p>';
+  const truncationNote = details.bodyTruncated
+    ? '<p class="detail-note">Description shortened for this local view.</p>' : '';
+  const evidenceNote = details.evidenceInspected
+    ? 'Current-head review and check evidence was inspected.'
+    : 'Only basic PR detail was loaded; review, check and security evidence was not inspected.';
+  return '<details class="detail-panel"><summary>View pull-request details</summary><div class="detail-content">'
+    + '<h3>' + escapeHtml(details.title) + '</h3>' + (details.titleTruncated ? '<p class="detail-note">Title shortened.</p>' : '')
+    + description + truncationNote
+    + '<p class="detail-note">' + evidenceNote + '</p>'
+    + '<div class="detail-grid">'
+    + '<section><h4>Branches and status</h4><p><strong>Base:</strong> ' + escapeHtml(details.baseBranch ?? 'unknown')
+    + '<br><strong>Head:</strong> ' + escapeHtml(details.headBranch ?? 'unknown')
+    + '<br><strong>Commit:</strong> <code>' + escapeHtml(item.headSha) + '</code>'
+    + '<br>' + escapeHtml(mergeable) + '<br>' + escapeHtml(approval)
+    + '<br>' + escapeHtml(details.unresolvedConversations === null ? 'Unresolved conversations not inspected.' : details.unresolvedConversations + ' unresolved conversations')
+    + '</p><p><a href="' + escapeHtml(item.url + '/files') + '" target="_blank" rel="noopener noreferrer">Open changed files on GitHub</a></p></section>'
+    + '<section><h4>Changed files</h4>' + changedFiles + filesNote + '</section>'
+    + '<section><h4>Checks</h4>' + checks + checksNote
+    + '<p><a href="' + escapeHtml(item.url + '/checks') + '" target="_blank" rel="noopener noreferrer">Open checks on GitHub</a></p></section>'
+    + '<section><h4>Reviews</h4>' + reviews + reviewsNote + '</section>'
+    + '<section><h4>Code scanning</h4>' + security + securityNote + '</section>'
+    + '</div></div></details>';
+}
+
 function renderRow(item) {
   const reasons = item.reasons.map(reason => REASONS[reason] ?? reason).join(' ');
+  const title = item.details?.title ?? '';
   const searchable = [
     item.repository, item.number, item.author, item.status, item.priority,
-    item.effort, reasons
+    item.effort, title, reasons
   ].join(' ').toLowerCase();
   const reasonMarkup = item.reasons.length
     ? '<ul class="reasons">' + item.reasons.map(reason =>
       '<li>' + escapeHtml(REASONS[reason] ?? reason) + '</li>').join('') + '</ul>'
     : '<span class="muted">No additional flags</span>';
-  return `<tr data-pr-row data-search="${escapeHtml(searchable)}" data-status="${escapeHtml(item.status)}" data-priority="${escapeHtml(item.priority)}">
-    <td><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.repository)} #${item.number}</a><div class="subtle">by ${escapeHtml(item.author)}</div></td>
+  return `<tr data-pr-row data-search="${escapeHtml(searchable)}" data-status="${escapeHtml(item.status)}" data-priority="${escapeHtml(item.priority)}" data-repository="${escapeHtml(item.repository)}" data-author="${escapeHtml(item.author)}" data-age-days="${item.ageDays}" data-head-sha="${escapeHtml(item.headSha)}">
+    <td><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.repository)} #${item.number}</a><div class="subtle">by ${escapeHtml(item.author)} · head <code>${escapeHtml(item.headSha.slice(0, 12))}</code></div>${renderDetailPanel(item)}</td>
     <td><span class="status status-${escapeHtml(item.status)}">${escapeHtml(item.status)}</span></td>
     <td><strong>${escapeHtml(item.priority.replaceAll('-', ' '))}</strong><div class="subtle">Score ${item.score}/100</div></td>
     <td>${escapeHtml(item.effort)}</td>
@@ -112,6 +274,23 @@ export function renderPullRequestDashboard(result, { generatedAt = new Date() } 
   }
   const counts = Object.fromEntries([...PRIORITIES].map(priority =>
     [priority, result.ranked.filter(item => item.priority === priority).length]));
+  const repositorySummaries = result.repositories?.length
+    ? result.repositories
+    : [...new Set(result.ranked.map(item => item.repository))].sort().map(repository => ({
+      repository,
+      complete: true,
+      pullRequestCount: result.ranked.filter(item => item.repository === repository).length
+    }));
+  const authors = [...new Set(result.ranked.map(item => item.author))].sort();
+  const repositoryOptions = repositorySummaries.map(entry =>
+    '<option value="' + escapeHtml(entry.repository) + '">' + escapeHtml(entry.repository) + '</option>').join('');
+  const authorOptions = authors.map(author =>
+    '<option value="' + escapeHtml(author) + '">' + escapeHtml(author) + '</option>').join('');
+  const repositoryCards = repositorySummaries.map(entry => {
+    const count = entry.complete ? entry.pullRequestCount + ' open PRs' : 'Not checked — ' + (entry.reason ?? 'incomplete');
+    return '<button type="button" class="repo-card" data-repository-shortcut="' + escapeHtml(entry.repository) + '"><strong>'
+      + escapeHtml(entry.repository) + '</strong><span>' + escapeHtml(count) + '</span></button>';
+  }).join('');
   const completeLabel = result.complete ? 'Complete evidence refresh' : 'Incomplete evidence refresh';
   const unavailable = result.unavailableRepositories ?? [];
   const unavailableMarkup = unavailable.length
@@ -148,6 +327,15 @@ input{flex:1;min-width:220px}select{min-width:175px}.count{margin-left:auto;colo
 a{color:var(--accent);font-weight:650;text-decoration:none}a:hover{text-decoration:underline}.status{display:inline-block;border-radius:999px;padding:4px 8px;background:#eef2f7;font-size:11px;font-weight:700}
 .status-needs-work{background:#fee2e2;color:#991b1b}.status-ready-for-owner-review{background:#dcfce7;color:#166534}.status-not-inspected,.status-conflicted{background:#fef3c7;color:#92400e}.status-draft{background:#f1f5f9;color:#475569}
 .reasons{margin:0;padding-left:16px;color:#475569}.reasons li+li{margin-top:3px}.empty{padding:30px;text-align:center;color:var(--muted)}
+.repository-overview{margin:24px 0}.repository-overview h2{font-size:16px;margin:0 0 10px}.repo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.repo-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.repo-card:hover,.repo-card:focus{border-color:var(--accent);outline-color:var(--accent)}.repo-card strong{font-size:12px}.repo-card span{font-size:12px;color:var(--muted)}
+.detail-panel{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}.detail-panel summary{color:var(--accent);cursor:pointer;font-weight:650;font-size:12px}
+.detail-content{padding:12px 0 4px;max-width:980px}.detail-content h3{font-size:16px;margin:0 0 8px}.detail-content h4{font-size:12px;margin:0 0 7px}
+.detail-body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid var(--line);padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.detail-grid section{min-width:0}.detail-grid p{font-size:12px;margin:5px 0;overflow-wrap:anywhere}
+.detail-list{padding-left:17px;margin:4px 0;font-size:12px}.detail-list li{margin:4px 0;overflow-wrap:anywhere}.detail-stat{display:block;color:var(--muted);font-size:11px}
+.detail-note{font-size:11px;color:var(--muted);margin:6px 0}.detail-grid code{overflow-wrap:anywhere}.detail-grid a{font-size:11px}
 footer{margin-top:16px;color:var(--muted);font-size:12px}
 @media(max-width:760px){main{padding:24px 14px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.count{width:100%;margin-left:0}h1{font-size:25px}}
 </style>
@@ -165,6 +353,10 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
     <div class="metric"><strong>${counts.inspect}</strong><span>Needs inspection</span></div>
     <div class="metric"><strong>${counts.deferred}</strong><span>Drafts deferred</span></div>
   </section>
+  <section class="repository-overview" aria-label="Repository overview">
+    <h2>Repositories</h2>
+    <div class="repo-grid">${repositoryCards || '<p class="detail-note">No repository summary was available in this refresh.</p>'}</div>
+  </section>
   <section class="panel" aria-label="Pull request queue">
     <div class="toolbar">
       <input id="search" type="search" aria-label="Search pull requests" placeholder="Search repository, author or review reason">
@@ -180,6 +372,12 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
         <option value="owner-review">Owner review</option><option value="inspect">Inspect</option>
         <option value="review">Review</option><option value="deferred">Deferred</option>
       </select>
+      <select id="repository-filter" aria-label="Filter by repository"><option value="">All repositories</option>${repositoryOptions}</select>
+      <select id="author-filter" aria-label="Filter by author"><option value="">All authors</option>${authorOptions}</select>
+      <select id="age-filter" aria-label="Filter by last update">
+        <option value="">Any update age</option><option value="under-7">Updated within 7 days</option>
+        <option value="7-to-29">Updated 7–29 days ago</option><option value="30-plus">No update for 30+ days</option>
+      </select>
       <span class="count"><strong id="visible-count">${result.ranked.length}</strong> shown</span>
     </div>
     <div class="table-wrap">
@@ -189,7 +387,7 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
       </table>
     </div>
   </section>
-  <footer>Local report only. It contains approved status/count metadata, not pull-request titles, descriptions, comments, diffs, logs, credentials or customer content. It does not approve or merge pull requests.</footer>
+  <footer>Local-only review file. It may contain untrusted PR titles and descriptions, changed filenames, check names and review summaries. Text is displayed as plain text; embedded links and markup are not rendered. Do not publish or commit this file. It contains no patches, review-comment bodies, workflow logs, credentials or tokens, and it does not approve or merge pull requests.</footer>
 </main>
 <script>${DASHBOARD_SCRIPT}</script>
 </body>
