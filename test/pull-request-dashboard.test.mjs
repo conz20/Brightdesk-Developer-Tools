@@ -27,7 +27,7 @@ test('renders the dashboard title', () => {
 });
 
 test('renders the canonical repository and pull-request reference', () => {
-  assert.match(renderBaselineDashboard(), /conz20\\/Brightdesk-Pages #12/);
+  assert.ok(renderBaselineDashboard().includes('conz20/Brightdesk-Pages #12'));
 });
 
 test('renders the human-readable action-required label', () => {
@@ -47,7 +47,10 @@ test('restricts default content sources in the Content Security Policy', () => {
 });
 
 test('uses only approved GitHub destinations', () => {
-  assert.doesNotMatch(renderBaselineDashboard(), /https?:\\/\\/(?!github\\.com\\/)/i);
+  const html = renderBaselineDashboard();
+  const destinations = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(destinations.length > 0);
+  assert.ok(destinations.every(url => url.startsWith('https://github.com/')));
 });
 test('escapes untrusted review reason text rather than executing markup', () => {
   const html = renderPullRequestDashboard({
