@@ -12,9 +12,13 @@ permissions:
 
 jobs:
   quality:
-    name: Verify Brightdesk developer tools
-    # GitHub-hosted runner: this job does not depend on the owner's Mac being online.
-    runs-on: ubuntu-latest
+    name: Verify Brightdesk developer tools (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    # GitHub-hosted runners verify the cross-platform CLI without using the owner's computer.
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - name: Check out Brightdesk Developer Tools
@@ -32,7 +36,15 @@ jobs:
         run: npm run check
       - name: Run developer-tool regression tests
         run: npm test
-      - name: Run Python language inventory regression tests
-        run: python3 -m unittest discover -s test -p 'test_*.py'
       - name: Verify JSON diagnostic output
         run: node bin/brightdesk-dev.mjs doctor --root . --json > doctor-report.json
+
+  portfolio-audit-tests:
+    name: Verify portfolio audit safety and compliance checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Brightdesk Developer Tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+      - name: Run Python inventory and audit regression tests
+        run: python3 -m unittest discover -s test -p 'test_*.py'
