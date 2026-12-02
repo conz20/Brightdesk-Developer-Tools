@@ -13,10 +13,9 @@ test('quality workflow checks the CLI on GitHub-hosted Windows macOS and Linux r
 });
 
 test('quality workflow pins the current stable Node.js LTS runtime', () => {
-  assert.match(workflow, /name: Set up Node\.js 26\.13\.1/);
-  assert.match(workflow, /node-version:\s*26\.13\.1/);
+  assert.match(workflow, /name: Set up Node\.js 26\.14\.0/);
+  assert.match(workflow, /node-version:\s*26\.14\.0/);
 });
-
 test('quality workflow pins current verified GitHub Actions releases', () => {
   assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
   assert.match(workflow, /actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/);
