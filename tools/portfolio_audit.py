@@ -347,7 +347,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             checks.append({"id": "package-json", "status": "unknown", "expected": "valid JSON", "actual": "invalid JSON"})
     engines = package.get("engines", {}) if isinstance(package.get("engines"), dict) else {}
     node_declared = bool(package_text)
-    node_expected = "26.13.1"
+    node_expected = "26.14.0"
     if node_declared:
         actual = engines.get("node")
         status = "pass" if actual == node_expected else "mismatch"
@@ -388,7 +388,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                     and isinstance(package.get(section, {}).get(name), str)), None)
         for name in ("electron", "electron-builder")
     }
-    for name, expected in (("electron", "45.5.0"), ("electron-builder", "26.18.0")):
+    for name, expected in (("electron", "45.2.1"), ("electron-builder", "26.18.0")):
         if declared[name] is not None:
             actual = declared[name]
             checks.append({
@@ -434,8 +434,8 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
         for _, manifest, actual in nearest:
             checks.append({
                 "id": "rust-toolchain",
-                "status": "pass" if actual == "1.100.1" else "mismatch",
-                "expected": "1.100.1",
+                "status": "pass" if actual == "1.99.1" else "mismatch",
+                "expected": "1.99.1",
                 "actual": actual + " (" + manifest + ")",
             })
 
