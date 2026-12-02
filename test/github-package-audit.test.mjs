@@ -33,15 +33,15 @@ function buildRepoFixture({ packageVersion = '4.4.0', nodeVersion = '26.14.0', i
     name: 'brightdesk-fixture',
     version: '0.1.0',
     engines: { node: nodeVersion },
-    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.5.0' } } : {})
+    ...(includeNpmDependencies ? { dependencies: { exceljs: '^4.4.0', ...(includeWorkspace ? { '@brightdesk/ui': 'workspace:*' } : {}) }, devDependencies: { electron: '45.6.0' } } : {})
   });
   const packageLock = JSON.stringify({
     name: 'brightdesk-fixture',
     lockfileVersion: 3,
     packages: {
-      '': { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.5.0' } },
+      '': { dependencies: { exceljs: '^4.4.0' }, devDependencies: { electron: '45.6.0' } },
       'node_modules/exceljs': { version: packageVersion },
-      'node_modules/electron': { version: '45.5.0' },
+      'node_modules/electron': { version: '45.6.0' },
       'node_modules/transitive-fixture': { version: '1.2.3' }
     }
   });
@@ -112,7 +112,7 @@ test('audits NPM and Cargo manifests from only the allowlisted main branches', a
 
 test('flags a repository Node engine pin that differs from the exact portfolio runtime', async () => {
   const repository = 'conz20/Brightdesk-Design-System';
-  const { run } = createRunner({ [repository]: buildRepoFixture({ nodeVersion: '24.22.3' }) });
+  const { run } = createRunner({ [repository]: buildRepoFixture({ nodeVersion: '24.23.0' }) });
   const report = await createGitHubPackageAuditClient({
     allowlistedRepositories: [repository], run
   }).auditPortfolio();
