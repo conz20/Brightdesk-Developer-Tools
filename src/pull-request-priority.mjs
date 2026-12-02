@@ -317,6 +317,14 @@ export async function rankPortfolioPullRequests({
       };
       complete = false;
     }
+    const detailFiles = Array.isArray(evidence?.displayDetails?.changedFiles)
+      ? evidence.displayDetails.changedFiles
+      : null;
+    const changedFilePaths = Array.isArray(evidence?.changedFiles)
+      ? evidence.changedFiles
+      : detailFiles?.map(file => file.filename);
+    const detailAdditions = detailFiles?.reduce((total, file) => total + file.additions, 0);
+    const detailDeletions = detailFiles?.reduce((total, file) => total + file.deletions, 0);
     items.push({
       repository: pullRequest.repository,
       number: pullRequest.number,
@@ -327,7 +335,9 @@ export async function rankPortfolioPullRequests({
       updatedAt: pullRequest.updatedAt,
       draft: pullRequest.draft,
       classification,
-      ...(Array.isArray(evidence?.changedFiles) ? { changedFilePaths: evidence.changedFiles, changedFiles: evidence.changedFiles.length } : {}),
+      ...(Array.isArray(changedFilePaths) ? { changedFilePaths, changedFiles: changedFilePaths.length } : {}),
+      ...(Number.isSafeInteger(detailAdditions) ? { additions: detailAdditions } : {}),
+      ...(Number.isSafeInteger(detailDeletions) ? { deletions: detailDeletions } : {}),
       ...(Number.isSafeInteger(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
       ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
       ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
