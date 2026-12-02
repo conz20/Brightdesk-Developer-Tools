@@ -638,6 +638,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
         relative for relative in by_relative
         if Path(relative).suffix.lower() == ".rs"
     ]
+    checked_rust_components: set[str] = set()
     for source in rust_sources:
         source_parts = Path(source).parts[:-1]
         has_cargo_ancestor = any(
@@ -656,6 +657,11 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                     break
             if selected:
                 break
+        crate_root_parts = source_parts[:source_parts.index("src")] if "src" in source_parts else source_parts
+        component_key = selected or (Path(*crate_root_parts).as_posix() if crate_root_parts else "<root>")
+        if component_key in checked_rust_components:
+            continue
+        checked_rust_components.add(component_key)
         raw = read_text(repository / selected, 512) if selected else ""
         if selected and selected.endswith(".toml"):
             match = re.search(r"(?m)^\s*channel\s*=\s*['\"]([^'\"]+)['\"]", raw or "")
