@@ -48,6 +48,7 @@ function createClients(overrides = {}) {
     listBranchRules: async () => [],
     getBranchProtection: async () => null,
     listCodeScanningAlerts: async () => [],
+    listChangedFiles: async () => [],
     listReviewThreads: async () => ({
       repository: queueItem.repository,
       pullRequestNumber: queueItem.number,
@@ -333,4 +334,71 @@ test('rejects code-scanning findings with an unknown severity label', async () =
     () => reader.inspect(queueItem),
     /code-scanning evidence is incomplete/
   );
+});
+
+
+test('returns local-only PR detail data when explicitly requested for the dashboard', async () => {
+  const clients = createClients({
+    getPullRequest: async () => detail({
+      title: '<script>alert(1)</script> feature title',
+      body: '<img src=x onerror=alert(1)>',
+      head: { sha, ref: 'feature/detail-view' },
+      base: { ref: 'main' }
+    }),
+    listChangedFiles: async () => [{
+      filename: 'src/<unsafe>.mjs',
+      status: 'modified',
+      additions: 12,
+      deletions: 3,
+      patch: 'private source patch must not be returned'
+    }],
+    listReviewThreads: async () => ({
+      repository: queueItem.repository,
+      pullRequestNumber: queueItem.number,
+      total: 3,
+      unresolved: 2,
+      resolved: 1,
+      outdated: 1,
+      complete: true
+    })
+  });
+  const reader = createPullRequestEvidenceReader(clients);
+  const evidence = await reader.inspect(queueItem, { includeDetails: true });
+
+  assert.deepEqual(evidence.displayDetails, {
+    title: '<script>alert(1)</script> feature title',
+    body: '<img src=x onerror=alert(1)>',
+    bodyTruncated: false,
+    headBranch: 'feature/detail-view',
+    baseBranch: 'main',
+    mergeable: true,
+    changedFiles: [{
+      filename: 'src/<unsafe>.mjs',
+      status: 'modified',
+      additions: 12,
+      deletions: 3
+    }],
+    changedFilesTruncated: false,
+    checks: [{ name: 'quality', status: 'completed', conclusion: 'success' }],
+    reviews: [{
+      reviewer: 'reviewer-a',
+      state: 'APPROVED',
+      commitId: sha,
+      submittedAt: '2026-11-12T00:30:00Z'
+    }],
+    approvalRequirementSatisfied: true,
+    unresolvedConversations: 2,
+    securityFindings: []
+  });
+  assert.equal(JSON.stringify(evidence.displayDetails).includes('private source patch'), false);
+  assert.equal(JSON.stringify(evidence.displayDetails).includes('private review body'), false);
+});
+
+test('does not fetch or return PR descriptions or changed files during ordinary status inspection', async () => {
+  const clients = createClients();
+  const reader = createPullRequestEvidenceReader(clients);
+  const evidence = await reader.inspect(queueItem);
+
+  assert.equal(Object.hasOwn(evidence, 'displayDetails'), false);
+  assert.equal(clients.calls.includes('listChangedFiles'), false);
 });
