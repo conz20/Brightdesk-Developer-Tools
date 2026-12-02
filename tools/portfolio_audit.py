@@ -824,7 +824,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "API checks identify changed contract files against the selected local Git base ref; they do not prove semantic compatibility.",
             "Platform workflow labels are not build results. Successful Windows, macOS and Linux builds require current CI run evidence.",
             "Only local checkouts named in the checked-in conz20 allowlist are inspected. Missing checkouts are reported, never silently skipped.",
-            "CMake and C/C++ toolchain versions remain unknown until actual native runner evidence is recorded; unknown is not a passing result.",
+            "CMake and C/C++/Objective-C toolchain versions remain unknown until actual native runner evidence is recorded; unknown is not a passing result.",
             "Repository files are read only. No project script, build, install, network request or repository write is performed.",
         ],
     }
