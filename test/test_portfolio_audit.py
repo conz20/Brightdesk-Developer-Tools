@@ -285,7 +285,7 @@ class PortfolioAuditTests(unittest.TestCase):
     def test_toolchain_audit_flags_mismatched_and_unresolved_pins(self) -> None:
         pages = self.repo("Brightdesk-Pages")
         (pages / "package.json").write_text(json.dumps({
-            "engines": {"node": "24.22.2"},
+            "engines": {"node": "24.23.0"},
             "dependencies": {"electron": "45.2.1"},
         }), encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
