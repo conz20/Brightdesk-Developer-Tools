@@ -1,4 +1,4 @@
-const REPOSITORY = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const REPOSITORY = /^conz20\/[A-Za-z0-9_.-]+$/;
 const PRIORITY_LABELS = new Set(['priority:critical', 'priority:high', 'critical', 'urgent', 'security']);
 const BUG_LABELS = new Set(['bug', 'type:bug']);
 function validDate(value, name) {
