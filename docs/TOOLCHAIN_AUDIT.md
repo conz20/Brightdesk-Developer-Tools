@@ -40,7 +40,7 @@ Markdown is the default output. JSON is suitable for later reporting and dashboa
 | Swift | `.swift-version` when Swift source is present |
 | PowerShell | `.powershell-version` when PowerShell source is present |
 | CMake | Reports unknown until the native runner's actual CMake version is captured |
-| C/C++ | Reports unknown until the native runner's actual compiler version is captured |
+| C/C++/Objective-C | Reports unknown until the native runner's actual compiler version is captured |
 
 Electron 45.5.0 embeds Node.js 24.22.3. That embedded runtime is distinct from the Brightdesk Node.js 26.14.0 development runtime.
 
