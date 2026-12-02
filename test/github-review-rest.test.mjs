@@ -192,3 +192,46 @@ test('preserves the shared rate-limit retry time from the session guard', async 
     error => error.kind === 'rate-limited' && error.retryAt === 1_800_000_060
   );
 });
+
+
+test('reads changed-file summaries through a bounded allowlisted GET endpoint', async () => {
+  const response = [{
+    filename: 'src/editor.mjs',
+    status: 'modified',
+    additions: 12,
+    deletions: 3,
+    patch: 'private patch must not be returned',
+    blob_url: 'https://private.example/blob'
+  }];
+  const { run, calls } = fakeRunner([{ stdout: httpResponse(response) }]);
+  const client = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run });
+  const result = await client.listChangedFiles(repository, 12);
+
+  assert.deepEqual(result, [{
+    filename: 'src/editor.mjs',
+    status: 'modified',
+    additions: 12,
+    deletions: 3
+  }]);
+  assert.ok(calls[0].includes('--method'));
+  assert.ok(calls[0].includes('GET'));
+  assert.ok(calls[0].some(value => value.endsWith('/pulls/12/files')));
+  assert.equal(JSON.stringify(result).includes('private patch'), false);
+  assert.equal(JSON.stringify(result).includes('private.example'), false);
+});
+
+test('rejects malformed changed-file metadata instead of hiding incomplete details', async () => {
+  const malformed = fakeRunner([{
+    stdout: httpResponse([{
+      filename: 'src/editor.mjs',
+      status: 'unknown',
+      additions: -1,
+      deletions: 0
+    }])
+  }]);
+  const client = createGitHubReviewRestClient({ allowlistedRepositories: allowlist, run: malformed.run });
+  await assert.rejects(
+    () => client.listChangedFiles(repository, 12),
+    /changed-file evidence is incomplete/
+  );
+});
