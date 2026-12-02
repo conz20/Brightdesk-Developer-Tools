@@ -7,7 +7,7 @@ function item(overrides = {}) {
   const repository = 'conz20/Brightdesk-Pages';
   const number = 12;
   return {
-    repository, number,
+    repository, number, headSha: 'a'.repeat(40), author: 'conz20',
     url: 'https://github.com/' + repository + '/pull/' + number,
     author: 'conz20', status: 'needs-work', priority: 'action-required',
     score: 100, effort: 'moderate', ageDays: 34,
@@ -89,4 +89,71 @@ test('explains unavailable repositories when showing a partial portfolio queue',
   assert.match(html, /not-found-or-inaccessible/);
   assert.match(html, /not-inspected/);
   assert.match(html, /not treated as passing/);
+});
+
+
+test('renders escaped PR descriptions and repository detail evidence as plain text', () => {
+  const html = renderPullRequestDashboard({
+    complete: true,
+    inspected: 1,
+    ranked: [item({
+      details: {
+        title: '<script>alert(1)</script> feature title',
+        body: '<img src=x onerror=alert(1)>',
+        bodyTruncated: false,
+        headBranch: 'feature/detail-view',
+        baseBranch: 'main',
+        mergeable: false,
+        changedFiles: [{
+          filename: 'src/<unsafe>.mjs',
+          status: 'modified',
+          additions: 12,
+          deletions: 3
+        }],
+        changedFilesTruncated: false,
+        checks: [{ name: 'quality <script>', status: 'completed', conclusion: 'failure' }],
+        reviews: [{ reviewer: 'reviewer-a', state: 'CHANGES_REQUESTED', commitId: 'a'.repeat(40), submittedAt: '2026-12-01T00:00:00Z' }],
+        approvalRequirementSatisfied: false,
+        unresolvedConversations: 2,
+        securityFindings: [{ severity: 'high', state: 'open', resolved: false }]
+      }
+    })]
+  });
+
+  assert.match(html, /&lt;script&gt;alert\(1\)&lt;\/script&gt; feature title/);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /src\/&lt;unsafe&gt;\.mjs/);
+  assert.match(html, /quality &lt;script&gt;/);
+  assert.match(html, /CHANGES_REQUESTED/);
+  assert.match(html, /2 unresolved conversations/);
+  assert.match(html, /High — open/);
+  assert.match(html, /Merge conflict detected/);
+  assert.doesNotMatch(html, /<script>alert\(1\)<\/script>/);
+  assert.doesNotMatch(html, /<img src=x onerror=/);
+});
+
+test('offers repository, author and age filters alongside review status and priority', () => {
+  const html = renderPullRequestDashboard({
+    complete: true,
+    inspected: 2,
+    ranked: [
+      item(),
+      item({
+        repository: 'conz20/Brightdesk-Sheets',
+        number: 20,
+        url: 'https://github.com/conz20/Brightdesk-Sheets/pull/20',
+        author: 'reviewer-a',
+        ageDays: 3,
+        details: null
+      })
+    ]
+  });
+
+  assert.match(html, /id="repository-filter"/);
+  assert.match(html, /id="author-filter"/);
+  assert.match(html, /id="age-filter"/);
+  assert.match(html, /Brightdesk-Pages/);
+  assert.match(html, /Brightdesk-Sheets/);
+  assert.match(html, /reviewer-a/);
+  assert.match(html, /data-head-sha/);
 });
