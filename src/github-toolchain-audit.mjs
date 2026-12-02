@@ -376,7 +376,7 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   if (cppSources.length) {
     addCheck(checks, repository, 'c-cpp-compiler', 'unknown',
       'native runner compiler version recorded per OS',
-      'C/C++ compiler is runner-managed and is not inferred from source files');
+      'C/C++/Objective-C compiler is runner-managed and is not inferred from source files');
   }
 
   const workflows = [...files.entries()].filter(([path]) =>
@@ -439,7 +439,7 @@ export function formatGitHubToolchainAuditMarkdown(report) {
         + ' | ' + markdownCell(item.check.actual) + ' | ' + markdownCell(item.check.path ?? 'not supplied') + ' |');
     }
   }
-  lines.push('', 'This is a read-only GitHub main-branch file audit. It does not clone repositories, install toolchains, run builds, execute project code, or write to GitHub. Unknown native CMake and C/C++ runner versions are not treated as passing.');
+  lines.push('', 'This is a read-only GitHub main-branch file audit. It does not clone repositories, install toolchains, run builds, execute project code, or write to GitHub. Unknown native CMake and C/C++/Objective-C runner versions are not treated as passing.');
   return lines.join('\n') + '\n';
 }
 
