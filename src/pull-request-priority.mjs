@@ -1,3 +1,5 @@
+import { classifyPullRequest } from './pull-request-status.mjs';
+
 const STATUS_BASE = Object.freeze({
   'needs-work': 100,
   'ready-for-owner-review': 90,
@@ -201,6 +203,89 @@ export function findRelatedPullRequestGroups(items) {
     a.pullRequests[0].repository.localeCompare(b.pullRequests[0].repository)
     || a.pullRequests[0].number - b.pullRequests[0].number
   );
+}
+
+/**
+ * Inspect and rank the current owner-approved PR queue without persisting data.
+ * Incomplete queues and rate limits remain visible; unknown evidence is never
+ * upgraded to a passing classification.
+ */
+export async function rankPortfolioPullRequests({
+  queueClient,
+  inspectPullRequest,
+  now = () => new Date()
+} = {}) {
+  if (!queueClient || typeof queueClient.listPortfolioOpenPullRequests !== 'function'
+      || typeof inspectPullRequest !== 'function' || typeof now !== 'function') {
+    throw new TypeError('queueClient, inspectPullRequest and now are required.');
+  }
+  const queue = await queueClient.listPortfolioOpenPullRequests();
+  if (!queue || typeof queue !== 'object' || typeof queue.complete !== 'boolean'
+      || !Array.isArray(queue.pullRequests)) {
+    throw new TypeError('portfolio pull-request queue is invalid.');
+  }
+  if (!queue.complete) {
+    return { complete: false, inspected: 0, ranked: [], relatedGroups: [], reason: 'portfolio-incomplete' };
+  }
+
+  const items = [];
+  let inspected = 0;
+  let complete = true;
+  let reason = null;
+  let paused = false;
+  for (const pullRequest of queue.pullRequests) {
+    let classification;
+    let evidence = null;
+    if (!paused) {
+      try {
+        evidence = await inspectPullRequest(pullRequest);
+        inspected += 1;
+      } catch (error) {
+        complete = false;
+        reason = error?.kind === 'rate-limited' ? 'rate-limited' : 'inspection-failed';
+        if (error?.kind === 'rate-limited') paused = true;
+      }
+    }
+    if (evidence && evidence.headSha === pullRequest.headSha) {
+      try {
+        classification = classifyPullRequest(evidence);
+      } catch {
+        classification = { status: 'not-inspected', reasons: ['evidence-invalid'] };
+        complete = false;
+      }
+    } else {
+      classification = {
+        status: 'not-inspected',
+        reasons: [paused ? 'rate-limit-paused' : evidence ? 'head-changed-during-inspection' : 'evidence-unavailable']
+      };
+      complete = false;
+    }
+    items.push({
+      repository: pullRequest.repository,
+      number: pullRequest.number,
+      url: pullRequest.url,
+      author: pullRequest.author,
+      headSha: pullRequest.headSha,
+      createdAt: pullRequest.createdAt,
+      updatedAt: pullRequest.updatedAt,
+      draft: pullRequest.draft,
+      classification,
+      ...(Array.isArray(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
+      ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
+      ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
+      ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {})
+    });
+  }
+
+  const observation = now();
+  const ranked = rankPullRequests(items, { now: observation });
+  return {
+    complete,
+    inspected,
+    ranked,
+    relatedGroups: findRelatedPullRequestGroups(items),
+    ...(reason ? { reason } : {})
+  };
 }
 
 export function formatPullRequestPriorityReport(result) {
