@@ -295,7 +295,7 @@ class PortfolioAuditTests(unittest.TestCase):
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
         self.assertEqual(result["status"], "mismatch")
-        self.assertGreaterEqual(result["mismatchCount"], 3)
+        self.assertGreaterEqual(result["mismatchCount"], 4)
         self.assertIn("node-engine", [item["id"] for item in result["checks"]])
         self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
 
@@ -329,9 +329,11 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / "tools" / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
         (pages / "Sources" ).mkdir()
         (pages / "Sources" / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / "scripts" / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
         (pages / ".python-version").write_text("3.15.2\\n", encoding="utf-8")
         (pages / ".ruby-version").write_text("4.0.10\\n", encoding="utf-8")
         (pages / ".swift-version").write_text("6.4.3\\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.6.6\\n", encoding="utf-8")
 
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
@@ -343,15 +345,19 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(checks["ruby-version"]["expected"], "4.0.10")
         self.assertEqual(checks["swift-version"]["status"], "pass")
         self.assertEqual(checks["swift-version"]["expected"], "6.4.3")
+        self.assertEqual(checks["powershell-version"]["status"], "pass")
+        self.assertEqual(checks["powershell-version"]["expected"], "7.6.6")
 
     def test_language_toolchain_audit_flags_missing_and_outdated_pins(self) -> None:
         pages = self.repo("Brightdesk-Pages")
         (pages / "tool.py").write_text("print('tool')\\n", encoding="utf-8")
         (pages / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
         (pages / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
         (pages / ".python-version").write_text("3.15.1\\n", encoding="utf-8")
         (pages / ".ruby-version").write_text("3.4.13\\n", encoding="utf-8")
         (pages / ".swift-version").write_text("6.4.2\\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.5.11\\n", encoding="utf-8")
 
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
@@ -360,6 +366,7 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(checks["python-version"]["status"], "mismatch")
         self.assertEqual(checks["ruby-version"]["status"], "mismatch")
         self.assertEqual(checks["swift-version"]["status"], "mismatch")
+        self.assertEqual(checks["powershell-version"]["status"], "mismatch")
         self.assertGreaterEqual(result["mismatchCount"], 3)
 
     def test_cmake_and_c_cpp_compiler_versions_are_not_assumed_verified(self) -> None:
