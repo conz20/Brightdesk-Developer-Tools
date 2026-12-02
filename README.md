@@ -67,6 +67,7 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - `src/pull-request-evidence.mjs` combines those REST reads with review-thread counts for the exact current PR head. It strips PR bodies, review bodies and alert details from its returned evidence; normalizes only the fields used by the deterministic classifier; checks required review counts and status contexts; and fails closed for unsupported rules or incomplete sources.
 - `src/github-rate-limit.mjs` wraps the queue, REST, GraphQL and GitHub Contents calls with one per-command rate-limit circuit breaker. It honours primary/secondary rate-limit reset/retry times, detects GraphQL `rateLimit.remaining/resetAt`, pauses further requests and returns a safe retry time without exposing raw error details.
 - `src/portfolio-integrity.mjs` compares the current owner-approved inventory with GitHub's live owner repository list. It validates account identity, repository presence, visibility, archive state and default branch, and fails closed when the response is incomplete or malformed. The CLI exposes this as `brightdesk-dev portfolio-check` for an explicit read-only portfolio acceptance check.
+- `src/github-ci-audit.mjs` adds `brightdesk-dev ci-check`, a sequential, GET-only audit of the newest `main`-branch Actions run and its jobs in every allowlisted repository. It distinguishes a failed run with no recorded steps from a failure after steps began, reports runner assignment and step counts, and preserves no-run, inaccessible, invalid and rate-limited states without treating them as passing. It never downloads logs, checks out code, retries jobs or changes workflow/runner settings. See [`docs/CI_AUDIT.md`](docs/CI_AUDIT.md).
 
 
 ## Current repository portfolio
@@ -104,6 +105,8 @@ node bin/brightdesk-dev.mjs packages
 python3 tools/language_inventory.py
 node bin/brightdesk-dev.mjs portfolio-check
 node bin/brightdesk-dev.mjs portfolio-check --json
+node bin/brightdesk-dev.mjs ci-check
+node bin/brightdesk-dev.mjs ci-check --json
 ~~~
 
 To inspect another project:
