@@ -55,7 +55,7 @@ function validateDetails(details) {
   }
   for (const file of details.changedFiles) {
     if (!file || typeof file.filename !== 'string' || file.filename.length < 1 || file.filename.length > 1024
-        || /[\\u0000-\\u001f\\u007f]/.test(file.filename)
+        || /[\u0000-\u001f\u007f]/.test(file.filename)
         || !FILE_STATUSES.has(file.status)
         || !Number.isSafeInteger(file.additions) || file.additions < 0
         || !Number.isSafeInteger(file.deletions) || file.deletions < 0) {
