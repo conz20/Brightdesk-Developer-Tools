@@ -68,9 +68,9 @@ test('rejects arbitrary endpoints and unsupported query fields', async () => {
   const { run, calls } = fakeRunner({ stdout: '' });
   await assert.rejects(() => request(run)({
     method: 'GET',
-    path: '/repos/conz20/Brightdesk-Pages/issues',
+    path: '/repos/conz20/Brightdesk-Pages/issues/comments',
     query: { state: 'open', per_page: 100, page: 1 }
-  }), /approved pull-request queue endpoint/);
+  }), /approved pull-request or issue queue endpoint/);
 
   await assert.rejects(() => request(run)({
     method: 'GET',
