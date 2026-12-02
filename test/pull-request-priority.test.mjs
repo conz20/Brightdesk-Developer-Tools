@@ -129,6 +129,47 @@ test('ranks a live complete queue without writing history', async () => {
   assert.ok(result.relatedGroups[0].reasons.includes('shared-issue'));
 });
 
+test('uses dashboard changed-file detail for effort estimates and related grouping', async () => {
+  const queueItems = [1, 2].map(number => ({
+    repository: 'conz20/Brightdesk-Pages',
+    number,
+    url: 'https://github.com/conz20/Brightdesk-Pages/pull/' + number,
+    author: 'conz20',
+    headSha: sha,
+    createdAt: '2026-11-30T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+    draft: false
+  }));
+  const { rankPortfolioPullRequests } = await import('../src/pull-request-priority.mjs');
+  const result = await rankPortfolioPullRequests({
+    queueClient: { listPortfolioOpenPullRequests: async () => ({ complete: true, pullRequests: queueItems }) },
+    includeDetails: true,
+    inspectPullRequest: async () => ({
+      headSha: sha,
+      draft: false,
+      mergeable: true,
+      checks: [{ name: 'quality', status: 'completed', conclusion: 'success' }],
+      reviews: [{ reviewer: 'reviewer', state: 'APPROVED', commitId: sha, submittedAt: '2026-12-01T00:00:00Z' }],
+      approvalRequirementSatisfied: true,
+      unresolvedConversations: 0,
+      securityFindings: [],
+      displayDetails: {
+        title: 'Local-only review title',
+        body: '',
+        changedFiles: [{ filename: 'src/editor.mjs', status: 'modified', additions: 20, deletions: 5 }]
+      }
+    }),
+    now: () => new Date('2026-12-02T00:00:00Z')
+  });
+
+  assert.equal(result.ranked.length, 2);
+  assert.ok(result.ranked.every(item => item.effort === 'easy'));
+  assert.equal(result.relatedGroups.length, 1);
+  assert.deepEqual(result.relatedGroups[0].pullRequests.map(item => item.number), [1, 2]);
+  assert.deepEqual(result.relatedGroups[0].reasons, ['shared-files']);
+  assert.equal(Object.hasOwn(result.ranked[0], 'details'), true);
+});
+
 test('keeps uninspected PRs visible after a rate limit without pretending they passed', async () => {
   const queueItems = [1, 2].map(number => ({
     repository: 'conz20/Brightdesk-Pages', number,
