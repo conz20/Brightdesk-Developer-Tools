@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from tools.portfolio_audit import (
@@ -331,3 +332,34 @@ class PortfolioAuditTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_api_contract_audit_rejects_option_like_base_ref_without_running_git(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / ".git").mkdir()
+        contract = pages / "api" / "openapi.yaml"
+        contract.parent.mkdir()
+        contract.write_text("openapi: 3.1.0\\n", encoding="utf-8")
+
+        with patch("tools.portfolio_audit.subprocess.run") as run:
+            result = api_contract_changes(pages, [contract], "--output=/tmp/brightdesk-audit.txt")
+
+        run.assert_not_called()
+        self.assertFalse(result["baselineAvailable"])
+        self.assertEqual(result["status"], "baseline-unavailable")
+
+    def test_api_contract_audit_disables_external_git_diff_helpers(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / ".git").mkdir()
+        contract = pages / "api" / "openapi.yaml"
+        contract.parent.mkdir()
+        contract.write_text("openapi: 3.1.0\\n", encoding="utf-8")
+
+        with patch("tools.portfolio_audit.subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = ""
+            result = api_contract_changes(pages, [contract], "main")
+
+        self.assertTrue(result["baselineAvailable"])
+        command = run.call_args.args[0]
+        self.assertIn("--no-ext-diff", command)
+        self.assertIn("--no-textconv", command)
