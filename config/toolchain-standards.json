@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedOn": "2026-12-02",
+  "verifiedOn": "2026-12-03",
   "policy": "latest-official-stable-non-prerelease",
   "toolchains": {
     "node": {
@@ -42,7 +42,7 @@
     "cmake": {
       "version": "4.5.1",
       "channel": "stable",
-      "sourceUrl": "https://cmake.org/cmake/help/latest/release/4.5.html"
+      "sourceUrl": "https://github.com/Kitware/CMake/releases/tag/v4.5.1"
     },
     "cCpp": {
       "versionPolicy": "runner-managed",
