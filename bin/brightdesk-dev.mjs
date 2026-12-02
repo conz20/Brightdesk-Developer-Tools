@@ -93,7 +93,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   const dashboardMode = options.includes('--dashboard');
   const historyModeCount = [refreshHistory, showHistory, rankMode, dashboardMode].filter(Boolean).length;
   const cacheModeCount = [saveCache, showCached, clearCache].filter(Boolean).length;
-  if (!valid || historyModeCount > 1 || cacheModeCount > 1
+  if (!valid || (dashboardMode && json) || historyModeCount > 1 || cacheModeCount > 1
       || (historyModeCount > 0 && cacheModeCount > 0)) {
     console.error('Use one PR mode: live queue, --cache, --cached, --clear-cache, --history, --refresh-history or --rank. --json may be combined with any mode.');
     console.error(usage());
