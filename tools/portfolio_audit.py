@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+"""Read-only security, licence, asset, API and release evidence audit for Brightdesk checkouts."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import stat
+import subprocess
+from pathlib import Path
+from typing import Any
+
+OWNER = "conz20"
+IGNORED_DIRS = {
+    ".git", ".hg", ".svn", "node_modules", "vendor", "dist", "build", "target",
+    "coverage", ".venv", "venv", "__pycache__", ".next", ".cache", "release",
+    "out", "artifacts", ".turbo", ".idea", ".vscode"
+}
+TEXT_SUFFIXES = {
+    ".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".m", ".mm", ".rs", ".go",
+    ".py", ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".swift", ".cs",
+    ".java", ".kt", ".php", ".rb", ".sh", ".bash", ".zsh", ".ps1", ".psm1",
+    ".bat", ".cmd", ".html", ".htm", ".css", ".scss", ".json", ".jsonc",
+    ".toml", ".yaml", ".yml", ".xml", ".sql", ".md", ".txt", ".ini", ".cfg",
+    ".conf", ".properties", ".gradle", ".env", ".sample", ".example"
+}
+SECRET_PATTERNS = (
+    ("private-key", re.compile(r"-----BEGIN (?:OPENSSH |RSA |EC |DSA )?PRIVATE KEY-----")),
+    ("github-token", re.compile(r"\bgh[pousr]_[A-Za-z0-9_]{25,}\b")),
+    ("github-fine-grained-token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{35,}\b")),
+    ("aws-access-key-id", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    ("npm-access-token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
+    ("slack-token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{20,}\b")),
+    ("openai-style-api-key", re.compile(r"\bsk-[A-Za-z0-9]{40,}\b")),
+    ("aws-secret-access-key", re.compile(r"(?i)aws_secret_access_key\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{40})")),
+    ("bearer-credential", re.compile(r"(?i)authorization\s*:\s*bearer\s+[A-Za-z0-9._~-]{24,}")),
+)
+MEDIA_SUFFIXES = {
+    ".ttf", ".otf", ".ttc", ".woff", ".woff2", ".eot",
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico"
+}
+FONT_SUFFIXES = {".ttf", ".otf", ".ttc", ".woff", ".woff2", ".eot"}
+API_CONTRACT = re.compile(
+    r"(^|/)(?:openapi|swagger|schema|graphql|public-api)(?:[^/]*\.(?:json|ya?ml|graphql|gql))?$"
+    r"|\.proto$|\.graphql$|\.gql$|\.d\.ts$",
+    re.IGNORECASE
+)
+SAFE_REF = re.compile(r"^[A-Za-z0-9._/-]{1,120}$")
+
+
+def load_portfolio(root: Path) -> list[dict[str, Any]]:
+    candidates = [
+        root / "Brightdesk-Developer-Tools" / "config" / "repository-allowlist.json",
+        root / "config" / "repository-allowlist.json",
+    ]
+    config = next((path for path in candidates if path.is_file()), None)
+    if config is None:
+        raise FileNotFoundError("Could not find config/repository-allowlist.json.")
+    data = json.loads(config.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("owner") != OWNER or not isinstance(data.get("repositories"), list):
+        raise ValueError("Repository allowlist is invalid or has an unexpected owner.")
+    repositories = data["repositories"]
+    seen: set[str] = set()
+    for entry in repositories:
+        if not isinstance(entry, dict):
+            raise ValueError("Repository allowlist entries must be objects.")
+        full_name = entry.get("fullName")
+        if not isinstance(full_name, str) or not re.fullmatch(r"conz20/[A-Za-z0-9][A-Za-z0-9._-]{0,99}", full_name):
+            raise ValueError("Repository allowlist contains an invalid conz20 repository identity.")
+        if full_name in seen:
+            raise ValueError("Repository allowlist contains a duplicate: " + full_name)
+        seen.add(full_name)
+    return repositories
+
+
+def checkout_path(root: Path, full_name: str) -> Path:
+    name = full_name.split("/", 1)[1]
+    root = root.resolve()
+    candidate = root / name
+    if candidate.is_symlink():
+        raise ValueError("Repository checkout must not be a symbolic link: " + full_name)
+    try:
+        candidate.resolve(strict=False).relative_to(root)
+    except ValueError as error:
+        raise ValueError("Repository checkout resolves outside the portfolio root: " + full_name) from error
+    return candidate
+
+
+def iter_regular_files(repository: Path):
+    for current, directories, filenames in os.walk(repository, topdown=True, followlinks=False):
+        current_path = Path(current)
+        kept = []
+        for name in directories:
+            candidate = current_path / name
+            try:
+                mode = candidate.lstat().st_mode
+            except OSError:
+                continue
+            if name not in IGNORED_DIRS and stat.S_ISDIR(mode):
+                kept.append(name)
+        directories[:] = kept
+        for name in filenames:
+            candidate = current_path / name
+            try:
+                mode = candidate.lstat().st_mode
+            except OSError:
+                continue
+            if stat.S_ISREG(mode):
+                yield candidate
+
+
+def read_text(path: Path, maximum: int = 1_000_000) -> str | None:
+    try:
+        info = path.stat()
+        if info.st_size > maximum:
+            return None
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+
+
+def scan_secrets(files: list[Path], repository: Path) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    for path in files:
+        if path.suffix.lower() not in TEXT_SUFFIXES and not path.name.startswith(".env"):
+            continue
+        text = read_text(path)
+        if text is None:
+            continue
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            for kind, pattern in SECRET_PATTERNS:
+                if pattern.search(line):
+                    findings.append({
+                        "path": path.relative_to(repository).as_posix(),
+                        "line": line_number,
+                        "kind": kind,
+                        "valueOmitted": True,
+                    })
+                    break
+    return findings
+
+
+def license_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
+    license_files = sorted(
+        path.relative_to(repository).as_posix()
+        for path in files
+        if path.parent == repository and re.fullmatch(r"(?:LICEN[CS]E|COPYING)(?:\.[A-Za-z0-9.-]+)?", path.name, re.IGNORECASE)
+    )
+    declarations: list[dict[str, str]] = []
+    package_path = repository / "package.json"
+    package_text = read_text(package_path)
+    if package_text:
+        try:
+            package = json.loads(package_text)
+            value = package.get("license") if isinstance(package, dict) else None
+            if isinstance(value, str) and value.strip():
+                declarations.append({"file": "package.json", "value": value.strip()[:120]})
+        except json.JSONDecodeError:
+            pass
+    cargo_path = repository / "Cargo.toml"
+    cargo_text = read_text(cargo_path)
+    if cargo_text:
+        match = re.search(r'(?m)^\s*license\s*=\s*["\']([^"\']{1,120})["\']', cargo_text)
+        if match:
+            declarations.append({"file": "Cargo.toml", "value": match.group(1).strip()})
+    status = "present" if license_files or declarations else "missing"
+    return {"status": status, "licenseFiles": license_files, "declaredLicences": declarations}
+
+
+def manifest_metadata(repository: Path, files: list[Path]) -> dict[str, dict[str, Any]]:
+    metadata: dict[str, dict[str, Any]] = {}
+    candidates = {
+        "asset-manifest.json", "assets-manifest.json", "fonts-manifest.json",
+        "manifest.assets.json", "manifest.fonts.json"
+    }
+    for path in files:
+        if path.name.lower() not in candidates and path.as_posix().lower() not in {
+            "assets/manifest.json", "fonts/manifest.json"
+        }:
+            continue
+        raw = read_text(path, 2_000_000)
+        if raw is None:
+            continue
+        try:
+            document = json.loads(raw)
+        except json.JSONDecodeError:
+            continue
+        records = document if isinstance(document, list) else (
+            document.get("assets", document.get("fonts", [])) if isinstance(document, dict) else []
+        )
+        if not isinstance(records, list):
+            continue
+        for record in records:
+            if not isinstance(record, dict) or not isinstance(record.get("path"), str):
+                continue
+            relative = record["path"].replace("\\", "/").lstrip("./")
+            metadata[relative] = record
+    return metadata
+
+
+def has_complete_asset_evidence(record: Any) -> bool:
+    if not isinstance(record, dict):
+        return False
+    source = record.get("source") or record.get("sourceUrl") or record.get("origin")
+    licence = record.get("license") or record.get("licence") or record.get("spdx")
+    digest = record.get("sha256") or record.get("SHA256")
+    redistribution = record.get("redistributionAllowed", record.get("redistributable"))
+    return (
+        isinstance(source, str) and bool(source.strip())
+        and isinstance(licence, str) and bool(licence.strip())
+        and isinstance(digest, str) and re.fullmatch(r"[a-fA-F0-9]{64}", digest) is not None
+        and redistribution is True
+    )
+
+
+def has_complete_sidecar(asset: Path) -> bool:
+    sidecar = Path(str(asset) + ".license")
+    content = read_text(sidecar, 16_384)
+    if content is None:
+        return False
+    has_source = re.search(r"(?im)^\s*source\s*:\s*\S+", content)
+    has_license = re.search(r"(?im)^\s*(?:spdx-license-identifier|license|licence)\s*:\s*\S+", content)
+    has_hash = re.search(r"(?im)^\s*sha256\s*:\s*[a-f0-9]{64}\s*$", content)
+    has_redistribution = re.search(r"(?im)^\s*redistribution(?:-allowed)?\s*:\s*(?:yes|true|allowed|permitted)\s*$", content)
+    return bool(has_source and has_license and has_hash and has_redistribution)
+
+
+def scan_asset_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
+    manifests = manifest_metadata(repository, files)
+    assets = [path for path in files if path.suffix.lower() in MEDIA_SUFFIXES]
+    missing: list[dict[str, str]] = []
+    fonts = 0
+    for path in assets:
+        relative = path.relative_to(repository).as_posix()
+        is_font = path.suffix.lower() in FONT_SUFFIXES
+        fonts += int(is_font)
+        if not has_complete_asset_evidence(manifests.get(relative)) and not has_complete_sidecar(path):
+            missing.append({
+                "path": relative,
+                "kind": "font" if is_font else "image-asset",
+                "reason": "source-spdx-licence-sha256-and-redistribution-evidence-required",
+            })
+    return {
+        "assetCount": len(assets),
+        "fontCount": fonts,
+        "evidenceMissing": missing,
+        "manifestRecords": len(manifests),
+    }
+
+
+def api_contract_changes(repository: Path, files: list[Path], base_ref: str) -> dict[str, Any]:
+    contracts = sorted(
+        path.relative_to(repository).as_posix()
+        for path in files
+        if API_CONTRACT.search(path.relative_to(repository).as_posix())
+    )
+    if not (repository / ".git").exists():
+        return {"baselineAvailable": False, "baseRef": base_ref, "contractFiles": contracts, "changedContractFiles": [], "status": "baseline-unavailable"}
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--name-status", "--no-renames", base_ref + "...HEAD", "--"],
+            cwd=repository, capture_output=True, text=True, timeout=8, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"baselineAvailable": False, "baseRef": base_ref, "contractFiles": contracts, "changedContractFiles": [], "status": "baseline-unavailable"}
+    if result.returncode != 0:
+        return {"baselineAvailable": False, "baseRef": base_ref, "contractFiles": contracts, "changedContractFiles": [], "status": "baseline-unavailable"}
+    changed: list[str] = []
+    for line in result.stdout.splitlines():
+        parts = line.split("\t", 1)
+        if len(parts) == 2 and API_CONTRACT.search(parts[1]):
+            changed.append({"change": parts[0], "path": parts[1]})
+    return {
+        "baselineAvailable": True,
+        "baseRef": base_ref,
+        "contractFiles": contracts,
+        "changedContractFiles": changed,
+        "status": "review-required" if changed else "no-contract-file-changes-detected",
+    }
+
+
+def release_readiness(repository: Path, files: list[Path], licence: dict[str, Any]) -> dict[str, Any]:
+    relative = [path.relative_to(repository).as_posix() for path in files]
+    workflow_files = [path for path in relative if path.startswith(".github/workflows/") and path.lower().endswith((".yml", ".yaml"))]
+    workflow_text = "\n".join(read_text(repository / path, 1_000_000) or "" for path in workflow_files).lower()
+    platform_targets = {
+        "windows": bool(re.search(r"windows-(?:latest|20\d\d)", workflow_text)),
+        "macos": bool(re.search(r"macos-(?:latest|1[0-9]+)", workflow_text)),
+        "linux": bool(re.search(r"ubuntu-(?:latest|[0-9]+\.04)", workflow_text)),
+    }
+    package = {}
+    package_text = read_text(repository / "package.json")
+    if package_text:
+        try:
+            package = json.loads(package_text)
+        except json.JSONDecodeError:
+            package = {}
+    test_command = bool(
+        isinstance(package, dict) and isinstance(package.get("scripts"), dict)
+        and isinstance(package["scripts"].get("test"), str)
+        or (repository / "Cargo.toml").is_file()
+        or (repository / "pyproject.toml").is_file()
+        or (repository / "go.mod").is_file()
+    )
+    release_workflow = any(
+        any(word in Path(path).name.lower() for word in ("release", "publish", "distribution"))
+        for path in workflow_files
+    )
+    return {
+        "readmePresent": "README.md" in relative,
+        "licenceEvidence": licence["status"],
+        "testOrBuildManifestPresent": test_command,
+        "ciWorkflowPresent": bool(workflow_files),
+        "releaseWorkflowPresent": release_workflow,
+        "platformWorkflowTargets": platform_targets,
+        "nativeBuildsVerified": False,
+        "note": "Workflow files show intended targets only; successful native builds must be verified from current platform-specific CI runs.",
+    }
+
+
+def audit_repository(repository: Path, role: str, base_ref: str) -> dict[str, Any]:
+    try:
+        mode = repository.lstat().st_mode
+    except OSError:
+        return {"present": False}
+    if stat.S_ISLNK(mode) or not stat.S_ISDIR(mode):
+        return {"present": False}
+    files = list(iter_regular_files(repository))
+    licence = license_evidence(repository, files)
+    return {
+        "present": True,
+        "role": role,
+        "fileCount": len(files),
+        "secretFindings": scan_secrets(files, repository),
+        "licence": licence,
+        "assetEvidence": scan_asset_evidence(repository, files),
+        "apiContracts": api_contract_changes(repository, files, base_ref),
+        "releaseReadiness": release_readiness(repository, files, licence),
+    }
+
+
+def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
+    if not isinstance(base_ref, str) or not SAFE_REF.fullmatch(base_ref) or base_ref.startswith("-"):
+        raise ValueError("Base ref must be a simple Git ref name.")
+    root = root.resolve()
+    portfolio = load_portfolio(root)
+    repositories: dict[str, Any] = {}
+    for entry in portfolio:
+        full_name = entry["fullName"]
+        repositories[full_name] = audit_repository(
+            checkout_path(root, full_name), str(entry.get("role", "unknown")), base_ref
+        )
+    present = [item for item in repositories.values() if item.get("present")]
+    secret_count = sum(len(item.get("secretFindings", [])) for item in present)
+    missing_licences = sum(item.get("licence", {}).get("status") == "missing" for item in present)
+    missing_asset_evidence = sum(len(item.get("assetEvidence", {}).get("evidenceMissing", [])) for item in present)
+    return {
+        "owner": OWNER,
+        "repositoryCount": len(portfolio),
+        "scannedCount": len(present),
+        "missingRepositories": [name for name, item in repositories.items() if not item.get("present")],
+        "summary": {
+            "secretFindings": secret_count,
+            "repositoriesMissingLicenceEvidence": missing_licences,
+            "assetsMissingProvenanceEvidence": missing_asset_evidence,
+            "apiContractsNeedingReview": sum(
+                len(item.get("apiContracts", {}).get("changedContractFiles", [])) for item in present
+            ),
+            "nativeBuildsVerified": 0,
+        },
+        "repositories": repositories,
+        "limitations": [
+            "Secret scanning uses high-confidence text patterns and is not a substitute for a dedicated full-history secret scanner.",
+            "Licence and asset checks report evidence gaps; they do not provide legal advice or infer redistribution rights.",
+            "API checks identify changed contract files against the selected local Git base ref; they do not prove semantic compatibility.",
+            "Platform workflow labels are not build results. Successful Windows, macOS and Linux builds require current CI run evidence.",
+            "Only local checkouts named in the checked-in conz20 allowlist are inspected. Missing checkouts are reported, never silently skipped.",
+            "Repository files are read only. No project script, build, install, network request or repository write is performed.",
+        ],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, help="Directory containing the approved Brightdesk checkouts.")
+    parser.add_argument("--base-ref", default="main", help="Local Git base ref for API-contract path comparison.")
+    parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
+    parser.add_argument("--strict", action="store_true", help="Fail on secret hits, missing licence or asset evidence, or missing local checkouts.")
+    args = parser.parse_args()
+    root = args.root or (Path.cwd().parent if Path.cwd().name == "Brightdesk-Developer-Tools" else Path.cwd())
+    try:
+        report = build_report(root, args.base_ref)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        parser.error(str(error))
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        summary = report["summary"]
+        print(f"Brightdesk portfolio audit: {report['scannedCount']}/{report['repositoryCount']} checkouts scanned")
+        print(f"  Secret pattern matches: {summary['secretFindings']}")
+        print(f"  Repositories without licence evidence: {summary['repositoriesMissingLicenceEvidence']}")
+        print(f"  Assets without provenance evidence: {summary['assetsMissingProvenanceEvidence']}")
+        print(f"  API contract changes needing review: {summary['apiContractsNeedingReview']}")
+        print("  Verified native builds: 0 (current platform CI evidence required)")
+        if report["missingRepositories"]:
+            print("Not checked out locally:")
+            for name in report["missingRepositories"]:
+                print("  - " + name)
+        for name, item in report["repositories"].items():
+            if not item.get("present"):
+                continue
+            print(f"\n{name}:")
+            if item["secretFindings"]:
+                print(f"  Secret findings: {len(item['secretFindings'])} (values withheld)")
+            if item["licence"]["status"] == "missing":
+                print("  Licence evidence: missing")
+            if item["assetEvidence"]["evidenceMissing"]:
+                print(f"  Asset/font evidence gaps: {len(item['assetEvidence']['evidenceMissing'])}")
+            if item["apiContracts"]["status"] == "review-required":
+                print(f"  API contract files changed: {len(item['apiContracts']['changedContractFiles'])}")
+    if args.strict:
+        summary = report["summary"]
+        return int(bool(
+            report["missingRepositories"] or summary["secretFindings"]
+            or summary["repositoriesMissingLicenceEvidence"] or summary["assetsMissingProvenanceEvidence"]
+        ))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
