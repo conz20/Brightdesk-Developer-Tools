@@ -27,6 +27,13 @@ The quality workflow runs on GitHub-hosted Ubuntu runners and does not depend on
 - The workflow continues to use the latest verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.1.0, pinned to their immutable commit SHAs.
 - Historical quality runs that used Node.js 24.22.2 remain recorded as historical evidence; they are not presented as tests of the new runtime.
 
+## Portfolio inventory tools
+
+- `brightdesk-dev packages` reads dependency manifests and committed lockfiles from the approved 29-repository Brightdesk inventory through GitHub API GET requests. It separates direct declarations from resolved package versions, reports unsupported lock formats and incomplete evidence, and never clones repositories, installs packages, executes project scripts or modifies repositories.
+- `python3 tools/language_inventory.py` scans local Brightdesk checkouts using the same checked-in allowlist. It reports real source-file language coverage and missing local checkouts separately, excludes generated/dependency folders and does not contact GitHub or execute project code. Use `--json` for machine-readable output and `--strict` to fail when any approved checkout is missing.
+- The language inventory tests run in the GitHub-hosted quality workflow alongside the Node.js regression suite.
+- The package audit compares declared Node.js engine pins against the repository's current exact toolchain target, Node.js 26.14.0. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
+
 ## Implemented foundation
 
 - `brightdesk-dev doctor` inspects project metadata without changing the inspected repository.
@@ -81,6 +88,8 @@ node bin/brightdesk-dev.mjs prs --clear-cache
 node bin/brightdesk-dev.mjs prs --history
 node bin/brightdesk-dev.mjs prs --history --json
 node bin/brightdesk-dev.mjs prs --refresh-history
+node bin/brightdesk-dev.mjs packages
+python3 tools/language_inventory.py
 ~~~
 
 To inspect another project:
