@@ -435,9 +435,18 @@ def api_contract_changes(repository: Path, files: list[Path], base_ref: str) -> 
     )
     if not (repository / ".git").exists():
         return {"baselineAvailable": False, "baseRef": base_ref, "contractFiles": contracts, "changedContractFiles": [], "status": "baseline-unavailable"}
+    ref_parts = base_ref.split("/") if isinstance(base_ref, str) else []
+    if (
+        not isinstance(base_ref, str)
+        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,254}", base_ref)
+        or ".." in base_ref
+        or "//" in base_ref
+        or any(not part or part.startswith(".") or part.endswith(".") or part.endswith(".lock") for part in ref_parts)
+    ):
+        return {"baselineAvailable": False, "baseRef": base_ref, "contractFiles": contracts, "changedContractFiles": [], "status": "baseline-unavailable"}
     try:
         result = subprocess.run(
-            ["git", "diff", "--name-status", "--no-renames", base_ref + "...HEAD", "--"],
+            ["git", "diff", "--no-ext-diff", "--no-textconv", "--name-status", "--no-renames", base_ref + "...HEAD", "--"],
             cwd=repository, capture_output=True, text=True, timeout=8, check=False,
         )
     except (OSError, subprocess.TimeoutExpired):
