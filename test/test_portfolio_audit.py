@@ -303,6 +303,7 @@ class PortfolioAuditTests(unittest.TestCase):
         pages = self.repo("Brightdesk-Engine")
         (pages / "src").mkdir()
         (pages / "src" / "lib.rs").write_text("pub fn ready() -> bool { true }\\n", encoding="utf-8")
+        (pages / "src" / "mod.rs").write_text("pub mod ready;\\n", encoding="utf-8")
 
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
