@@ -11,7 +11,7 @@ Use the checked-in config/repository-allowlist.json as the authoritative reposit
 ## Approved toolchains
 
 Use the exact approved versions where applicable:
-- Node.js 26.14.0
+- Node.js 24.22.2
 - Rust 1.99.1
 - Electron 45.2.1
 - electron-builder 26.18.0
