@@ -238,7 +238,7 @@ test('an inaccessible private repository is reported as unavailable, not empty o
   assert.equal(report.complete, false);
   assert.equal(report.summary.repositoriesUnavailable, 1);
   assert.equal(report.repositories[0].status, 'unavailable');
-  assert.deepEqual(report.repositories[0].warnings, ['http-403']);
+  assert.deepEqual(report.repositories[0].warnings, ['forbidden-or-rate-limited']);
 });
 
 test('fails closed when the Git tree is truncated', async () => {
@@ -327,7 +327,7 @@ test('renders safe Markdown and preserves unknown native toolchain evidence', as
   }).auditPortfolio();
   const markdown = formatGitHubToolchainAuditMarkdown(report);
   assert.match(markdown, /Brightdesk live toolchain audit/);
-  assert.match(markdown, /C\/C\+\+ compiler is runner-managed/);
+  assert.match(markdown, /C\/C\+\+\/Objective-C compiler is runner-managed/);
   assert.match(markdown, /not treated as passing/);
 });
 
