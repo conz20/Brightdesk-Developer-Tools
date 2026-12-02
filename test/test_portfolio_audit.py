@@ -124,6 +124,48 @@ class PortfolioAuditTests(unittest.TestCase):
         result = scan_asset_evidence(fonts, [font, manifest])
         self.assertEqual(result["evidenceMissing"], [])
 
+    def test_brightdesk_font_catalogue_source_licence_and_binary_hash_are_validated(self) -> None:
+        fonts = self.repo("Brightdesk-Fonts")
+        binary = fonts / "assets" / "fonts" / "sample" / "regular.woff2"
+        binary.parent.mkdir(parents=True)
+        binary.write_bytes(b"verified font payload")
+        licence = fonts / "licenses" / "sample" / "OFL.txt"
+        licence.parent.mkdir(parents=True)
+        licence.write_text("SIL OPEN FONT LICENSE Version 1.1\\n", encoding="utf-8")
+        catalogue = fonts / "catalogue" / "fonts.json"
+        catalogue.parent.mkdir(parents=True)
+        catalogue.write_text(json.dumps({
+            "schemaVersion": 1,
+            "fonts": [{
+                "id": "sample-sans",
+                "family": "Sample Sans",
+                "source": {
+                    "name": "Official sample foundry",
+                    "url": "https://fonts.example.org/sample-sans",
+                    "retrievedAt": "2026-12-02"
+                },
+                "license": {
+                    "spdxId": "OFL-1.1",
+                    "textFile": "licenses/sample/OFL.txt",
+                    "licenseUrl": "https://openfontlicense.org/",
+                    "copyright": "Copyright 2026 Sample Foundry",
+                    "author": "Sample Foundry",
+                    "redistributionAllowed": True,
+                    "embeddingAllowed": True,
+                    "modificationAllowed": True,
+                    "reservedFontName": False
+                },
+                "files": [{
+                    "path": "assets/fonts/sample/regular.woff2",
+                    "sha256": hashlib.sha256(binary.read_bytes()).hexdigest()
+                }]
+            }]
+        }), encoding="utf-8")
+        result = scan_asset_evidence(fonts, [binary, licence, catalogue])
+        self.assertEqual(result["approvedAssetCount"], 1)
+        self.assertEqual(result["evidenceMissing"], [])
+        self.assertEqual(result["unregisteredAssets"], [])
+
     def test_brightdesk_assets_nested_manifest_and_rights_record_are_validated(self) -> None:
         assets = self.repo("Brightdesk-Assets")
         image = assets / "assets" / "placeholders" / "image.svg"
