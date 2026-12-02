@@ -207,7 +207,8 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await rankPortfolioPullRequests({
           queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
-          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest)
+          inspectPullRequest: (pullRequest, inspectionOptions) => evidenceReader.inspect(pullRequest, inspectionOptions),
+          includeDetails: dashboardMode
         });
         console.log(dashboardMode ? renderPullRequestDashboard(result) : json ? JSON.stringify(result, null, 2) : formatPullRequestPriorityReport(result));
         if (!result.complete) process.exitCode = 1;
