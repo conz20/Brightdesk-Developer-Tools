@@ -329,7 +329,7 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / "tools" / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
         (pages / "Sources" ).mkdir()
         (pages / "Sources" / "main.swift").write_text("print(1)\\n", encoding="utf-8")
-        (pages / "scripts" / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
+        (pages / "tools" / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
         (pages / ".python-version").write_text("3.15.2\\n", encoding="utf-8")
         (pages / ".ruby-version").write_text("4.0.10\\n", encoding="utf-8")
         (pages / ".swift-version").write_text("6.4.3\\n", encoding="utf-8")
@@ -367,7 +367,7 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertEqual(checks["ruby-version"]["status"], "mismatch")
         self.assertEqual(checks["swift-version"]["status"], "mismatch")
         self.assertEqual(checks["powershell-version"]["status"], "mismatch")
-        self.assertGreaterEqual(result["mismatchCount"], 3)
+        self.assertGreaterEqual(result["mismatchCount"], 4)
 
     def test_cmake_and_c_cpp_compiler_versions_are_not_assumed_verified(self) -> None:
         pages = self.repo("Brightdesk-Engine")
