@@ -123,7 +123,8 @@ export function rankPullRequests(items, { now = new Date() } = {}) {
       score,
       effort: effort(item),
       ageDays,
-      reasons
+      reasons,
+      ...(item.details && typeof item.details === 'object' ? { details: item.details } : {})
     };
   });
   return ranked.sort((a, b) =>
@@ -217,11 +218,13 @@ export function findRelatedPullRequestGroups(items) {
 export async function rankPortfolioPullRequests({
   queueClient,
   inspectPullRequest,
+  includeDetails = false,
   now = () => new Date()
 } = {}) {
   if (!queueClient || typeof queueClient.listPortfolioOpenPullRequests !== 'function'
-      || typeof inspectPullRequest !== 'function' || typeof now !== 'function') {
-    throw new TypeError('queueClient, inspectPullRequest and now are required.');
+      || typeof inspectPullRequest !== 'function' || typeof now !== 'function'
+      || typeof includeDetails !== 'boolean') {
+    throw new TypeError('queueClient, inspectPullRequest, boolean includeDetails and now are required.');
   }
   const queue = await queueClient.listPortfolioOpenPullRequests();
   if (!queue || typeof queue !== 'object' || typeof queue.complete !== 'boolean'
@@ -276,7 +279,7 @@ export async function rankPortfolioPullRequests({
     let evidence = null;
     if (!paused) {
       try {
-        evidence = await inspectPullRequest(pullRequest);
+        evidence = await inspectPullRequest(pullRequest, { includeDetails });
         inspected += 1;
       } catch (error) {
         complete = false;
@@ -313,7 +316,7 @@ export async function rankPortfolioPullRequests({
       ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
       ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
       ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {}),
-      ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {})
+      ...(includeDetails && evidence?.displayDetails ? { details: evidence.displayDetails } : {})
     });
   }
 
