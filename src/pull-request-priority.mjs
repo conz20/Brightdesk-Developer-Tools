@@ -246,6 +246,21 @@ export async function rankPortfolioPullRequests({
       ]);
       return { repository: entry.repository, reason: allowedKinds.has(kind) ? kind : 'unknown-error' };
     });
+  const portfolioRepositories = (queue.repositories ?? []).map(entry => {
+    if (!entry || typeof entry !== 'object'
+        || typeof entry.repository !== 'string' || !/^conz20\\/[A-Za-z0-9_.-]+$/.test(entry.repository)
+        || typeof entry.complete !== 'boolean'
+        || !Array.isArray(entry.pullRequests)) {
+      throw new TypeError('portfolio queue contains an invalid repository summary.');
+    }
+    const unavailable = unavailableRepositories.find(item => item.repository === entry.repository);
+    return {
+      repository: entry.repository,
+      complete: entry.complete,
+      pullRequestCount: entry.complete ? entry.pullRequests.length : null,
+      ...(unavailable ? { reason: unavailable.reason } : {})
+    };
+  });
 
   if (!queue.complete) {
     const partialItems = queue.pullRequests.map(pullRequest => ({
@@ -265,7 +280,8 @@ export async function rankPortfolioPullRequests({
       ranked: rankPullRequests(partialItems, { now: now() }),
       relatedGroups: findRelatedPullRequestGroups(partialItems),
       reason: 'portfolio-incomplete',
-      unavailableRepositories
+      unavailableRepositories,
+      repositories: portfolioRepositories
     };
   }
 
@@ -327,6 +343,8 @@ export async function rankPortfolioPullRequests({
     inspected,
     ranked,
     relatedGroups: findRelatedPullRequestGroups(items),
+    repositories: portfolioRepositories,
+    unavailableRepositories,
     ...(reason ? { reason } : {})
   };
 }
