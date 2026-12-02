@@ -66,3 +66,27 @@ test('rejects malformed dashboard evidence and invalid generation times', () => 
   assert.throws(() => renderPullRequestDashboard({ complete: true, inspected: 0, ranked: [{ ...item(), url: 'https://example.com' }] }), /invalid pull-request record/);
   assert.throws(() => renderPullRequestDashboard({ complete: true, inspected: 0, ranked: [] }, { generatedAt: new Date('invalid') }), /valid date/);
 });
+
+
+test('explains unavailable repositories when showing a partial portfolio queue', () => {
+  const html = renderPullRequestDashboard({
+    complete: false,
+    inspected: 0,
+    unavailableRepositories: [{
+      repository: 'conz20/Brightdesk-Database',
+      reason: 'not-found-or-inaccessible'
+    }],
+    ranked: [item({
+      status: 'not-inspected',
+      priority: 'inspect',
+      score: 40,
+      reasons: ['evidence-incomplete']
+    })]
+  });
+
+  assert.match(html, /Portfolio refresh is incomplete/);
+  assert.match(html, /conz20\/Brightdesk-Database/);
+  assert.match(html, /not-found-or-inaccessible/);
+  assert.match(html, /not-inspected/);
+  assert.match(html, /not treated as passing/);
+});
