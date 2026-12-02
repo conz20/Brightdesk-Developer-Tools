@@ -42,7 +42,7 @@ Markdown is the default output. JSON is suitable for later reporting and dashboa
 | CMake | Reports unknown until the native runner's actual CMake version is captured |
 | C/C++/Objective-C | Reports unknown until the native runner's actual compiler version is captured |
 
-Electron 45.5.0 embeds Node.js 24.22.3. That embedded runtime is distinct from the Brightdesk Node.js 26.14.0 development runtime.
+Electron 45.6.0 embeds Node.js 24.23.0. That embedded runtime is distinct from the Brightdesk Node.js 26.14.0 development runtime.
 
 Nested Electron projects are matched only to lockfiles in their own directory. A root lockfile is not assumed to resolve an unrelated nested product. The current implementation does not interpret npm workspace declarations for this particular toolchain check, so a nested workspace that relies on a root lockfile is reported as unknown rather than assumed to match.
 
