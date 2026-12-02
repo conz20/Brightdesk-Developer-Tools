@@ -13,6 +13,7 @@ from tools.portfolio_audit import (
     checkout_path,
     scan_asset_evidence,
     scan_secrets,
+    toolchain_evidence,
 )
 
 
@@ -129,6 +130,50 @@ class PortfolioAuditTests(unittest.TestCase):
         self.assertFalse(result["baselineAvailable"])
         self.assertEqual(result["status"], "baseline-unavailable")
         self.assertEqual(result["contractFiles"], ["api/openapi.yaml"])
+
+    def test_toolchain_audit_accepts_exact_current_brightdesk_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        package = pages / "package.json"
+        package.write_text(json.dumps({
+            "engines": {"node": "26.14.0"},
+            "devDependencies": {"electron": "45.2.1", "electron-builder": "26.18.0"},
+        }), encoding="utf-8")
+        (pages / ".node-version").write_text("26.14.0\\n", encoding="utf-8")
+        (pages / ".nvmrc").write_text("v26.14.0\\n", encoding="utf-8")
+        (pages / "package-lock.json").write_text(json.dumps({
+            "packages": {
+                "node_modules/electron": {"version": "45.2.1"},
+                "node_modules/electron-builder": {"version": "26.18.0"},
+            }
+        }), encoding="utf-8")
+        (pages / "Cargo.toml").write_text("[package]\\nname='native'\\n", encoding="utf-8")
+        (pages / "rust-toolchain.toml").write_text('[toolchain]\\nchannel = "1.99.1"\\n', encoding="utf-8")
+        workflows = pages / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "quality.yml").write_text(
+            "steps:\\n  - uses: actions/setup-node@v7\\n    with:\\n      node-version: 26.14.0\\n",
+            encoding="utf-8",
+        )
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        self.assertEqual(result["status"], "consistent")
+        self.assertEqual(result["mismatchCount"], 0)
+
+    def test_toolchain_audit_flags_mismatched_and_unresolved_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "package.json").write_text(json.dumps({
+            "engines": {"node": "24.22.2"},
+            "dependencies": {"electron": "45.2.1"},
+        }), encoding="utf-8")
+        (pages / "package-lock.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
+        (pages / "Cargo.toml").write_text("[package]\\nname='native'\\n", encoding="utf-8")
+        (pages / "rust-toolchain").write_text("1.100.1\\n", encoding="utf-8")
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        self.assertEqual(result["status"], "mismatch")
+        self.assertGreaterEqual(result["mismatchCount"], 3)
+        self.assertIn("node-engine", [item["id"] for item in result["checks"]])
+        self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
 
     def test_release_evidence_does_not_claim_native_builds_passed(self) -> None:
         pages = self.repo("Brightdesk-Pages")
