@@ -32,5 +32,7 @@ jobs:
         run: npm run check
       - name: Run developer-tool regression tests
         run: npm test
+      - name: Run Python language inventory regression tests
+        run: python3 -m unittest discover -s test -p 'test_*.py'
       - name: Verify JSON diagnostic output
         run: node bin/brightdesk-dev.mjs doctor --root . --json > doctor-report.json
