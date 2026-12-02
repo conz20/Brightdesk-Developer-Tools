@@ -332,6 +332,140 @@ def release_readiness(repository: Path, files: list[Path], licence: dict[str, An
     }
 
 
+def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
+    """Compare declared Brightdesk pins without installing or executing dependencies."""
+    checks: list[dict[str, str]] = []
+    by_relative = {path.relative_to(repository).as_posix(): path for path in files}
+    package: dict[str, Any] = {}
+    package_text = read_text(repository / "package.json")
+    if package_text:
+        try:
+            parsed = json.loads(package_text)
+            if isinstance(parsed, dict):
+                package = parsed
+        except json.JSONDecodeError:
+            checks.append({"id": "package-json", "status": "unknown", "expected": "valid JSON", "actual": "invalid JSON"})
+    engines = package.get("engines", {}) if isinstance(package.get("engines"), dict) else {}
+    node_declared = bool(package_text)
+    node_expected = "26.14.0"
+    if node_declared:
+        actual = engines.get("node")
+        status = "pass" if actual == node_expected else "mismatch"
+        checks.append({
+            "id": "node-engine",
+            "status": status,
+            "expected": node_expected,
+            "actual": str(actual) if actual is not None else "not declared",
+        })
+
+    for name in (".node-version", ".nvmrc"):
+        path = repository / name
+        if name in by_relative:
+            text = read_text(path, 256)
+            actual = text.strip() if text is not None else "unreadable"
+            checks.append({
+                "id": name,
+                "status": "pass" if actual.removeprefix("v") == node_expected else "mismatch",
+                "expected": node_expected,
+                "actual": actual or "empty",
+            })
+
+    lock: dict[str, Any] = {}
+    lock_text = read_text(repository / "package-lock.json", 8_000_000)
+    if lock_text:
+        try:
+            lock_data = json.loads(lock_text)
+            if isinstance(lock_data, dict) and isinstance(lock_data.get("packages"), dict):
+                lock = lock_data["packages"]
+        except json.JSONDecodeError:
+            checks.append({"id": "npm-lock", "status": "unknown", "expected": "valid package-lock.json", "actual": "invalid JSON"})
+
+    sections = ("dependencies", "devDependencies", "optionalDependencies")
+    declared = {
+        name: next((package.get(section, {}).get(name)
+                    for section in sections
+                    if isinstance(package.get(section), dict)
+                    and isinstance(package.get(section, {}).get(name), str)), None)
+        for name in ("electron", "electron-builder")
+    }
+    for name, expected in (("electron", "45.2.1"), ("electron-builder", "26.18.0")):
+        if declared[name] is not None:
+            actual = declared[name]
+            checks.append({
+                "id": name,
+                "status": "pass" if actual == expected else "mismatch",
+                "expected": expected,
+                "actual": actual,
+            })
+            lock_entry = lock.get("node_modules/" + name)
+            resolved = lock_entry.get("version") if isinstance(lock_entry, dict) else None
+            checks.append({
+                "id": name + "-resolved",
+                "status": "pass" if resolved == expected else "mismatch",
+                "expected": expected,
+                "actual": str(resolved) if resolved is not None else "not resolved in package-lock.json",
+            })
+
+    cargo_manifests = [path for path in by_relative if Path(path).name == "Cargo.toml"]
+    if cargo_manifests:
+        toolchain_candidates = [
+            path for path in by_relative
+            if Path(path).name in {"rust-toolchain", "rust-toolchain.toml"}
+        ]
+        nearest: list[tuple[int, str, str]] = []
+        for manifest in cargo_manifests:
+            manifest_parts = Path(manifest).parts[:-1]
+            matches = []
+            for candidate in toolchain_candidates:
+                candidate_parts = Path(candidate).parts[:-1]
+                if len(candidate_parts) <= len(manifest_parts) and manifest_parts[:len(candidate_parts)] == candidate_parts:
+                    matches.append((len(candidate_parts), candidate))
+            if matches:
+                _, selected = max(matches)
+                raw = read_text(repository / selected, 512) or ""
+                if selected.endswith(".toml"):
+                    match = re.search(r'(?m)^\s*channel\s*=\s*["\']([^"\']+)["\']', raw)
+                    actual = match.group(1) if match else "channel not declared"
+                else:
+                    actual = raw.strip().split()[0] if raw.strip() else "channel not declared"
+                nearest.append((len(manifest_parts), manifest, actual))
+            else:
+                nearest.append((0, manifest, "toolchain file missing"))
+        for _, manifest, actual in nearest:
+            checks.append({
+                "id": "rust-toolchain",
+                "status": "pass" if actual == "1.99.1" else "mismatch",
+                "expected": "1.99.1",
+                "actual": actual + " (" + manifest + ")",
+            })
+
+    workflow_pins: list[tuple[str, str]] = []
+    for relative in by_relative:
+        if not relative.startswith(".github/workflows/") or not relative.lower().endswith((".yml", ".yaml")):
+            continue
+        raw = read_text(repository / relative, 1_000_000) or ""
+        if not re.search(r"(?m)^\s*uses\s*:\s*actions/setup-node@", raw):
+            continue
+        for match in re.finditer(r'(?m)^\s*node-version\s*:\s*["\']?([^\s"\'#]+)', raw):
+            workflow_pins.append((relative, match.group(1)))
+    for relative, actual in workflow_pins:
+        checks.append({
+            "id": "workflow-node-version",
+            "status": "pass" if actual == node_expected else "mismatch",
+            "expected": node_expected,
+            "actual": actual + " (" + relative + ")",
+        })
+
+    mismatches = sum(item["status"] == "mismatch" for item in checks)
+    unknown = sum(item["status"] == "unknown" for item in checks)
+    return {
+        "status": "mismatch" if mismatches else "incomplete" if unknown else "consistent",
+        "mismatchCount": mismatches,
+        "unknownCount": unknown,
+        "checks": checks,
+    }
+
+
 def audit_repository(repository: Path, role: str, base_ref: str) -> dict[str, Any]:
     try:
         mode = repository.lstat().st_mode
@@ -348,6 +482,7 @@ def audit_repository(repository: Path, role: str, base_ref: str) -> dict[str, An
         "secretFindings": scan_secrets(files, repository),
         "licence": licence,
         "assetEvidence": scan_asset_evidence(repository, files),
+        "toolchainEvidence": toolchain_evidence(repository, files),
         "apiContracts": api_contract_changes(repository, files, base_ref),
         "releaseReadiness": release_readiness(repository, files, licence),
     }
@@ -368,6 +503,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
     secret_count = sum(len(item.get("secretFindings", [])) for item in present)
     missing_licences = sum(item.get("licence", {}).get("status") == "missing" for item in present)
     missing_asset_evidence = sum(len(item.get("assetEvidence", {}).get("evidenceMissing", [])) for item in present)
+    toolchain_mismatches = sum(item.get("toolchainEvidence", {}).get("mismatchCount", 0) for item in present)
     return {
         "owner": OWNER,
         "repositoryCount": len(portfolio),
@@ -377,6 +513,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "secretFindings": secret_count,
             "repositoriesMissingLicenceEvidence": missing_licences,
             "assetsMissingProvenanceEvidence": missing_asset_evidence,
+            "toolchainMismatches": toolchain_mismatches,
             "apiContractsNeedingReview": sum(
                 len(item.get("apiContracts", {}).get("changedContractFiles", [])) for item in present
             ),
@@ -414,6 +551,7 @@ def main() -> int:
         print(f"  Secret pattern matches: {summary['secretFindings']}")
         print(f"  Repositories without licence evidence: {summary['repositoriesMissingLicenceEvidence']}")
         print(f"  Assets without provenance evidence: {summary['assetsMissingProvenanceEvidence']}")
+        print(f"  Toolchain pin mismatches: {summary['toolchainMismatches']}")
         print(f"  API contract changes needing review: {summary['apiContractsNeedingReview']}")
         print("  Verified native builds: 0 (current platform CI evidence required)")
         if report["missingRepositories"]:
@@ -437,6 +575,7 @@ def main() -> int:
         return int(bool(
             report["missingRepositories"] or summary["secretFindings"]
             or summary["repositoriesMissingLicenceEvidence"] or summary["assetsMissingProvenanceEvidence"]
+            or summary["toolchainMismatches"]
         ))
     return 0
 
