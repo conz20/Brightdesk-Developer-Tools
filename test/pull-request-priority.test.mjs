@@ -203,3 +203,55 @@ test('keeps known PRs visible but uninspected when the portfolio queue is incomp
   }]);
   assert.equal(inspections, 0);
 });
+
+
+test('passes the explicit dashboard detail option and includes repository summaries', async () => {
+  const queueItem = {
+    repository: 'conz20/Brightdesk-Pages',
+    number: 81,
+    url: 'https://github.com/conz20/Brightdesk-Pages/pull/81',
+    author: 'conz20',
+    headSha: sha,
+    createdAt: '2026-11-30T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+    draft: false
+  };
+  let receivedOptions = null;
+  const details = { title: 'Local-only title', body: 'Description' };
+  const { rankPortfolioPullRequests } = await import('../src/pull-request-priority.mjs');
+  const result = await rankPortfolioPullRequests({
+    queueClient: {
+      listPortfolioOpenPullRequests: async () => ({
+        complete: true,
+        repositories: [
+          { repository: 'conz20/Brightdesk-Pages', complete: true, pullRequests: [queueItem] },
+          { repository: 'conz20/Brightdesk-Sheets', complete: true, pullRequests: [] }
+        ],
+        pullRequests: [queueItem]
+      })
+    },
+    includeDetails: true,
+    inspectPullRequest: async (_pullRequest, options) => {
+      receivedOptions = options;
+      return {
+        headSha: sha,
+        draft: false,
+        mergeable: true,
+        checks: [],
+        reviews: [],
+        approvalRequirementSatisfied: true,
+        unresolvedConversations: 0,
+        securityFindings: [],
+        displayDetails: details
+      };
+    },
+    now: () => new Date('2026-12-02T00:00:00Z')
+  });
+
+  assert.deepEqual(receivedOptions, { includeDetails: true });
+  assert.deepEqual(result.ranked[0].details, details);
+  assert.deepEqual(result.repositories, [
+    { repository: 'conz20/Brightdesk-Pages', complete: true, pullRequestCount: 1 },
+    { repository: 'conz20/Brightdesk-Sheets', complete: true, pullRequestCount: 0 }
+  ]);
+});
