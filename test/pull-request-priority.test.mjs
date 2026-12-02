@@ -61,11 +61,13 @@ test('never upgrades incomplete or unknown classifications to ready', () => {
 test('estimates effort only when complete change-size evidence is supplied', () => {
   const ranked = rankPullRequests([
     item({ changedFiles: 2, additions: 20, deletions: 5 }),
+    item({ number: 3, changedFilePaths: ['src/a.mjs', 'src/b.mjs'], additions: 20, deletions: 5 }),
     item({ number: 2 })
   ], { now: new Date('2026-12-02T00:00:00Z') });
 
   assert.equal(ranked.find(x => x.number === 1).effort, 'easy');
   assert.equal(ranked.find(x => x.number === 2).effort, 'unknown');
+  assert.equal(ranked.find(x => x.number === 3).effort, 'easy');
 });
 
 test('groups PRs only on explicit shared issue IDs or meaningful shared files', () => {
