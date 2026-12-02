@@ -105,7 +105,7 @@ function validateResult(result) {
   }
   for (const repository of result.repositories ?? []) {
     if (!repository || typeof repository !== 'object'
-        || typeof repository.repository !== 'string' || !/^conz20\\/[A-Za-z0-9_.-]+$/.test(repository.repository)
+        || typeof repository.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(repository.repository)
         || typeof repository.complete !== 'boolean'
         || !(repository.pullRequestCount === null
           || (Number.isSafeInteger(repository.pullRequestCount) && repository.pullRequestCount >= 0))
