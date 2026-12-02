@@ -155,3 +155,51 @@ test('keeps uninspected PRs visible after a rate limit without pretending they p
   assert.ok(result.ranked.every(item => item.status === 'not-inspected'));
   assert.equal(calls, 1);
 });
+
+
+test('keeps known PRs visible but uninspected when the portfolio queue is incomplete', async () => {
+  const queueItem = {
+    repository: 'conz20/Brightdesk-Pages',
+    number: 18,
+    url: 'https://github.com/conz20/Brightdesk-Pages/pull/18',
+    author: 'conz20',
+    headSha: sha,
+    createdAt: '2026-11-30T00:00:00Z',
+    updatedAt: '2026-12-01T00:00:00Z',
+    draft: false
+  };
+  const { rankPortfolioPullRequests } = await import('../src/pull-request-priority.mjs');
+  let inspections = 0;
+  const result = await rankPortfolioPullRequests({
+    queueClient: {
+      listPortfolioOpenPullRequests: async () => ({
+        complete: false,
+        repositories: [{
+          repository: 'conz20/Brightdesk-Database',
+          complete: false,
+          pullRequests: [],
+          error: { kind: 'not-found-or-inaccessible' }
+        }],
+        pullRequests: [queueItem]
+      })
+    },
+    inspectPullRequest: async () => {
+      inspections += 1;
+      return {};
+    },
+    now: () => new Date('2026-12-02T00:00:00Z')
+  });
+
+  assert.equal(result.complete, false);
+  assert.equal(result.reason, 'portfolio-incomplete');
+  assert.equal(result.inspected, 0);
+  assert.equal(result.ranked.length, 1);
+  assert.equal(result.ranked[0].number, 18);
+  assert.equal(result.ranked[0].status, 'not-inspected');
+  assert.equal(result.ranked[0].priority, 'inspect');
+  assert.deepEqual(result.unavailableRepositories, [{
+    repository: 'conz20/Brightdesk-Database',
+    reason: 'not-found-or-inaccessible'
+  }]);
+  assert.equal(inspections, 0);
+});
