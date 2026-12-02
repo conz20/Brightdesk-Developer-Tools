@@ -318,6 +318,8 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 4.0)\\n", encoding="utf-8")
         (pages / "src").mkdir()
         (pages / "src" / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
+        (pages / "src" / "sample.m").write_text("int main(void) { return 0; }\\n", encoding="utf-8")
+        (pages / "src" / "sample.mm").write_text("int main() { return 0; }\\n", encoding="utf-8")
 
         report = build_report(self.root)
         self.assertGreaterEqual(report["summary"]["toolchainUnknowns"], 2)
