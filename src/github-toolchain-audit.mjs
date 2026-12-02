@@ -196,30 +196,57 @@ function workspacePatterns(manifest) {
   return [];
 }
 
-function workspaceGlobMatches(pattern, directory) {
-  const normalized = pattern.trim().replace(/^\\.\\//, '').replace(/\\/+$/, '');
-  if (!normalized || normalized.startsWith('!')) return false;
-  const regexSpecial = new Set(['.', '+', '^', '$', '{', '}', '(', ')', '|', '[', ']', '\\\\']);
-  let expression = '';
-  for (let index = 0; index < normalized.length; index += 1) {
-    const character = normalized[index];
-    if (character === '*' && normalized[index + 1] === '*') {
-      if (normalized[index + 2] === '/') {
-        expression += '(?:.*/)?';
-        index += 2;
-      } else {
-        expression += '.*';
-        index += 1;
-      }
-    } else if (character === '*') {
-      expression += '[^/]*';
-    } else if (character === '?') {
-      expression += '[^/]';
-    } else {
-      expression += regexSpecial.has(character) ? '\\\\' + character : character;
+function workspaceSegmentMatches(pattern, value) {
+  let patternIndex = 0;
+  let valueIndex = 0;
+  let lastStar = -1;
+  let starMatch = 0;
+  while (valueIndex < value.length) {
+    if (patternIndex < pattern.length
+        && (pattern[patternIndex] === '?' || pattern[patternIndex] === value[valueIndex])) {
+      patternIndex += 1;
+      valueIndex += 1;
+      continue;
     }
+    if (patternIndex < pattern.length && pattern[patternIndex] === '*') {
+      lastStar = patternIndex;
+      starMatch = valueIndex;
+      patternIndex += 1;
+      continue;
+    }
+    if (lastStar >= 0) {
+      patternIndex = lastStar + 1;
+      valueIndex = ++starMatch;
+      continue;
+    }
+    return false;
   }
-  return new RegExp('^' + expression + '$').test(directory);
+  while (pattern[patternIndex] === '*') patternIndex += 1;
+  return patternIndex === pattern.length;
+}
+
+function workspaceGlobMatches(pattern, directory) {
+  let normalized = pattern.trim();
+  if (normalized.startsWith('./')) normalized = normalized.slice(2);
+  while (normalized.endsWith('/')) normalized = normalized.slice(0, -1);
+  if (!normalized || normalized.startsWith('/') || normalized.includes('\\\\')) return false;
+  const patternSegments = normalized.split('/');
+  const directorySegments = directory ? directory.split('/') : [];
+  if (patternSegments.some(segment => !segment || segment === '.' || segment === '..')) return false;
+  function match(patternIndex, directoryIndex) {
+    if (patternIndex === patternSegments.length) return directoryIndex === directorySegments.length;
+    if (patternSegments[patternIndex] === '**') {
+      if (patternIndex === patternSegments.length - 1) return true;
+      for (let next = directoryIndex; next <= directorySegments.length; next += 1) {
+        if (match(patternIndex + 1, next)) return true;
+      }
+      return false;
+    }
+    if (directoryIndex >= directorySegments.length
+        || !workspaceSegmentMatches(patternSegments[patternIndex], directorySegments[directoryIndex])) return false;
+    return match(patternIndex + 1, directoryIndex + 1);
+  }
+  return match(0, 0);
 }
 
 function workspaceIncludes(patterns, directory) {
