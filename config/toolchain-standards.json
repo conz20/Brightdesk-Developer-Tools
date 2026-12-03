@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "verifiedOn": "2026-12-03",
+  "verifiedOn": "2026-12-04",
   "policy": "latest-official-stable-non-prerelease",
   "toolchains": {
     "node": {
@@ -14,10 +14,10 @@
       "sourceUrl": "https://blog.rust-lang.org/2026/11/27/Rust-1.100.1/"
     },
     "electron": {
-      "version": "45.6.0",
+      "version": "45.6.1",
       "channel": "stable",
       "bundledNodeVersion": "24.23.0",
-      "sourceUrl": "https://releases.electronjs.org/release/v45.6.0"
+      "sourceUrl": "https://releases.electronjs.org/release/v45.6.1"
     },
     "electronBuilder": {
       "version": "26.18.1",
