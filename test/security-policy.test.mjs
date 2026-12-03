@@ -9,7 +9,7 @@ const codeowners = fs.readFileSync(new URL('../.github/CODEOWNERS', import.meta.
 test('contributor guidance uses the current approved stable toolchain pins', () => {
   assert.match(agents, /Node\.js 26\.14\.0 LTS/);
   assert.match(agents, /Rust 1\.100\.1/);
-  assert.match(agents, /Electron 45\.6\.0/);
+  assert.match(agents, /Electron 45\.6\.1/);
   assert.match(agents, /electron-builder 26\.18\.1/);
   assert.match(agents, /Python 3\.15\.2/);
   assert.match(agents, /PowerShell 7\.7\.0/);
