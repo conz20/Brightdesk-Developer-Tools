@@ -260,13 +260,13 @@ class PortfolioAuditTests(unittest.TestCase):
         package = pages / "package.json"
         package.write_text(json.dumps({
             "engines": {"node": "26.14.0"},
-            "devDependencies": {"electron": "45.6.0", "electron-builder": "26.18.1"},
+            "devDependencies": {"electron": "45.6.1", "electron-builder": "26.18.1"},
         }), encoding="utf-8")
         (pages / ".node-version").write_text("26.14.0\n", encoding="utf-8")
         (pages / ".nvmrc").write_text("v26.14.0\n", encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({
             "packages": {
-                "node_modules/electron": {"version": "45.6.0"},
+                "node_modules/electron": {"version": "45.6.1"},
                 "node_modules/electron-builder": {"version": "26.18.1"},
             }
         }), encoding="utf-8")
