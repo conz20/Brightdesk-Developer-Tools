@@ -42,7 +42,7 @@ Markdown is the default output. JSON is suitable for later reporting and dashboa
 | CMake | Reports unknown until the native runner's actual CMake version is captured |
 | C/C++/Objective-C | Reports unknown until the native runner's actual compiler version is captured |
 
-Electron 45.6.0 embeds Node.js 24.23.0. That embedded runtime is distinct from the Brightdesk Node.js 26.14.0 development runtime.
+Electron 45.6.1 embeds Node.js 24.23.0. That embedded runtime is distinct from the Brightdesk Node.js 26.14.0 development runtime.
 
 Nested Electron projects first use a lockfile in their own directory. When a nested package has no local lockfile, the audit may use an ancestor npm lockfile only when the package is declared as a member of that ancestor's npm workspace. It recognises both the `workspaces: []` form and the `workspaces: { packages: [] }` form, including single-segment `*` / `?` patterns, recursive `**` patterns and `!` exclusions. A nested package's explicit `engines.node` takes precedence; otherwise, a declared workspace member inherits the root workspace's Node.js engine pin. An independent nested Electron application must still have its own lockfile and must not borrow an unrelated root lock. pnpm and Yarn workspace/lockfile semantics are not inferred by this audit.
 
