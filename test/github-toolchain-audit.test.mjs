@@ -84,14 +84,14 @@ function standardProject() {
     'package.json': JSON.stringify({
       name: 'brightdesk-project-fixture',
       engines: { node: '26.14.0' },
-      devDependencies: { electron: '45.6.0', 'electron-builder': '26.18.1' }
+      devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
     }),
     'package-lock.json': JSON.stringify({
       name: 'brightdesk-project-fixture',
       lockfileVersion: 3,
       packages: {
         '': {},
-        'node_modules/electron': { version: '45.6.0' },
+        'node_modules/electron': { version: '45.6.1' },
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
@@ -203,13 +203,13 @@ test('does not borrow a root lockfile for a nested independent Electron app', as
   const data = fixture({
     'package.json': JSON.stringify({ name: 'suite', engines: { node: '26.14.0' } }),
     'package-lock.json': JSON.stringify({
-      packages: { 'node_modules/electron': { version: '45.6.0' } }
+      packages: { 'node_modules/electron': { version: '45.6.1' } }
     }),
     '.node-version': '26.14.0\n',
     'apps/pages/package.json': JSON.stringify({
       name: 'pages',
       engines: { node: '26.14.0' },
-      devDependencies: { electron: '45.6.0' }
+      devDependencies: { electron: '45.6.1' }
     })
   });
   const { run } = createRunner({ [repository]: data });
@@ -366,14 +366,14 @@ test('inherits the root Node.js baseline and lockfile for npm workspace packages
       lockfileVersion: 3,
       packages: {
         '': { engines: { node: '26.14.0' } },
-        'node_modules/electron': { version: '45.6.0' },
+        'node_modules/electron': { version: '45.6.1' },
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
     '.node-version': '26.14.0',
     'apps/pages/package.json': JSON.stringify({
       name: '@brightdesk/pages',
-      devDependencies: { electron: '45.6.0', 'electron-builder': '26.18.1' }
+      devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
     })
   }, ['apps/pages/src/index.js']);
   const { run } = createRunner({ [repository]: data });
