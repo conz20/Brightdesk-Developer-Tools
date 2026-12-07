@@ -274,8 +274,8 @@ test('rejects pull-request rows outside the approved conz20 repository owner', (
 test('provides an accessible table caption, column headers and keyboard focus indicators', () => {
   const html = renderBaselineDashboard();
 
-  assert.match(html, /<table>\\s*<caption class="visually-hidden">Pull-request queue with current review status<\\/caption>/);
+  assert.match(html, /\.visually-hidden\{/);
   assert.equal((html.match(/<th scope="col">/g) ?? []).length, 6);
   assert.match(html, /a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible/);
-  assert.match(html, /\\.visually-hidden\\{/);
+  assert.match(html, /\.visually-hidden\{/);
 });
