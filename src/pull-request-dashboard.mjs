@@ -353,7 +353,7 @@ export function renderPullRequestDashboard(result, { generatedAt = new Date() } 
 <title>Brightdesk PR Review Dashboard</title>
 <style>
 :root{color-scheme:light;--ink:#172436;--muted:#64748b;--line:#e2e8f0;--paper:#fff;--canvas:#f5f7fb;--accent:#2457c5;--warn:#92400e}
-*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:1440px;margin:0 auto;padding:36px 28px 60px}.eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 h1{margin:5px 0 4px;font-size:30px;letter-spacing:-.04em}.muted,.subtle{color:var(--muted)}.subtle{font-size:12px;margin-top:3px}
 .meta{font-size:13px;color:var(--muted)}.warning{margin:22px 0;padding:12px 15px;border-left:3px solid #d97706;background:#fff7ed;color:var(--warn);border-radius:6px}
@@ -369,7 +369,7 @@ a{color:var(--accent);font-weight:650;text-decoration:none}a:hover{text-decorati
 .related-overview{margin:20px 0}.related-overview h2{font-size:16px;margin:0 0 8px}.related-overview ol{margin:0;padding-left:22px}.related-overview li{padding:5px 0;font-size:13px}
 .repository-overview{margin:24px 0}.repository-overview h2{font-size:16px;margin:0 0 10px}.repo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
 .repo-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:64px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
-.repo-card:hover,.repo-card:focus{border-color:var(--accent);outline-color:var(--accent)}.repo-card strong{font-size:12px}.repo-card span{font-size:12px;color:var(--muted)}
+.repo-card:hover{border-color:var(--accent)}.repo-card:focus-visible{border-color:var(--accent)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.repo-card strong{font-size:12px}.repo-card span{font-size:12px;color:var(--muted)}
 .detail-panel{margin-top:9px;border-top:1px solid var(--line);padding-top:8px}.detail-panel summary{color:var(--accent);cursor:pointer;font-weight:650;font-size:12px}
 .detail-content{padding:12px 0 4px;max-width:980px}.detail-content h3{font-size:16px;margin:0 0 8px}.detail-content h4{font-size:12px;margin:0 0 7px}
 .detail-body{white-space:pre-wrap;overflow-wrap:anywhere;background:#f8fafc;border:1px solid var(--line);padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}
@@ -423,7 +423,8 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Pull request</th><th>Status</th><th>Priority</th><th>Effort</th><th>Last update</th><th>Review signals</th></tr></thead>
+        <caption class="visually-hidden">Pull-request queue with current review status</caption>
+        <thead><tr><th scope="col">Pull request</th><th scope="col">Status</th><th scope="col">Priority</th><th scope="col">Effort</th><th scope="col">Last update</th><th scope="col">Review signals</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
