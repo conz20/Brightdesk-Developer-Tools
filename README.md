@@ -231,3 +231,15 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - This audit inspects `main`, not unmerged PR branches. The mismatch total therefore identifies portfolio upgrade work still to reconcile; it is not a claim that 27 new PRs failed tests. Use the existing exact-head upgrade proposals and preserve review gates rather than committing directly to customer repositories.
 - The Developer Tools repository's own private Actions quality run still records zero-step runner-allocation failures. The independent public runner is the verified source-validation route; no paid runners, billing changes, permissions expansion, merges or releases were used.
 - The live audit and the saved history files do not replace the pending local owner-authenticated `gh` acceptance for `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history`, dashboard interactive accessibility checks, or owner review. PR #19 remains draft and unmerged.
+
+## Superseding exact-head cross-platform result — 7 December 2026
+
+The latest Developer Tools PR #19 head is `a545a691c4375651d7c3e68acc407e104ee4524a`. Public GitHub-hosted validation run [47792398347](https://github.com/conz20/Brightdesk-Assets/actions/runs/47792398347) checked out this exact SHA through the owner-gated validation harness. All three platform jobs completed successfully:
+
+- **Ubuntu:** locked dependency installation, Node.js 26.14.0 and Python 3.15.2 runtime checks, syntax checks, complete Node test suite and Python portfolio-audit tests passed. The live read-only 29-repository toolchain audit also completed.
+- **Windows:** the same Developer Tools dependency, runtime, syntax, Node and Python validation stages passed.
+- **macOS:** the same Developer Tools dependency, runtime, syntax, Node and Python validation stages passed.
+
+The live portfolio result repeated on Ubuntu: 29/29 repositories read, 0 unavailable, 27 with mismatches, 1 not-applicable, 157 checks passed, 236 mismatched and 3 unknown. This is a successful audit execution with unresolved portfolio findings, not a clean audit. Native C/C++ and CMake evidence remains outstanding in Printing and Type-Preview. The public validation workflow uses temporary read-only GitHub App tokens for private checkouts and did not publish private source or raw test output.
+
+The Developer Tools repository's own private Actions matrix remains independently blocked before its first job step; this is not treated as a code-test failure and is not substituted for the successful public-hosted validation. PR #19 remains draft and unmerged. Saved dashboard history still needs a current observation for this latest head, and owner-authenticated local CLI acceptance and interactive dashboard accessibility acceptance remain outstanding.
