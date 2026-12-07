@@ -25,6 +25,29 @@
       },
       "unresolvedConversations": 0,
       "unresolvedHighSeverityFindings": 0
+    },
+    {
+      "schemaVersion": 1,
+      "repository": "conz20/Brightdesk-Developer-Tools",
+      "pullRequestNumber": 19,
+      "pullRequestUrl": "https://github.com/conz20/Brightdesk-Developer-Tools/pull/19",
+      "headSha": "7c999818212267e3c1872d9ba4e3a377aab715a5",
+      "observedAt": "2026-12-07T08:56:08.295Z",
+      "status": "draft",
+      "checks": {
+        "total": 4,
+        "passed": 0,
+        "pending": 0,
+        "blocked": 4
+      },
+      "reviews": {
+        "currentApprovals": 0,
+        "staleApprovals": 0,
+        "currentChangesRequested": 0,
+        "currentComments": 0
+      },
+      "unresolvedConversations": 0,
+      "unresolvedHighSeverityFindings": 0
     }
   ]
 }
