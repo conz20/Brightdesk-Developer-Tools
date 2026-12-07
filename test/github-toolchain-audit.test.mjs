@@ -439,8 +439,8 @@ test('does not require a Node.js engine for a browser-only module-type marker', 
       name: 'brightdesk-common-libs',
       engines: { node: '26.14.0' }
     }),
-    '.node-version': '26.14.0\\n',
-    '.nvmrc': '26.14.0\\n',
+    '.node-version': '26.14.0\n',
+    '.nvmrc': '26.14.0\n',
     'src/browser/package.json': JSON.stringify({ type: 'commonjs' })
   }, ['src/index.mjs', 'src/browser/language-switcher.js']);
   const { run } = createRunner({ [repository]: data });
