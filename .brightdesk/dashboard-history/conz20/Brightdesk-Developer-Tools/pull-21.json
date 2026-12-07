@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "repository": "conz20/Brightdesk-Developer-Tools",
+  "pullRequestNumber": 21,
+  "snapshots": [
+    {
+      "schemaVersion": 1,
+      "repository": "conz20/Brightdesk-Developer-Tools",
+      "pullRequestNumber": 21,
+      "pullRequestUrl": "https://github.com/conz20/Brightdesk-Developer-Tools/pull/21",
+      "headSha": "26f70ef1c71fec0ca9a7271520445d3b1a7a279d",
+      "observedAt": "2026-12-07T01:17:26.005Z",
+      "status": "draft",
+      "checks": {
+        "total": 4,
+        "passed": 0,
+        "pending": 0,
+        "blocked": 4
+      },
+      "reviews": {
+        "currentApprovals": 0,
+        "staleApprovals": 0,
+        "currentChangesRequested": 0,
+        "currentComments": 0
+      },
+      "unresolvedConversations": 0,
+      "unresolvedHighSeverityFindings": 0
+    }
+  ]
+}
