@@ -187,6 +187,24 @@ function packageEntries(files) {
   return entries;
 }
 
+function isBrowserModuleTypeMarker(item) {
+  if (!item?.data || typeof item.data !== 'object') return false;
+  const directoryParts = dirname(item.path).split('/');
+  if (!directoryParts.includes('browser')) return false;
+  const keys = Object.keys(item.data);
+  return ['commonjs', 'module'].includes(item.data.type)
+    && keys.every(key => key === 'name' || key === 'type')
+    && !Object.hasOwn(item.data, 'engines');
+}
+
+function isInsideBrowserModuleTypeScope(sourcePath, packages) {
+  return packages.some(item => {
+    if (!isBrowserModuleTypeMarker(item)) return false;
+    const directory = dirname(item.path);
+    return directory && sourcePath.startsWith(directory + '/');
+  });
+}
+
 function workspacePatterns(manifest) {
   const configured = manifest?.workspaces;
   if (Array.isArray(configured)) return configured.filter(item => typeof item === 'string');
@@ -357,9 +375,11 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
     const actualNodeLabel = declaredNode || (inheritedNode
       ? inheritedNode + ' (inherited from ' + workspace.path + ')'
       : 'missing engines.node');
-    addCheck(checks, repository, 'node-engine',
-      actualNode === expectedNode ? 'pass' : 'mismatch',
-      expectedNode, actualNodeLabel, item.path);
+    if (!isBrowserModuleTypeMarker(item)) {
+      addCheck(checks, repository, 'node-engine',
+        actualNode === expectedNode ? 'pass' : 'mismatch',
+        expectedNode, actualNodeLabel, item.path);
+    }
 
     for (const name of ['electron', 'electron-builder']) {
       const sections = ['dependencies', 'devDependencies', 'optionalDependencies'];
@@ -434,8 +454,8 @@ function inspectRepositoryFiles(repository, role, sourcePaths, files, standards,
   }
 
   const nodeTargets = [
-    ...packages.filter(item => item.data).map(item => item.path),
-    ...nodeSources
+    ...packages.filter(item => item.data && !isBrowserModuleTypeMarker(item)).map(item => item.path),
+    ...nodeSources.filter(source => !isInsideBrowserModuleTypeScope(source, packages))
   ];
   const checkedNodeSelectors = new Set();
   for (const target of nodeTargets) {
