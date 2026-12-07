@@ -246,13 +246,16 @@ The Developer Tools repository's own private Actions matrix remains independentl
  
 ## Final exact-head validation and portfolio result — 7 December 2026
 
-The latest Developer Tools PR #19 head `672e78e56534b62cfdfd482262ceb2fda2059d14` and dashboard PR #18 head `2f88a24ddc40c7bac1175a131e2aaebd252390cf` were checked out by the owner-gated public GitHub-hosted validation run [47798366112](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798366112). All three standard GitHub-hosted platform jobs completed successfully.
+The latest Developer Tools PR #19 head `d1790b6f58335f8202faafd3ba710477b0c4c1a3` and dashboard PR #18 head `6a8eb80afc40f211baf7e7805c3601dbdc7c12df` were checked out by the exact-head public GitHub-hosted validation run [47798951661](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798951661). Windows, Ubuntu and macOS all completed successfully.
 
-- **Developer Tools PR #19:** locked dependency installation, Node.js 26.14.0, Python 3.15.2, runtime checks, syntax, full Node test suite and Python audit tests passed on Ubuntu, Windows and macOS.
-- **Dashboard PR #18:** locked dependency installation, Node.js 24.22.2 runtime check, syntax and full Node test suite passed on Ubuntu, Windows and macOS. This exact revision includes the accessible table caption, explicit column scopes, visible keyboard focus styling and their regression test.
-- **Live portfolio audit:** the Ubuntu job read **29/29** approved repositories, with **0 unavailable**, **27 repositories with mismatches**, **1 not-applicable**, **157 checks passed**, **236 mismatched** and **3 unknown**. The audit executed successfully, but the portfolio result is not clean. The three unknowns remain actual C/C++ compiler and CMake runner evidence in Printing and Type-Preview.
-- Private checkout and test output remained temporary; only safe stage summaries were published. The audit summary omits private paths, version values, source content and raw errors.
+- **Developer Tools PR #19:** locked dependency installation, Node.js 26.14.0, Python 3.15.2, runtime checks, syntax, full Node test suite and Python audit tests passed on all three platforms.
+- **Dashboard PR #18:** locked dependency installation, Node.js 24.22.2 runtime check, syntax and full Node test suite passed on all three platforms. This exact revision includes the accessible table caption, explicit column scopes, visible keyboard focus styling and their regression test.
+- **Live portfolio audit:** the Ubuntu job read **29/29 repositories** in the approved inventory, with **0 unavailable**, **27 repositories containing one or more mismatches**, **1 not-applicable**, **157 checks passed**, **236 checks mismatched** and **3 unknown checks**. The audit executed successfully, but the portfolio result is not clean.
+- The three unknown checks are actual native-toolchain evidence still outstanding: C/C++ compiler evidence on Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence on Brightdesk-Type-Preview.
+- Private checkout and test output remained temporary; only safe stage summaries were published. The audit did not write to monitored repositories.
+
+The number **27** is the count of repositories with mismatches, not the inventory size. The full approved audit scope remains **29 repositories**.
 
 The private Developer Tools repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing private Actions run.
 
-PR #19 and PR #18 remain open, draft and unmerged. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. The saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
+PR #19 and PR #18 remain open, draft and unmerged. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
