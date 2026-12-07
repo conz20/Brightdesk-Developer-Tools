@@ -430,3 +430,31 @@ test('recognizes recursive workspace patterns and respects workspace exclusions'
   assert.equal(excluded?.status, 'mismatch');
   assert.equal(excluded?.actual, 'missing engines.node');
 });
+
+
+test('does not require a Node.js engine for a browser-only module-type marker', async () => {
+  const repository = 'conz20/Brightdesk-Common-Libs';
+  const data = fixture({
+    'package.json': JSON.stringify({
+      name: 'brightdesk-common-libs',
+      engines: { node: '26.14.0' }
+    }),
+    '.node-version': '26.14.0\\n',
+    '.nvmrc': '26.14.0\\n',
+    'src/browser/package.json': JSON.stringify({ type: 'commonjs' })
+  }, ['src/index.mjs', 'src/browser/language-switcher.js']);
+  const { run } = createRunner({ [repository]: data });
+  const report = await createGitHubToolchainAuditClient({
+    allowlistedRepositories: [repository],
+    standards,
+    run
+  }).auditPortfolio();
+
+  const checks = report.repositories[0].checks;
+  assert.equal(checks.some(item =>
+    item.id === 'node-engine' && item.path === 'src/browser/package.json'
+  ), false);
+  assert.equal(report.repositories[0].mismatchCount, 0);
+  assert.equal(report.repositories[0].status, 'consistent');
+  assert.equal(report.complete, true);
+});
