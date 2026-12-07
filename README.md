@@ -243,3 +243,16 @@ The latest Developer Tools PR #19 head is `a545a691c4375651d7c3e68acc407e104ee45
 The live portfolio result repeated on Ubuntu: 29/29 repositories read, 0 unavailable, 27 with mismatches, 1 not-applicable, 157 checks passed, 236 mismatched and 3 unknown. This is a successful audit execution with unresolved portfolio findings, not a clean audit. Native C/C++ and CMake evidence remains outstanding in Printing and Type-Preview. The public validation workflow uses temporary read-only GitHub App tokens for private checkouts and did not publish private source or raw test output.
 
 The Developer Tools repository's own private Actions matrix remains independently blocked before its first job step; this is not treated as a code-test failure and is not substituted for the successful public-hosted validation. PR #19 remains draft and unmerged. Saved dashboard history still needs a current observation for this latest head, and owner-authenticated local CLI acceptance and interactive dashboard accessibility acceptance remain outstanding.
+ 
+## Final exact-head validation and portfolio result — 7 December 2026
+
+The latest Developer Tools PR #19 head `672e78e56534b62cfdfd482262ceb2fda2059d14` and dashboard PR #18 head `2f88a24ddc40c7bac1175a131e2aaebd252390cf` were checked out by the owner-gated public GitHub-hosted validation run [47798366112](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798366112). All three standard GitHub-hosted platform jobs completed successfully.
+
+- **Developer Tools PR #19:** locked dependency installation, Node.js 26.14.0, Python 3.15.2, runtime checks, syntax, full Node test suite and Python audit tests passed on Ubuntu, Windows and macOS.
+- **Dashboard PR #18:** locked dependency installation, Node.js 24.22.2 runtime check, syntax and full Node test suite passed on Ubuntu, Windows and macOS. This exact revision includes the accessible table caption, explicit column scopes, visible keyboard focus styling and their regression test.
+- **Live portfolio audit:** the Ubuntu job read **29/29** approved repositories, with **0 unavailable**, **27 repositories with mismatches**, **1 not-applicable**, **157 checks passed**, **236 mismatched** and **3 unknown**. The audit executed successfully, but the portfolio result is not clean. The three unknowns remain actual C/C++ compiler and CMake runner evidence in Printing and Type-Preview.
+- Private checkout and test output remained temporary; only safe stage summaries were published. The audit summary omits private paths, version values, source content and raw errors.
+
+The private Developer Tools repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing private Actions run.
+
+PR #19 and PR #18 remain open, draft and unmerged. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. The saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
