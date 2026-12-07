@@ -246,7 +246,7 @@ The Developer Tools repository's own private Actions matrix remains independentl
  
 ## Final exact-head validation and portfolio result — 7 December 2026
 
-The latest Developer Tools PR #19 head `d1790b6f58335f8202faafd3ba710477b0c4c1a3` and dashboard PR #18 head `6a8eb80afc40f211baf7e7805c3601dbdc7c12df` were checked out by the exact-head public GitHub-hosted validation run [47798951661](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798951661). Windows, Ubuntu and macOS all completed successfully.
+The latest Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39` and dashboard PR #18 head `6a8eb80afc40f211baf7e7805c3601dbdc7c12df` were checked out by the exact-head public GitHub-hosted validation run [47804412105](https://github.com/conz20/Brightdesk-Assets/actions/runs/47804412105). Windows, Ubuntu and macOS all completed successfully. The Ubuntu job completed the read-only 29-repository audit stage; the latest separately inspectable detailed audit totals remain those recorded from run 47798951661.
 
 - **Developer Tools PR #19:** locked dependency installation, Node.js 26.14.0, Python 3.15.2, runtime checks, syntax, full Node test suite and Python audit tests passed on all three platforms.
 - **Dashboard PR #18:** locked dependency installation, Node.js 24.22.2 runtime check, syntax and full Node test suite passed on all three platforms. This exact revision includes the accessible table caption, explicit column scopes, visible keyboard focus styling and their regression test.
