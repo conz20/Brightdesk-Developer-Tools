@@ -59,3 +59,24 @@ A repository with a CMake or C/C++/Objective-C unknown result is not described a
 ## Limits
 
 This tool reports current checked-in version declarations and available resolved package versions. It does not update dependencies, install toolchains, certify package security, prove the newest registry release, run tests or verify product installers. Verify official upstream releases before changing the central standard; then update the canonical standards file and all aligned manifests, lockfiles, runtime selectors, audit expectations, tests, workflows and documentation together.
+
+## Live portfolio checkpoint — 7 December 2026
+
+The audit was executed from the exact Developer Tools PR #19 revision `7c999818212267e3c1872d9ba4e3a377aab715a5` by the owner-gated public GitHub-hosted validation workflow [run 47788477468](https://github.com/conz20/Brightdesk-Assets/actions/runs/47788477468). The Ubuntu job created a short-lived GitHub App token restricted to Contents: Read for the approved 29 repositories and ran the normal `brightdesk-dev toolchains --json` command against their `main` trees. No repository writes were performed by the audit.
+
+The redacted result was:
+
+| Result | Count |
+|---|---:|
+| Approved repositories read | 29 / 29 |
+| Unavailable repositories | 0 |
+| Repositories with one or more mismatches | 27 |
+| Repositories with incomplete evidence | 0 |
+| Repositories with no applicable toolchains | 1 |
+| Checks passed | 157 |
+| Checks mismatched | 236 |
+| Checks unknown | 3 |
+
+The command completed and validated that the full approved repository set was inspected. The portfolio result is **not clean**: mismatches remain and the audit correctly returns a non-zero result. The three unknown checks are actual native-runner evidence still to capture: C/C++ compiler evidence on Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence on Brightdesk-Type-Preview. Unknown values must not be reported as passing.
+
+This is a `main`-branch baseline, not a check of proposed pull-request branches. Existing PR candidates must be reconciled and checked independently before their changes are merged. The workflow's summary deliberately omits private file paths, raw version values, source content and raw API errors. A zero-unavailable result confirms the audit read every approved repository; it does not establish that all pins match or that any product builds.
