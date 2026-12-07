@@ -92,3 +92,11 @@ The unchanged totals confirm that the documentation-only update did not change t
 Public validation run [47798366112](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798366112) repeated the live audit from exact Developer Tools PR #19 head `672e78e56534b62cfdfd482262ceb2fda2059d14`. The Ubuntu job inspected all **29/29** allowlisted `main` trees. The redacted totals remained unchanged: **0 unavailable**, **27 mismatches**, **1 not-applicable**, **157 passed checks**, **236 mismatched checks** and **3 unknown checks**.
 
 This confirms the earlier 7 December audit checkpoint was reproducible from the later documentation head. It does not make the portfolio clean. The unknown results still require actual native compiler and CMake version evidence on the relevant OS runners. The audit is a read-only snapshot of `main`; it does not validate or merge any proposed PR branches.
+
+## Final exact-head audit confirmation — 7 December 2026
+
+Public GitHub-hosted validation run [47798951661](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798951661) inspected the full approved inventory from the exact Developer Tools PR #19 head `d1790b6f58335f8202faafd3ba710477b0c4c1a3`. The Ubuntu audit read **29/29 repositories**, with **0 unavailable**, **27 repositories containing one or more mismatches**, **1 not-applicable**, **157 checks passed**, **236 checks mismatched** and **3 unknown checks**.
+
+The number 27 is the count of repositories with mismatches; it is not the portfolio size. The approved scope is 29 repositories: one Suite, ten customer products, one internal AI engineering repository and seventeen supporting/infrastructure repositories.
+
+This is a successful audit execution, not a clean audit. The three unknown checks still require actual C/C++ compiler evidence on Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence on Brightdesk-Type-Preview. The audit reads `main`; it does not validate or merge proposed PR branches. Do not mark mismatches resolved merely because a candidate PR exists.
