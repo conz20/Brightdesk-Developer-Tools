@@ -20,9 +20,11 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
 
-## Approved toolchain alignment — 3 December 2026
+## Approved toolchain alignment — 7 December 2026
 
 - The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
+
+- The latest live read-only audit on 7 December 2026 completed in Brightdesk-Assets validation run [47779034383](https://github.com/conz20/Brightdesk-Assets/actions/runs/47779034383): all 29 repositories were readable; 27 reported mismatches (236 checks), 3 checks remain unknown, and 1 repository has no applicable toolchain checks. The mismatches include direct Node/runtime/workflow pins, Electron and electron-builder package declarations/resolutions, PowerShell, Rust, Python, Ruby and native compiler/runtime evidence. This is an inventory, not an acceptance pass; the outstanding repository changes remain tracked in their existing PRs.
 - `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, both GitHub Actions workflows, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to Node.js 26.14.0.
 - The workflow continues to use the verified GitHub Actions releases: `actions/checkout` v7.0.1 and `actions/setup-node` v7.2.0, pinned to their immutable commit SHAs.
 - `config/toolchain-standards.json` is the canonical dated version-and-source record. The portfolio audit reads its Node.js, Rust, Electron, electron-builder, Python, Ruby, Swift and PowerShell baselines instead of maintaining separate version constants.
