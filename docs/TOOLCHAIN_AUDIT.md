@@ -95,7 +95,7 @@ This confirms the earlier 7 December audit checkpoint was reproducible from the 
 
 ## Final exact-head audit confirmation — 7 December 2026
 
-Public GitHub-hosted validation run [47798951661](https://github.com/conz20/Brightdesk-Assets/actions/runs/47798951661) inspected the full approved inventory from the exact Developer Tools PR #19 head `d1790b6f58335f8202faafd3ba710477b0c4c1a3`. The Ubuntu audit read **29/29 repositories**, with **0 unavailable**, **27 repositories containing one or more mismatches**, **1 not-applicable**, **157 checks passed**, **236 checks mismatched** and **3 unknown checks**.
+Public GitHub-hosted validation run [47804412105](https://github.com/conz20/Brightdesk-Assets/actions/runs/47804412105) inspected the full approved inventory from the exact Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39`. The Ubuntu job completed the read-only 29-repository audit stage. The latest separately inspectable detailed totals remain from the preceding audit run 47798951661: **29/29 repositories read**, **0 unavailable**, **27 repositories containing one or more mismatches**, **1 not-applicable**, **157 checks passed**, **236 checks mismatched** and **3 unknown checks**.
 
 The number 27 is the count of repositories with mismatches; it is not the portfolio size. The approved scope is 29 repositories: one Suite, ten customer products, one internal AI engineering repository and seventeen supporting/infrastructure repositories.
 
