@@ -259,23 +259,23 @@ class PortfolioAuditTests(unittest.TestCase):
         pages = self.repo("Brightdesk-Pages")
         package = pages / "package.json"
         package.write_text(json.dumps({
-            "engines": {"node": "24.22.2"},
-            "devDependencies": {"electron": "45.2.1", "electron-builder": "26.18.0"},
+            "engines": {"node": "26.14.0"},
+            "devDependencies": {"electron": "45.6.1", "electron-builder": "26.18.1"},
         }), encoding="utf-8")
-        (pages / ".node-version").write_text("24.22.2\n", encoding="utf-8")
-        (pages / ".nvmrc").write_text("v24.22.2\n", encoding="utf-8")
+        (pages / ".node-version").write_text("26.14.0\n", encoding="utf-8")
+        (pages / ".nvmrc").write_text("v26.14.0\n", encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({
             "packages": {
-                "node_modules/electron": {"version": "45.2.1"},
-                "node_modules/electron-builder": {"version": "26.18.0"},
+                "node_modules/electron": {"version": "45.6.1"},
+                "node_modules/electron-builder": {"version": "26.18.1"},
             }
         }), encoding="utf-8")
         (pages / "Cargo.toml").write_text("[package]\nname='native'\n", encoding="utf-8")
-        (pages / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.99.1"\n', encoding="utf-8")
+        (pages / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.100.1"\n', encoding="utf-8")
         workflows = pages / ".github" / "workflows"
         workflows.mkdir(parents=True)
         (workflows / "quality.yml").write_text(
-            "steps:\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 24.22.2\n",
+            "steps:\n  - uses: actions/setup-node@v7\n    with:\n      node-version: 26.14.0\n",
             encoding="utf-8",
         )
         files = [path for path in pages.rglob("*") if path.is_file()]
@@ -291,13 +291,101 @@ class PortfolioAuditTests(unittest.TestCase):
         }), encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({"packages": {}}), encoding="utf-8")
         (pages / "Cargo.toml").write_text("[package]\nname='native'\n", encoding="utf-8")
-        (pages / "rust-toolchain").write_text("1.100.1\n", encoding="utf-8")
+        (pages / "rust-toolchain").write_text("1.99.1\n", encoding="utf-8")
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
         self.assertEqual(result["status"], "mismatch")
         self.assertGreaterEqual(result["mismatchCount"], 3)
         self.assertIn("node-engine", [item["id"] for item in result["checks"]])
         self.assertIn("electron-resolved", [item["id"] for item in result["checks"]])
+
+    def test_rust_source_without_cargo_manifest_still_requires_a_stable_toolchain_pin(self) -> None:
+        pages = self.repo("Brightdesk-Engine")
+        (pages / "src").mkdir()
+        (pages / "src" / "lib.rs").write_text("pub fn ready() -> bool { true }\\n", encoding="utf-8")
+        (pages / "src" / "mod.rs").write_text("pub mod ready;\\n", encoding="utf-8")
+
+        files = sorted(
+            (path for path in pages.rglob("*") if path.is_file()),
+            reverse=True,
+        )
+        result = toolchain_evidence(pages, files)
+        rust_checks = [item for item in result["checks"] if item["id"] == "rust-toolchain"]
+
+        self.assertEqual(len(rust_checks), 1)
+        self.assertEqual(rust_checks[0]["status"], "mismatch")
+        self.assertEqual(rust_checks[0]["actual"], "toolchain file missing (src/lib.rs)")
+
+    def test_local_audit_counts_unknown_toolchain_evidence(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 4.0)\\n", encoding="utf-8")
+        (pages / "src").mkdir()
+        (pages / "src" / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
+        (pages / "src" / "sample.m").write_text("int main(void) { return 0; }\\n", encoding="utf-8")
+        (pages / "src" / "sample.mm").write_text("int main() { return 0; }\\n", encoding="utf-8")
+
+        report = build_report(self.root)
+        self.assertGreaterEqual(report["summary"]["toolchainUnknowns"], 2)
+
+    def test_language_toolchain_audit_accepts_canonical_python_ruby_and_swift_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "tools").mkdir()
+        (pages / "tools" / "audit.py").write_text("print('audit')\\n", encoding="utf-8")
+        (pages / "tools" / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
+        (pages / "Sources" ).mkdir()
+        (pages / "Sources" / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / "tools" / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
+        (pages / ".python-version").write_text("3.15.2\n", encoding="utf-8")
+        (pages / ".ruby-version").write_text("4.0.10\n", encoding="utf-8")
+        (pages / ".swift-version").write_text("6.4.3\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.7.0\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["python-version"]["status"], "pass")
+        self.assertEqual(checks["python-version"]["expected"], "3.15.2")
+        self.assertEqual(checks["ruby-version"]["status"], "pass")
+        self.assertEqual(checks["ruby-version"]["expected"], "4.0.10")
+        self.assertEqual(checks["swift-version"]["status"], "pass")
+        self.assertEqual(checks["swift-version"]["expected"], "6.4.3")
+        self.assertEqual(checks["powershell-version"]["status"], "pass")
+        self.assertEqual(checks["powershell-version"]["expected"], "7.7.0")
+
+    def test_language_toolchain_audit_flags_missing_and_outdated_pins(self) -> None:
+        pages = self.repo("Brightdesk-Pages")
+        (pages / "tool.py").write_text("print('tool')\\n", encoding="utf-8")
+        (pages / "release.rb").write_text("puts 'release'\\n", encoding="utf-8")
+        (pages / "main.swift").write_text("print(1)\\n", encoding="utf-8")
+        (pages / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
+        (pages / ".python-version").write_text("3.15.1\n", encoding="utf-8")
+        (pages / ".ruby-version").write_text("3.4.13\n", encoding="utf-8")
+        (pages / ".swift-version").write_text("6.4.2\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.5.11\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["python-version"]["status"], "mismatch")
+        self.assertEqual(checks["ruby-version"]["status"], "mismatch")
+        self.assertEqual(checks["swift-version"]["status"], "mismatch")
+        self.assertEqual(checks["powershell-version"]["status"], "mismatch")
+        self.assertGreaterEqual(result["mismatchCount"], 4)
+
+    def test_cmake_and_c_cpp_compiler_versions_are_not_assumed_verified(self) -> None:
+        pages = self.repo("Brightdesk-Engine")
+        (pages / "CMakeLists.txt").write_text("cmake_minimum_required(VERSION 3.24)\\n", encoding="utf-8")
+        (pages / "main.cpp").write_text("int main() { return 0; }\\n", encoding="utf-8")
+
+        files = [path for path in pages.rglob("*") if path.is_file()]
+        result = toolchain_evidence(pages, files)
+        checks = {item["id"]: item for item in result["checks"]}
+
+        self.assertEqual(checks["cmake-runner-version"]["status"], "unknown")
+        self.assertEqual(checks["c-cpp-compiler"]["status"], "unknown")
+        self.assertEqual(result["status"], "incomplete")
 
     def test_release_evidence_does_not_claim_native_builds_passed(self) -> None:
         pages = self.repo("Brightdesk-Pages")
