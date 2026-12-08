@@ -17,6 +17,6 @@ test('GitHub CLI auth-check remains an optional local read-only command', () => 
   const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const cli = fs.readFileSync(new URL('../bin/brightdesk-dev.mjs', import.meta.url), 'utf8');
   assert.match(readme, /brightdesk-dev auth-check/);
-  assert.match(readme, /local authenticated GitHub CLI session/);
+  assert.match(readme, //Run it locally from a terminal with an authenticated GitHub CLI session/g/);
   assert.match(cli, /auth-check/);
 });
