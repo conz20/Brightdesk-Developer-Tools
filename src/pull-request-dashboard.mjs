@@ -419,7 +419,7 @@ footer{margin-top:16px;color:var(--muted);font-size:12px}
         <option value="">Any update age</option><option value="under-7">Updated within 7 days</option>
         <option value="7-to-29">Updated 7–29 days ago</option><option value="30-plus">No update for 30+ days</option>
       </select>
-      <span class="count"><strong id="visible-count">${result.ranked.length}</strong> shown</span>
+      <span class="count" role="status" aria-live="polite" aria-atomic="true"><strong id="visible-count">${result.ranked.length}</strong> shown</span>
     </div>
     <div class="table-wrap">
       <table>
