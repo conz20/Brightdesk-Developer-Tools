@@ -39,12 +39,26 @@ Rust:
 
 Nested product workspace manifests are included. Each dependency manifest is matched to a lockfile in the same directory, or to the nearest ancestor lockfile only when that ancestor explicitly declares the manifest as an NPM or Cargo workspace member. Separate embedded products and independent Rust workspaces are not allowed to borrow one another's locked versions. Local `@brightdesk/*` references whose package names are also declared inside the same repository are reported separately as workspace links, not third-party dependencies. The Markdown inventory lists the repository, manifest path, dependency category, matched lockfile path and locked versions for each direct dependency.
 
-Every declared Node.js engine pin is checked against the portfolio's exact Node.js target, `24.22.2`; a mismatch is reported as `review-needed`. The report separates direct-dependency coverage from resolved-package coverage. Direct dependency versions are sourced only from the lockfile matched to that manifest; the repository-level resolved inventory combines all supported lockfiles in that repository and is labelled separately. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
+Every declared Node.js engine pin is checked against the portfolio's exact Node.js target, `26.14.0`; a mismatch is reported as `review-needed`. The report separates direct-dependency coverage from resolved-package coverage. Direct dependency versions are sourced only from the lockfile matched to that manifest; the repository-level resolved inventory combines all supported lockfiles in that repository and is labelled separately. It does not interpret the same dependency repeated in separate independently installable products as unnecessary duplication. Each product still needs a reproducible dependency tree for its own build and installer.
+
+## Toolchain standards
+
+The current stable toolchain versions and their official release references are recorded in `config/toolchain-standards.json`. The date and source URL are stored with each version so the baseline can be reviewed before updates.
+
+The local `tools/portfolio_audit.py` checks version selectors only when the corresponding project language is present:
+
+- Node.js: `engines.node`, `.node-version`, `.nvmrc` and `actions/setup-node` workflow pins.
+- Rust: `rust-toolchain` or `rust-toolchain.toml` for Cargo projects or source-only Rust components.
+- Electron and electron-builder: declared package versions and their resolved npm lockfile entries.
+- Python, Ruby, Swift and PowerShell: `.python-version`, `.ruby-version`, `.swift-version` and `.powershell-version` in repositories containing those source languages.
+- CMake and C/C++/Objective-C compiler versions: reported as unknown by the static source audit. Their actual versions must be recorded from the relevant native CI runner; a minimum-version declaration or the presence of a source file is not proof that a compiler ran. Unknown native toolchain results are included in the summary and cause `--strict` to fail.
+
+This audit does not install toolchains, change manifests, execute project code or modify any inspected repository. Missing or outdated language pins are reported for owner review.
 
 ## Incomplete states
 
 - `unavailable`: a repository or required file could not be inspected, the Git tree was truncated, or a bounded input check failed.
-- `review-needed`: a manifest declares dependencies but has no supported lockfile, a pnpm/yarn lockfile is present, or a declared Node.js engine pin differs from exactly `24.22.2`. Those unsupported lock formats are detected but not resolved by this version. Manifests with no declared dependencies do not require a lockfile.
+- `review-needed`: a manifest declares dependencies but has no supported lockfile, a pnpm/yarn lockfile is present, or a declared Node.js engine pin differs from exactly `26.14.0`. Those unsupported lock formats are detected but not resolved by this version. Manifests with no declared dependencies do not require a lockfile.
 - `checked`: supported files were read without those known gaps. It does not certify a build or test result.
 
 The command exits non-zero when any repository is unavailable or needs review. A complete inventory requires every approved repository to have been read successfully and each discovered manifest/lockfile set to be supported and present.
