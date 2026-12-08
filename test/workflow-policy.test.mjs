@@ -95,12 +95,12 @@ test('contributor guidance records the latest stable Brightdesk toolchain baseli
 test('no repository workflow requires a self-hosted or personal-device runner', () => {
   const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
   const workflowFiles = fs.readdirSync(workflowDirectory)
-    .filter(name => /\\.ya?ml$/i.test(name));
+    .filter(name => /\.ya?ml$/i.test(name));
   assert.ok(workflowFiles.length > 0);
   assert.ok(!workflowFiles.includes('github-cli-auth-smoke.yml'));
   for (const name of workflowFiles) {
     const source = fs.readFileSync(new URL(name, workflowDirectory), 'utf8');
-    assert.doesNotMatch(source, /runs-on:\\s*\\[?\\s*self-hosted/i, name);
+    assert.doesNotMatch(source, /runs-on:\s*\[?\s*self-hosted/i, name);
   }
 });
 
