@@ -100,3 +100,27 @@ Public GitHub-hosted validation run [47804412105](https://github.com/conz20/Brig
 The number 27 is the count of repositories with mismatches; it is not the portfolio size. The approved scope is 29 repositories: one Suite, ten customer products, one internal AI engineering repository and seventeen supporting/infrastructure repositories.
 
 This is a successful audit execution, not a clean audit. The three unknown checks still require actual C/C++ compiler evidence on Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence on Brightdesk-Type-Preview. The audit reads `main`; it does not validate or merge proposed PR branches. Do not mark mismatches resolved merely because a candidate PR exists.
+
+
+## Exact-head live audit and Developer Tools reconciliation — 8 December 2026
+
+The owner-gated public GitHub-hosted validation [run 47999604261](https://github.com/conz20/Brightdesk-Assets/actions/runs/47999604261) checked out exact Developer Tools PR #19 head `264d5a3e07db64dc7808f465ec3c58989aadc2dd`. Its Developer Tools source-validation stage passed on Ubuntu, Windows and macOS. The Ubuntu job also completed the normal read-only live audit against the approved `main` branches of all 29 repositories.
+
+The redacted live-audit result was **29/29 repositories inspected**, **25 repositories with mismatches**, **170 checks passed**, **216 checks mismatched**, **3 checks unknown**, and **0 repositories with incomplete evidence**. This is a successfully executed audit, not a clean portfolio result.
+
+The three unknown native-runner checks are:
+
+- Brightdesk-Printing: C/C++/Objective-C compiler version.
+- Brightdesk-Type-Preview: C/C++/Objective-C/Objective-C++ compiler version and CMake runner version.
+
+The audit continues to treat these as unknown rather than passing. The public validation job did not infer native versions from source files.
+
+### Six Developer Tools main-branch mismatches reconciled in PR #19
+
+The six mismatches reported for `conz20/Brightdesk-Developer-Tools` on `main` correspond to the checked-in baseline at the time of the audit: the `package.json` Node.js engine pin, the `.node-version` and `.nvmrc` selectors, the missing `.python-version` selector despite Python source being present, and the old Node.js pins in the quality and manual GitHub CLI auth-smoke workflows.
+
+The current PR #19 candidate branch addresses those findings: it aligns the package manifest and lockfile to Node.js 26.14.0; aligns both Node selectors to 26.14.0; adds the Python 3.15.2 selector and uses it in the Python audit job; updates the quality workflow to Node.js 26.14.0; and removes the obsolete manual auth-smoke workflow that depended on an owner-managed self-hosted macOS runner and the old Node.js pin.
+
+This reconciliation is based on direct inspection of the audited `main` files, the audit's check rules, and the exact PR #19 candidate files. **The live portfolio audit itself reads `main`, not pull-request heads**, so the six candidate corrections are not represented as a fresh live audit of PR #19. The PR's cross-platform source-validation stages passed on the three GitHub-hosted operating systems in run 47999604261.
+
+No monitored repository was written by the portfolio audit. No repository main branch was directly committed to, no PR was merged, no release was created, and no paid runner, billing, permission or repository-setting change was made. PR #19 remains open and unmerged for owner review.

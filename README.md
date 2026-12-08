@@ -124,7 +124,7 @@ The JSON doctor report includes the inspected path, operating system, actual and
 
 `brightdesk-dev toolchains` performs a live, read-only audit of stable toolchain pins on the `main` branch of every repository in the current allowlist. It uses GitHub API GET requests only and reads only bounded manifests, version-selector files and workflow configuration; it does not clone source trees, run project code, install compilers or write to any monitored repository. It checks Node.js, Rust, Electron/electron-builder, Python, Ruby, Swift and PowerShell where applicable. CMake and C/C++/Objective-C compiler versions remain unknown until the relevant native CI runner reports the actual installed version. Missing or inaccessible repositories and incomplete evidence are reported explicitly. Use `--json` for machine-readable results.
 
-`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories.
+`brightdesk-dev auth-check` verifies the authenticated GitHub CLI identity and read access to every repository in the checked-in 29-repository `conz20` allowlist. It uses only GitHub API GET requests, prints no token or raw CLI diagnostics, and reports inaccessible or rate-limited repositories without treating them as empty. The allowlist tracks both public and private repositories. Run it locally from a terminal with an authenticated GitHub CLI session when you choose to check your own access; it is not an Actions workflow and does not require a self-hosted runner.
 
 `brightdesk-dev portfolio-check` independently reconciles the live owner inventory against the checked-in allowlist. It verifies the authenticated owner, all Brightdesk repository names, expected public/private visibility, unarchived status and the `main` default branch. It reports missing and unexpected Brightdesk repositories and configuration drift without changing GitHub. It uses two fixed GET requests and never returns credentials or raw API errors. This is the live connection/inventory acceptance check; it is separate from the PR access smoke test.
 
@@ -258,7 +258,7 @@ The number **27** is the count of repositories with mismatches, not the inventor
 
 The private Developer Tools repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing private Actions run.
 
-PR #19 and PR #18 remain open, draft and unmerged. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
+As of 8 December 2026, PR #19 is open, marked ready for review and unmerged; PR #18 remains open and draft. Neither status is owner approval to merge. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
 
 
 ## Read-only GitHub issue triage
@@ -271,3 +271,10 @@ The issue queue reuses the checked-in repository allowlist and the existing fixe
 - Add `--json` for structured local output.
 
 The report identifies incomplete repositories separately and never treats an inaccessible or unchecked repository as an empty queue. Similarity is a suggestion, not proof of duplication. The command never creates comments, labels, assignments, closes issues, edits pull requests or merges code. Issue bodies and comments are not persisted or sent to external model providers.
+
+
+## Latest live audit — 8 December 2026
+
+Public GitHub-hosted validation run [47999604261](https://github.com/conz20/Brightdesk-Assets/actions/runs/47999604261) checked out exact Developer Tools PR #19 head `264d5a3e07db64dc7808f465ec3c58989aadc2dd`. The Developer Tools source-validation stage passed on Ubuntu, Windows and macOS. The Ubuntu job also inspected all 29 approved repository `main` trees: 25 repositories had mismatches, 170 checks passed, 216 checks mismatched, 3 checks remained unknown and 0 repositories had incomplete evidence. The portfolio is not clean. The three unknowns are native compiler evidence in Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence in Brightdesk-Type-Preview. The audit reads `main`, not proposed PR branches; its detailed results and the six Developer Tools mismatch corrections in PR #19 are recorded in [the toolchain audit record](docs/TOOLCHAIN_AUDIT.md).
+
+The two subsequent PR #19 documentation commits are recorded on its current head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f`, and the final exact-head cross-platform validation passed in [run 48038597468](https://github.com/conz20/Brightdesk-Assets/actions/runs/48038597468). The latest PR #19 change also removes the optional self-hosted Mac authentication workflow; brightdesk-dev auth-check remains a local, read-only command.
