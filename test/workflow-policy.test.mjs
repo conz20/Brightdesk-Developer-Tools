@@ -96,3 +96,21 @@ test('contributor guidance records the latest stable Brightdesk toolchain baseli
   }
   assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));
 });
+
+test('no repository workflow requires a self-hosted or personal-device runner', () => {
+  const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
+  const workflowFiles = fs.readdirSync(workflowDirectory)
+    .filter(name => /\\.ya?ml$/i.test(name));
+  assert.ok(workflowFiles.length > 0);
+  assert.ok(!workflowFiles.includes('github-cli-auth-smoke.yml'));
+  for (const name of workflowFiles) {
+    const source = fs.readFileSync(new URL(name, workflowDirectory), 'utf8');
+    assert.doesNotMatch(source, /runs-on:\\s*\\[?\\s*self-hosted/i, name);
+  }
+});
+
+test('the optional auth-check command remains local and read-only', () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /brightdesk-dev auth-check/);
+  assert.match(readme, /local authenticated GitHub CLI session/);
+});
