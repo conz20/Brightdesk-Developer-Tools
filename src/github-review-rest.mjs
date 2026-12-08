@@ -320,6 +320,28 @@ export function createGitHubReviewRestClient({
     );
   }
 
+  async function listChangedFiles(repository, pullRequestNumber) {
+    const number = requirePullRequestNumber(pullRequestNumber);
+    const rows = await readArrayPages(pullPath(repository, number) + '/files', {});
+    const statuses = new Set(['added', 'removed', 'modified', 'renamed', 'copied', 'changed', 'unchanged']);
+    return rows.map(file => {
+      if (!file || typeof file !== 'object' || Array.isArray(file)
+          || typeof file.filename !== 'string' || file.filename.length < 1 || file.filename.length > 1024
+          || /[\u0000-\u001f\u007f]/.test(file.filename)
+          || typeof file.status !== 'string' || !statuses.has(file.status)
+          || !Number.isSafeInteger(file.additions) || file.additions < 0
+          || !Number.isSafeInteger(file.deletions) || file.deletions < 0) {
+        throw new Error('changed-file evidence is incomplete.');
+      }
+      return {
+        filename: file.filename,
+        status: file.status,
+        additions: file.additions,
+        deletions: file.deletions
+      };
+    });
+  }
+
   return Object.freeze({
     getPullRequest,
     listReviews,
@@ -327,6 +349,7 @@ export function createGitHubReviewRestClient({
     getCombinedStatus,
     listBranchRules,
     getBranchProtection,
-    listCodeScanningAlerts
+    listCodeScanningAlerts,
+    listChangedFiles
   });
 }

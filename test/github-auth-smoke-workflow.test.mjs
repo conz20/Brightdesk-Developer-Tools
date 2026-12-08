@@ -1,22 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import fs from 'node:fs';
 
-const workflow = await readFile(new URL('../.github/workflows/github-cli-auth-smoke.yml', import.meta.url), 'utf8');
-
-test('GitHub CLI smoke workflow is an optional owner-triggered private macOS check', () => {
-  assert.ok(workflow.includes('if: github.actor == github.repository_owner'));
-  assert.ok(workflow.includes('runs-on: [self-hosted, macOS, ARM64]'));
-  assert.ok(workflow.includes('contents: read'));
-  assert.ok(!workflow.includes('ubuntu-latest'));
-  assert.ok(!workflow.includes('windows-latest'));
-  assert.ok(!workflow.includes('macos-latest'));
+test('no GitHub CLI authentication workflow depends on a self-hosted Mac runner', () => {
+  const workflowPath = new URL('../.github/workflows/github-cli-auth-smoke.yml', import.meta.url);
+  assert.equal(fs.existsSync(workflowPath), false);
+  const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
+  const files = fs.readdirSync(workflowDirectory).filter(name => /\.ya?ml$/i.test(name));
+  for (const name of files) {
+    const source = fs.readFileSync(new URL(name, workflowDirectory), 'utf8');
+    assert.doesNotMatch(source, /runs-on:\s*\[?\s*self-hosted/i, name);
+  }
 });
 
-test('GitHub CLI smoke workflow only reads approved authentication metadata', () => {
-  assert.ok(workflow.includes('node bin/brightdesk-dev.mjs auth-check --json'));
-  assert.ok(!workflow.includes('pull_request:'));
-  assert.ok(!workflow.includes('push:'));
-  assert.ok(workflow.includes('workflow_dispatch:'));
-  assert.doesNotMatch(workflow, /secrets\\.|GH_TOKEN|GITHUB_TOKEN|--method POST|--method PATCH|--method DELETE/);
+test('GitHub CLI auth-check remains an optional local read-only command', () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const cli = fs.readFileSync(new URL('../bin/brightdesk-dev.mjs', import.meta.url), 'utf8');
+  assert.ok(readme.includes('brightdesk-dev auth-check'));
+  assert.ok(readme.includes('Run it locally from a terminal with an authenticated GitHub CLI session'));
+  assert.ok(cli.includes('auth-check'));
 });

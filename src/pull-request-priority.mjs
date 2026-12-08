@@ -123,7 +123,8 @@ export function rankPullRequests(items, { now = new Date() } = {}) {
       score,
       effort: effort(item),
       ageDays,
-      reasons
+      reasons,
+      ...(item.details && typeof item.details === 'object' ? { details: item.details } : {})
     };
   });
   return ranked.sort((a, b) =>
@@ -217,11 +218,13 @@ export function findRelatedPullRequestGroups(items) {
 export async function rankPortfolioPullRequests({
   queueClient,
   inspectPullRequest,
+  includeDetails = false,
   now = () => new Date()
 } = {}) {
   if (!queueClient || typeof queueClient.listPortfolioOpenPullRequests !== 'function'
-      || typeof inspectPullRequest !== 'function' || typeof now !== 'function') {
-    throw new TypeError('queueClient, inspectPullRequest and now are required.');
+      || typeof inspectPullRequest !== 'function' || typeof now !== 'function'
+      || typeof includeDetails !== 'boolean') {
+    throw new TypeError('queueClient, inspectPullRequest, boolean includeDetails and now are required.');
   }
   const queue = await queueClient.listPortfolioOpenPullRequests();
   if (!queue || typeof queue !== 'object' || typeof queue.complete !== 'boolean'
@@ -243,6 +246,21 @@ export async function rankPortfolioPullRequests({
       ]);
       return { repository: entry.repository, reason: allowedKinds.has(kind) ? kind : 'unknown-error' };
     });
+  const portfolioRepositories = (queue.repositories ?? []).map(entry => {
+    if (!entry || typeof entry !== 'object'
+        || typeof entry.repository !== 'string' || !/^conz20\/[A-Za-z0-9_.-]+$/.test(entry.repository)
+        || typeof entry.complete !== 'boolean'
+        || !Array.isArray(entry.pullRequests)) {
+      throw new TypeError('portfolio queue contains an invalid repository summary.');
+    }
+    const unavailable = unavailableRepositories.find(item => item.repository === entry.repository);
+    return {
+      repository: entry.repository,
+      complete: entry.complete,
+      pullRequestCount: entry.complete ? entry.pullRequests.length : null,
+      ...(unavailable ? { reason: unavailable.reason } : {})
+    };
+  });
 
   if (!queue.complete) {
     const partialItems = queue.pullRequests.map(pullRequest => ({
@@ -262,7 +280,8 @@ export async function rankPortfolioPullRequests({
       ranked: rankPullRequests(partialItems, { now: now() }),
       relatedGroups: findRelatedPullRequestGroups(partialItems),
       reason: 'portfolio-incomplete',
-      unavailableRepositories
+      unavailableRepositories,
+      repositories: portfolioRepositories
     };
   }
 
@@ -276,7 +295,7 @@ export async function rankPortfolioPullRequests({
     let evidence = null;
     if (!paused) {
       try {
-        evidence = await inspectPullRequest(pullRequest);
+        evidence = await inspectPullRequest(pullRequest, { includeDetails });
         inspected += 1;
       } catch (error) {
         complete = false;
@@ -298,6 +317,21 @@ export async function rankPortfolioPullRequests({
       };
       complete = false;
     }
+    const detailFiles = Array.isArray(evidence?.displayDetails?.changedFiles)
+      ? evidence.displayDetails.changedFiles
+      : null;
+    const changedFilePaths = Array.isArray(evidence?.changedFiles)
+      ? evidence.changedFiles
+      : detailFiles?.map(file => file.filename);
+    const detailChangedFileCount = Number.isSafeInteger(evidence?.displayDetails?.changedFilesCount)
+      ? evidence.displayDetails.changedFilesCount
+      : null;
+    const detailAdditions = Number.isSafeInteger(evidence?.displayDetails?.totalAdditions)
+      ? evidence.displayDetails.totalAdditions
+      : null;
+    const detailDeletions = Number.isSafeInteger(evidence?.displayDetails?.totalDeletions)
+      ? evidence.displayDetails.totalDeletions
+      : null;
     items.push({
       repository: pullRequest.repository,
       number: pullRequest.number,
@@ -308,12 +342,17 @@ export async function rankPortfolioPullRequests({
       updatedAt: pullRequest.updatedAt,
       draft: pullRequest.draft,
       classification,
-      ...(Array.isArray(evidence?.changedFiles) ? { changedFilePaths: evidence.changedFiles, changedFiles: evidence.changedFiles.length } : {}),
+      ...(Array.isArray(changedFilePaths) ? { changedFilePaths } : {}),
+      ...(Number.isSafeInteger(detailChangedFileCount)
+        ? { changedFiles: detailChangedFileCount }
+        : Array.isArray(changedFilePaths) ? { changedFiles: changedFilePaths.length } : {}),
+      ...(Number.isSafeInteger(detailAdditions) ? { additions: detailAdditions } : {}),
+      ...(Number.isSafeInteger(detailDeletions) ? { deletions: detailDeletions } : {}),
       ...(Number.isSafeInteger(evidence?.changedFiles) ? { changedFiles: evidence.changedFiles } : {}),
       ...(Number.isSafeInteger(evidence?.additions) ? { additions: evidence.additions } : {}),
       ...(Number.isSafeInteger(evidence?.deletions) ? { deletions: evidence.deletions } : {}),
       ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {}),
-      ...(Array.isArray(evidence?.linkedIssues) ? { linkedIssues: evidence.linkedIssues } : {})
+      ...(includeDetails && evidence?.displayDetails ? { details: evidence.displayDetails } : {})
     });
   }
 
@@ -324,6 +363,8 @@ export async function rankPortfolioPullRequests({
     inspected,
     ranked,
     relatedGroups: findRelatedPullRequestGroups(items),
+    repositories: portfolioRepositories,
+    unavailableRepositories,
     ...(reason ? { reason } : {})
   };
 }
