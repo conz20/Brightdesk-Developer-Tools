@@ -21,11 +21,6 @@ test('quality workflow pins current verified GitHub Actions releases', () => {
   assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
 });
 
-test('the GitHub CLI authentication smoke workflow also pins setup-node v7.2.0', () => {
-  const authSmoke = fs.readFileSync(new URL('../.github/workflows/github-cli-auth-smoke.yml', import.meta.url), 'utf8');
-  assert.match(authSmoke, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce/);
-});
-
 test('quality workflow does not depend on the repository owner\'s computer', () => {
   assert.doesNotMatch(workflow, /github\.actor\s*==\s*github\.repository_owner/);
 });
@@ -95,4 +90,22 @@ test('contributor guidance records the latest stable Brightdesk toolchain baseli
     assert.ok(agents.includes(baseline), baseline);
   }
   assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));
+});
+
+test('no repository workflow requires a self-hosted or personal-device runner', () => {
+  const workflowDirectory = new URL('../.github/workflows/', import.meta.url);
+  const workflowFiles = fs.readdirSync(workflowDirectory)
+    .filter(name => /\.ya?ml$/i.test(name));
+  assert.ok(workflowFiles.length > 0);
+  assert.ok(!workflowFiles.includes('github-cli-auth-smoke.yml'));
+  for (const name of workflowFiles) {
+    const source = fs.readFileSync(new URL(name, workflowDirectory), 'utf8');
+    assert.doesNotMatch(source, /runs-on:\s*\[?\s*self-hosted/i, name);
+  }
+});
+
+test('the optional auth-check command remains local and read-only', () => {
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.ok(readme.includes('brightdesk-dev auth-check'));
+  assert.ok(readme.includes('Run it locally from a terminal with an authenticated GitHub CLI session'));
 });
