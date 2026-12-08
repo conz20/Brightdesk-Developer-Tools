@@ -124,3 +124,25 @@ The current PR #19 candidate branch addresses those findings: it aligns the pack
 This reconciliation is based on direct inspection of the audited `main` files, the audit's check rules, and the exact PR #19 candidate files. **The live portfolio audit itself reads `main`, not pull-request heads**, so the six candidate corrections are not represented as a fresh live audit of PR #19. The PR's cross-platform source-validation stages passed on the three GitHub-hosted operating systems in run 47999604261.
 
 No monitored repository was written by the portfolio audit. No repository main branch was directly committed to, no PR was merged, no release was created, and no paid runner, billing, permission or repository-setting change was made. PR #19 remains open and unmerged for owner review.
+
+
+## Refreshed exact-head validation and live audit — 8 December 2026
+
+The latest owner-gated public GitHub-hosted validation is [run 48051332539](https://github.com/conz20/Brightdesk-Assets/actions/runs/48051332539). It checked out exact PR #19 head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f` and the refreshed dependent PR heads:
+
+- Dashboard PR #18: `735ca0563ec12fcae6ff671b2b10818a9f675681`.
+- Codex skill PR #20: `296f1549f78adc0cc6265daaebbc97fc5fec4060`.
+- Issue-triage PR #21: `a57e18fecb884d240c28dde8fc08c28f81c781e1`.
+
+All four Developer Tools stages passed on Ubuntu, Windows and macOS. All three Brightdesk Printing platform jobs passed as well. The complete six-job workflow concluded successfully with no failed steps. The public validator's Assets quality run [48051346685](https://github.com/conz20/Brightdesk-Assets/actions/runs/48051346685) also passed.
+
+The Ubuntu live audit inspected **29/29 repositories**, with **0 unavailable**, **25 repositories containing mismatches**, **170 checks passed**, **216 checks mismatched**, **3 unknown checks**, **0 incomplete evidence**, and **1 repository with no applicable checks**. It completed successfully, but the portfolio result is not clean. The latest 25-repository mismatch count supersedes the historical 27-repository result recorded in the preceding section.
+
+The three unknown native-runner checks remain:
+
+- Brightdesk-Printing: C/C++/Objective-C compiler version.
+- Brightdesk-Type-Preview: C/C++/Objective-C/Objective-C++ compiler version and CMake runner version.
+
+The six Brightdesk-Developer-Tools mismatches are still visible because the audit inspects `main`; the corrections remain proposed on PR #19 and are not counted as fixed on `main` until owner approval and merge. The three dependent branches now include the latest PR #19 head as a merge parent and are zero commits behind it. The reconciliation removes the obsolete self-hosted Mac auth-smoke workflow from all three branches while retaining the local read-only auth-check command.
+
+The private repository's own Actions startup problem remains distinct from this successful independent public-hosted evidence. This validation does not establish private Actions runner availability, owner review approval, or a clean 29-repository portfolio.
