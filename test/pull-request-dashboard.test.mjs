@@ -283,7 +283,7 @@ test('provides an accessible table caption, column headers and keyboard focus in
 
 test('announces pull-request queue result count changes to assistive technology', () => {
   const html = renderBaselineDashboard();
-  const countRegion = html.match(/<span class="count"[^>]*>[\\s\\S]*?<\\/span>/)?.[0];
+  const countRegion = html.match(/<span class="count"[^>]*>[\s\S]*?<\/span>/)?.[0];
 
   assert.ok(countRegion, 'the visible result count must have a semantic container');
   assert.match(countRegion, /role="status"/);
