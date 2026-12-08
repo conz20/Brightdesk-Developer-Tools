@@ -107,5 +107,5 @@ test('no repository workflow requires a self-hosted or personal-device runner', 
 test('the optional auth-check command remains local and read-only', () => {
   const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   assert.match(readme, /brightdesk-dev auth-check/);
-  assert.match(readme, /local authenticated GitHub CLI session/);
+  assert.match(readme, //Run it locally from a terminal with an authenticated GitHub CLI session/g/);
 });
