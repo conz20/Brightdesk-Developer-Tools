@@ -1,9 +1,11 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import { inspectProject } from '../src/doctor.mjs';
 import { createBrightdeskGitHubReadOnlyClient, createBrightdeskPullRequestEvidenceReader } from '../src/brightdesk-github.mjs';
 import { formatPullRequestQueue } from '../src/pull-request-queue-view.mjs';
 import { createBrightdeskDashboardHistoryStore, loadBrightdeskRepositoryAllowlist } from '../src/brightdesk-dashboard-history.mjs';
 import { createGitHubPackageAuditClient, formatPackageAuditMarkdown } from '../src/github-package-audit.mjs';
+import { createGitHubToolchainAuditClient, formatGitHubToolchainAuditMarkdown } from '../src/github-toolchain-audit.mjs';
 import { refreshDashboardHistory } from '../src/dashboard-refresh.mjs';
 import { loadDashboardHistoryView } from '../src/dashboard-history-view.mjs';
 import { runGitHubCli } from '../src/github-cli-request.mjs';
@@ -28,12 +30,14 @@ function usage() {
     '  brightdesk-dev prs [--json] --rank',
     '  brightdesk-dev prs --dashboard > brightdesk-pr-dashboard.html',
     '  brightdesk-dev packages [--json] [--markdown]',
+    '  brightdesk-dev toolchains [--json] [--markdown]',
     '  brightdesk-dev auth-check [--json]',
     '  brightdesk-dev portfolio-check [--json]',
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
     'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
+    'The toolchains command checks stable runtime and compiler pins on main across the approved repository allowlist. It uses GitHub API GET requests only and never runs repository code.',
     'The prs command requires the GitHub CLI to be installed and authenticated.',
     'Use auth-check to verify the signed-in GitHub identity and read access to every approved repository. It performs GET requests only and never displays credentials.',
     'Use portfolio-check to compare the live Brightdesk repository inventory, visibility and main branches with the current approved inventory. It is read-only.',
@@ -112,6 +116,42 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
       process.exitCode = 1;
     }
   }
+} else if (args[0] === 'toolchains') {
+  const options = args.slice(1);
+  const allowed = new Set(['--json', '--markdown']);
+  const valid = options.every(option => allowed.has(option))
+    && new Set(options).size === options.length;
+  const json = options.includes('--json');
+  if (!valid || (json && options.includes('--markdown'))) {
+    console.error('Use toolchains with either --json or --markdown. The default output is readable Markdown.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else {
+    try {
+      const inventory = loadBrightdeskRepositoryAllowlist();
+      const allowlistedRepositories = inventory.repositories.map(item => item.fullName);
+      const repositoryRoles = Object.fromEntries(
+        inventory.repositories.map(item => [item.fullName, item.role])
+      );
+      const standards = JSON.parse(fs.readFileSync(
+        new URL('../config/toolchain-standards.json', import.meta.url), 'utf8'
+      ));
+      const githubRun = createGitHubRateLimitAwareRunner({ run: runGitHubCli });
+      const report = await createGitHubToolchainAuditClient({
+        allowlistedRepositories,
+        repositoryRoles,
+        standards,
+        run: githubRun
+      }).auditPortfolio();
+      console.log(json
+        ? JSON.stringify(report, null, 2)
+        : formatGitHubToolchainAuditMarkdown(report));
+      if (!report.complete) process.exitCode = 1;
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
 } else if (args[0] === 'prs') {
   const options = args.slice(1);
   const allowed = new Set([
@@ -176,7 +216,8 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await refreshDashboardHistory({
           queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
-          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest),
+          inspectPullRequest: (pullRequest, inspectionOptions) => evidenceReader.inspect(pullRequest, inspectionOptions),
+          includeDetails: dashboardMode,
           historyStore: createBrightdeskDashboardHistoryStore({ run: githubRun })
         });
         const lines = [
@@ -207,8 +248,7 @@ if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
         const evidenceReader = createBrightdeskPullRequestEvidenceReader({ run: githubRun });
         const result = await rankPortfolioPullRequests({
           queueClient: createBrightdeskGitHubReadOnlyClient({ run: githubRun }),
-          inspectPullRequest: (pullRequest, inspectionOptions) => evidenceReader.inspect(pullRequest, inspectionOptions),
-          includeDetails: dashboardMode
+          inspectPullRequest: pullRequest => evidenceReader.inspect(pullRequest)
         });
         console.log(dashboardMode ? renderPullRequestDashboard(result) : json ? JSON.stringify(result, null, 2) : formatPullRequestPriorityReport(result));
         if (!result.complete) process.exitCode = 1;
