@@ -279,3 +279,15 @@ test('provides an accessible table caption, column headers and keyboard focus in
   assert.match(html, /a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible/);
   assert.match(html, /\.visually-hidden\{/);
 });
+
+
+test('announces pull-request queue result count changes to assistive technology', () => {
+  const html = renderBaselineDashboard();
+  const countRegion = html.match(/<span class="count"[^>]*>[\\s\\S]*?<\\/span>/)?.[0];
+
+  assert.ok(countRegion, 'the visible result count must have a semantic container');
+  assert.match(countRegion, /role="status"/);
+  assert.match(countRegion, /aria-live="polite"/);
+  assert.match(countRegion, /aria-atomic="true"/);
+  assert.match(countRegion, /id="visible-count"/);
+});
