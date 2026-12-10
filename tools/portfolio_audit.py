@@ -13,6 +13,26 @@ from pathlib import Path
 from typing import Any
 
 OWNER = "conz20"
+
+TOOLCHAIN_STANDARDS_PATH = Path(__file__).resolve().parents[1] / "config" / "toolchain-standards.json"
+
+
+def load_toolchain_standards() -> dict[str, Any]:
+    data = json.loads(TOOLCHAIN_STANDARDS_PATH.read_text(encoding="utf-8"))
+    required = {"node", "rust", "electron", "electronBuilder", "python", "ruby", "swift", "powershell", "cmake", "cCpp"}
+    toolchains = data.get("toolchains") if isinstance(data, dict) else None
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1 or not isinstance(toolchains, dict) or not required.issubset(toolchains):
+        raise ValueError("The canonical toolchain standards file is invalid.")
+    for name in required - {"cCpp"}:
+        record = toolchains[name]
+        if not isinstance(record, dict) or not isinstance(record.get("version"), str) or not record["version"]:
+            raise ValueError("The canonical toolchain version is missing: " + name)
+        if record.get("channel") not in {"LTS", "stable"}:
+            raise ValueError("The canonical toolchain must use a stable channel: " + name)
+    return data
+
+
+TOOLCHAIN_STANDARDS = load_toolchain_standards()
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", "node_modules", "vendor", "dist", "build", "target",
     "coverage", ".venv", "venv", "__pycache__", ".next", ".cache", "release",
@@ -114,12 +134,27 @@ def iter_regular_files(repository: Path):
 def read_text(path: Path, maximum: int = 1_000_000) -> str | None:
     descriptor: int | None = None
     try:
-        # O_NOFOLLOW prevents a path swapped to a symlink from escaping the
-        # approved checkout on systems that support the flag.
+        # Reject symlinks/reparse points on every platform. O_NOFOLLOW adds
+        # open-time protection on systems that support the flag; matching the
+        # opened file identity to the path before and after opening also helps
+        # detect path replacement on platforms without O_NOFOLLOW.
+        before = path.lstat()
+        if not stat.S_ISREG(before.st_mode):
+            return None
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
         descriptor = os.open(path, flags)
         info = os.fstat(descriptor)
-        if not stat.S_ISREG(info.st_mode) or info.st_size > maximum:
+        after = path.lstat()
+        before_identity = (before.st_dev, before.st_ino)
+        opened_identity = (info.st_dev, info.st_ino)
+        after_identity = (after.st_dev, after.st_ino)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or not stat.S_ISREG(after.st_mode)
+            or info.st_size > maximum
+            or (before.st_ino and before_identity != opened_identity)
+            or (after.st_ino and after_identity != opened_identity)
+        ):
             os.close(descriptor)
             descriptor = None
             return None
@@ -521,7 +556,7 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             checks.append({"id": "package-json", "status": "unknown", "expected": "valid JSON", "actual": "invalid JSON"})
     engines = package.get("engines", {}) if isinstance(package.get("engines"), dict) else {}
     node_declared = bool(package_text)
-    node_expected = "24.22.2"
+    node_expected = TOOLCHAIN_STANDARDS["toolchains"]["node"]["version"]
     if node_declared:
         actual = engines.get("node")
         status = "pass" if actual == node_expected else "mismatch"
@@ -562,7 +597,8 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
                     and isinstance(package.get(section, {}).get(name), str)), None)
         for name in ("electron", "electron-builder")
     }
-    for name, expected in (("electron", "45.2.1"), ("electron-builder", "26.18.0")):
+    for name, standard_key in (("electron", "electron"), ("electron-builder", "electronBuilder")):
+        expected = TOOLCHAIN_STANDARDS["toolchains"][standard_key]["version"]
         if declared[name] is not None:
             actual = declared[name]
             checks.append({
@@ -608,10 +644,54 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
         for _, manifest, actual in nearest:
             checks.append({
                 "id": "rust-toolchain",
-                "status": "pass" if actual == "1.99.1" else "mismatch",
-                "expected": "1.99.1",
+                "status": "pass" if actual == TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"] else "mismatch",
+                "expected": TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"],
                 "actual": actual + " (" + manifest + ")",
             })
+
+    # Sort source paths so one component's representative file is stable
+    # across filesystem enumeration order and operating systems.
+    rust_sources = sorted(
+        relative for relative in by_relative
+        if Path(relative).suffix.lower() == ".rs"
+    )
+    checked_rust_components: set[str] = set()
+    for source in rust_sources:
+        source_parts = Path(source).parts[:-1]
+        has_cargo_ancestor = any(
+            ((Path(*source_parts[:depth]) / "Cargo.toml").as_posix() if depth else "Cargo.toml") in by_relative
+            for depth in range(len(source_parts), -1, -1)
+        )
+        if has_cargo_ancestor:
+            continue
+        selected = None
+        for depth in range(len(source_parts), -1, -1):
+            parent = Path(*source_parts[:depth])
+            for name in ("rust-toolchain.toml", "rust-toolchain"):
+                candidate = (parent / name).as_posix() if depth else name
+                if candidate in by_relative:
+                    selected = candidate
+                    break
+            if selected:
+                break
+        crate_root_parts = source_parts[:source_parts.index("src")] if "src" in source_parts else source_parts
+        component_key = selected or (Path(*crate_root_parts).as_posix() if crate_root_parts else "<root>")
+        if component_key in checked_rust_components:
+            continue
+        checked_rust_components.add(component_key)
+        raw = read_text(repository / selected, 512) if selected else ""
+        if selected and selected.endswith(".toml"):
+            match = re.search(r"(?m)^\s*channel\s*=\s*['\"]([^'\"]+)['\"]", raw or "")
+            actual = match.group(1) if match else "channel not declared"
+        else:
+            actual = (raw or "").strip().split()[0] if (raw or "").strip() else "toolchain file missing"
+        expected = TOOLCHAIN_STANDARDS["toolchains"]["rust"]["version"]
+        checks.append({
+            "id": "rust-toolchain",
+            "status": "pass" if actual == expected else "mismatch",
+            "expected": expected,
+            "actual": actual + " (" + (selected or source) + ")",
+        })
 
     workflow_pins: list[tuple[str, str]] = []
     for relative in by_relative:
@@ -628,6 +708,63 @@ def toolchain_evidence(repository: Path, files: list[Path]) -> dict[str, Any]:
             "status": "pass" if actual == node_expected else "mismatch",
             "expected": node_expected,
             "actual": actual + " (" + relative + ")",
+        })
+
+
+    runtime_specs = (
+        ("python", {".py"}, (".python-version",), "Python"),
+        ("ruby", {".rb"}, (".ruby-version",), "Ruby"),
+        ("swift", {".swift"}, (".swift-version",), "Swift"),
+        ("powershell", {".ps1", ".psm1", ".psd1"}, (".powershell-version",), "PowerShell"),
+    )
+    for standard_key, suffixes, pin_names, label in runtime_specs:
+        source_files = [
+            relative for relative in by_relative
+            if Path(relative).suffix.lower() in suffixes
+            or (standard_key == "ruby" and (Path(relative).name == "Gemfile" or Path(relative).name.endswith(".gemspec")))
+            or (standard_key == "swift" and Path(relative).name == "Package.swift")
+        ]
+        if not source_files:
+            continue
+        expected = TOOLCHAIN_STANDARDS["toolchains"][standard_key]["version"]
+        selected_pins: set[str] = set()
+        for source in source_files:
+            parts = Path(source).parts[:-1]
+            selected = next((
+                (Path(*parts[:depth]) / pin_names[0]).as_posix() if depth else pin_names[0]
+                for depth in range(len(parts), -1, -1)
+                if ((Path(*parts[:depth]) / pin_names[0]).as_posix() if depth else pin_names[0]) in by_relative
+            ), None)
+            selected_pins.add(selected or "<missing>")
+        for selected in sorted(selected_pins):
+            raw = read_text(repository / selected, 256) if selected != "<missing>" else None
+            actual = raw.strip() if raw is not None else "version pin missing"
+            checks.append({
+                "id": standard_key + "-version",
+                "status": "pass" if actual.removeprefix("v") == expected else "mismatch",
+                "expected": expected,
+                "actual": actual + ("" if selected == "<missing>" else " (" + selected + ")"),
+            })
+
+    cmake_present = any(
+        Path(relative).name == "CMakeLists.txt" or Path(relative).suffix.lower() == ".cmake"
+        for relative in by_relative
+    )
+    if cmake_present:
+        checks.append({
+            "id": "cmake-runner-version",
+            "status": "unknown",
+            "expected": TOOLCHAIN_STANDARDS["toolchains"]["cmake"]["version"] + " on native CI runners",
+            "actual": "not executed by this read-only source audit",
+        })
+
+    cpp_suffixes = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh", ".hxx", ".m", ".mm"}
+    if any(Path(relative).suffix.lower() in cpp_suffixes for relative in by_relative):
+        checks.append({
+            "id": "c-cpp-compiler",
+            "status": "unknown",
+            "expected": "native runner compiler version recorded per OS",
+            "actual": TOOLCHAIN_STANDARDS["toolchains"]["cCpp"]["note"],
         })
 
     mismatches = sum(item["status"] == "mismatch" for item in checks)
@@ -679,6 +816,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
     missing_asset_evidence = sum(len(item.get("assetEvidence", {}).get("evidenceMissing", [])) for item in present)
     unregistered_assets = sum(len(item.get("assetEvidence", {}).get("unregisteredAssets", [])) for item in present)
     toolchain_mismatches = sum(item.get("toolchainEvidence", {}).get("mismatchCount", 0) for item in present)
+    toolchain_unknowns = sum(item.get("toolchainEvidence", {}).get("unknownCount", 0) for item in present)
     return {
         "owner": OWNER,
         "repositoryCount": len(portfolio),
@@ -690,6 +828,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "assetsMissingProvenanceEvidence": missing_asset_evidence,
             "assetsNotApprovedForBundling": unregistered_assets,
             "toolchainMismatches": toolchain_mismatches,
+            "toolchainUnknowns": toolchain_unknowns,
             "apiContractsNeedingReview": sum(
                 len(item.get("apiContracts", {}).get("changedContractFiles", [])) for item in present
             ),
@@ -702,6 +841,7 @@ def build_report(root: Path, base_ref: str = "main") -> dict[str, Any]:
             "API checks identify changed contract files against the selected local Git base ref; they do not prove semantic compatibility.",
             "Platform workflow labels are not build results. Successful Windows, macOS and Linux builds require current CI run evidence.",
             "Only local checkouts named in the checked-in conz20 allowlist are inspected. Missing checkouts are reported, never silently skipped.",
+            "CMake and C/C++/Objective-C toolchain versions remain unknown until actual native runner evidence is recorded; unknown is not a passing result.",
             "Repository files are read only. No project script, build, install, network request or repository write is performed.",
         ],
     }
@@ -712,7 +852,7 @@ def main() -> int:
     parser.add_argument("--root", type=Path, help="Directory containing the approved Brightdesk checkouts.")
     parser.add_argument("--base-ref", default="main", help="Local Git base ref for API-contract path comparison.")
     parser.add_argument("--json", action="store_true", help="Print machine-readable JSON.")
-    parser.add_argument("--strict", action="store_true", help="Fail on secret hits, missing licence or asset evidence, or missing local checkouts.")
+    parser.add_argument("--strict", action="store_true", help="Fail on secret hits, missing licence or asset evidence, mismatches or unknown toolchain evidence, or missing local checkouts.")
     args = parser.parse_args()
     root = args.root or (Path.cwd().parent if Path.cwd().name == "Brightdesk-Developer-Tools" else Path.cwd())
     try:
@@ -729,6 +869,7 @@ def main() -> int:
         print(f"  Registered assets with invalid rights/hash evidence: {summary['assetsMissingProvenanceEvidence']}")
         print(f"  Unregistered assets not approved for bundling: {summary['assetsNotApprovedForBundling']}")
         print(f"  Toolchain pin mismatches: {summary['toolchainMismatches']}")
+        print(f"  Unknown toolchain evidence: {summary['toolchainUnknowns']}")
         print(f"  API contract changes needing review: {summary['apiContractsNeedingReview']}")
         print("  Verified native builds: 0 (current platform CI evidence required)")
         if report["missingRepositories"]:
@@ -754,7 +895,7 @@ def main() -> int:
         return int(bool(
             report["missingRepositories"] or summary["secretFindings"]
             or summary["repositoriesMissingLicenceEvidence"] or summary["assetsMissingProvenanceEvidence"]
-            or summary["toolchainMismatches"]
+            or summary["toolchainMismatches"] or summary["toolchainUnknowns"]
         ))
     return 0
 

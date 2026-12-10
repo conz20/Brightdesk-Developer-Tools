@@ -1,4 +1,4 @@
-const expected = 'v24.22.2';
+const expected = 'v26.14.0';
 if (process.version !== expected) {
   console.error('Brightdesk Developer Tools requires Node.js ' + expected + '; found ' + process.version + '.');
   process.exitCode = 1;

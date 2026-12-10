@@ -1,5 +1,13 @@
+import fs from 'node:fs';
 const OWNER = 'conz20';
-const EXPECTED_NODE_VERSION = '24.22.2';
+const TOOLCHAIN_STANDARDS = JSON.parse(fs.readFileSync(
+  new URL('../config/toolchain-standards.json', import.meta.url),
+  'utf8'
+));
+const EXPECTED_NODE_VERSION = TOOLCHAIN_STANDARDS.toolchains.node.version;
+if (typeof EXPECTED_NODE_VERSION !== 'string' || !/^\d+\.\d+\.\d+$/.test(EXPECTED_NODE_VERSION)) {
+  throw new TypeError('The canonical Node.js toolchain version is invalid.');
+}
 const FILES = new Set(['package.json','package-lock.json','npm-shrinkwrap.json','pnpm-lock.yaml','yarn.lock','Cargo.toml','Cargo.lock']);
 const IGNORED = new Set(['.git','node_modules','vendor','target','dist','build','coverage','.next']);
 
