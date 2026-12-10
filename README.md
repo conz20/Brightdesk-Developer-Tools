@@ -260,18 +260,26 @@ The private Developer Tools repository's own Actions matrix still fails before s
 
 As of 8 December 2026, PR #19 is open, marked ready for review and unmerged; PR #18 remains open and draft. Neither status is owner approval to merge. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
 
+
+## Read-only GitHub issue triage
+
+The issue queue reuses the checked-in repository allowlist and the existing fixed GET-only GitHub CLI transport. It reads open issue metadata only; GitHub pull requests returned by the mixed Issues endpoint are filtered out. It does not fetch issue bodies, comments or attachments.
+
+- `brightdesk-dev issues` lists open issues from the approved portfolio.
+- `brightdesk-dev issues --rank` orders them using deterministic label, age and discussion signals.
+- `brightdesk-dev issues --duplicates` suggests likely similar open issues across repositories for human review.
+- Add `--json` for structured local output.
+
+The report identifies incomplete repositories separately and never treats an inaccessible or unchecked repository as an empty queue. Similarity is a suggestion, not proof of duplication. The command never creates comments, labels, assignments, closes issues, edits pull requests or merges code. Issue bodies and comments are not persisted or sent to external model providers.
+
+
 ## Latest live audit — 8 December 2026
 
 Public GitHub-hosted validation run [47999604261](https://github.com/conz20/Brightdesk-Assets/actions/runs/47999604261) checked out exact Developer Tools PR #19 head `264d5a3e07db64dc7808f465ec3c58989aadc2dd`. The Developer Tools source-validation stage passed on Ubuntu, Windows and macOS. The Ubuntu job also inspected all 29 approved repository `main` trees: 25 repositories had mismatches, 170 checks passed, 216 checks mismatched, 3 checks remained unknown and 0 repositories had incomplete evidence. The portfolio is not clean. The three unknowns are native compiler evidence in Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence in Brightdesk-Type-Preview. The audit reads `main`, not proposed PR branches; its detailed results and the six Developer Tools mismatch corrections in PR #19 are recorded in [the toolchain audit record](docs/TOOLCHAIN_AUDIT.md).
 
+The two subsequent PR #19 documentation commits are recorded on its current head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f`, and the final exact-head cross-platform validation passed in [run 48038597468](https://github.com/conz20/Brightdesk-Assets/actions/runs/48038597468). The latest PR #19 change also removes the optional self-hosted Mac authentication workflow; brightdesk-dev auth-check remains a local, read-only command.
 
 
-## Latest refreshed cross-platform verification — 8 December 2026
+## Latest synced PR #19 audit and validation — 8 December 2026
 
-The latest exact-head public GitHub-hosted validation [run 48051332539](https://github.com/conz20/Brightdesk-Assets/actions/runs/48051332539) checked out the current Developer Tools PR #19 head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f` and all three dependent feature heads: dashboard PR #18 `735ca0563ec12fcae6ff671b2b10818a9f675681`, Codex skill PR #20 `296f1549f78adc0cc6265daaebbc97fc5fec4060`, and issue-triage PR #21 `a57e18fecb884d240c28dde8fc08c28f81c781e1`.
-
-All four Developer Tools validation stages passed on **Ubuntu, Windows and macOS**. The same six-job workflow passed all three Brightdesk Printing jobs. The workflow completed successfully with no failed jobs or failed steps. Brightdesk-Assets validator quality run [48051346685](https://github.com/conz20/Brightdesk-Assets/actions/runs/48051346685) also passed.
-
-The Ubuntu audit stage read **29/29** approved `main` repositories, with **0 unavailable**, **25 repositories with mismatches**, **170 checks passed**, **216 checks mismatched**, **3 checks unknown**, and **0 incomplete evidence**. This is a successful audit execution, not a clean portfolio result. One repository had no applicable toolchain checks. The audit reads `main`, not proposed PR heads. The three unknown checks remain C/C++ compiler evidence in Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence in Brightdesk-Type-Preview.
-
-The count of **25 repositories with mismatches** is the latest audit result; the earlier 27-repository count retained above is historical and was superseded by the more recent audit. The six Developer Tools findings remain present on `main` until this PR is approved and merged. PR #19 remains open, ready for review and unmerged.
+The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade650c53676deb16`. Its current audit record confirms 29/29 repositories read, 25 with mismatches, 170 checks passed, 216 mismatched, 3 unknown and 0 incomplete evidence (1 repository has no applicable checks). This audit reads `main`; it does not declare the portfolio clean or mark candidate PR findings as fixed.

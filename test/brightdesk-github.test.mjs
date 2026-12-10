@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   createBrightdeskGitHubReadOnlyClient,
+  createBrightdeskGitHubIssueReadOnlyClient,
   createBrightdeskGitHubReviewThreadReader,
   createBrightdeskGitHubReviewRestClient,
   createBrightdeskPullRequestEvidenceReader,
@@ -177,4 +178,30 @@ test('connects the current-head evidence inspector to the approved GitHub reader
   assert.equal(result.headSha, 'a'.repeat(40));
   assert.equal(result.mergeable, false);
   assert.equal(Object.hasOwn(result, 'checks'), false);
+});
+
+test('connects the read-only issue queue to the current checked-in Brightdesk allowlist', async () => {
+  const issue = {
+    number: 37,
+    state: 'open',
+    html_url: 'https://github.com/conz20/Brightdesk-Pages/issues/37',
+    title: 'A normal issue title',
+    created_at: '2026-11-11T00:00:00Z',
+    updated_at: '2026-12-01T00:00:00Z',
+    labels: [{ name: 'bug' }],
+    comments: 3,
+    body: 'This private issue body is not part of the normalized queue.'
+  };
+  const { run, calls } = fakeRunner([{ stdout: httpResponse([issue]) }]);
+  const client = createBrightdeskGitHubIssueReadOnlyClient({ run });
+  const result = await client.listOpenIssues('conz20/Brightdesk-Pages');
+
+  assert.equal(result.complete, true);
+  assert.equal(result.issues.length, 1);
+  assert.equal(result.issues[0].number, 37);
+  assert.deepEqual(result.issues[0].labels, ['bug']);
+  assert.equal(Object.hasOwn(result.issues[0], 'body'), false);
+  assert.ok(calls[0].includes('/repos/conz20/Brightdesk-Pages/issues'));
+  assert.ok(calls[0].includes('-F'));
+  assert.ok(calls[0].includes('state=open'));
 });
