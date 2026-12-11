@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            libclang-dev libgtk-3-dev libxcb-render0-dev libxcb-shape-dev \
+            libclang-dev libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev \
             libxcb-xfixes0-dev libxkbcommon-dev libssl-dev pkg-config \
             libwayland-dev libxkbcommon-x11-dev libxcb-randr0-dev \
             libxcb-xinerama0-dev libxcb-cursor-dev libvulkan1 mesa-vulkan-drivers
