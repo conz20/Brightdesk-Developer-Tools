@@ -1,4 +1,6 @@
-//! Sample-only data and filtering helpers for the Brightdesk egui experiment.
+//! Sample-only data and accessible controls for the Brightdesk egui experiment.
+
+use eframe::egui;
 
 /// A static example row shown by the local demonstration.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,6 +38,71 @@ pub const SAMPLE_REPOSITORIES: [SampleRepository; 6] = [
         description: "Original approved artwork, provenance and integrity records.",
     },
 ];
+
+/// State for the accessible component demonstration.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AccessibilityDemoState {
+    /// User-entered local filter text.
+    pub filter: String,
+    /// Whether optional sample controls are visible.
+    pub show_optional_controls: bool,
+    /// Demonstration-only slider value.
+    pub progress: f32,
+}
+
+impl Default for AccessibilityDemoState {
+    fn default() -> Self {
+        Self {
+            filter: String::new(),
+            show_optional_controls: true,
+            progress: 0.65,
+        }
+    }
+}
+
+/// Draw the same labelled component panel used by the native app and its UI tests.
+///
+/// The text field is explicitly linked to its visible label with
+/// `Response::labelled_by`. Built-in egui controls provide AccessKit roles and
+/// names through their normal widget APIs. The reset button changes only the
+/// in-memory demonstration state.
+pub fn show_accessibility_controls(
+    ui: &mut egui::Ui,
+    state: &mut AccessibilityDemoState,
+) {
+    ui.group(|ui| {
+        ui.heading("Accessible controls");
+
+        let filter_label = ui.label("Filter sample repositories");
+        ui.add(
+            egui::TextEdit::singleline(&mut state.filter)
+                .hint_text("Search by repository or description")
+                .desired_width(360.0),
+        )
+        .labelled_by(filter_label.id);
+
+        ui.checkbox(
+            &mut state.show_optional_controls,
+            "Show optional controls",
+        );
+
+        if state.show_optional_controls {
+            ui.add(
+                egui::Slider::new(&mut state.progress, 0.0..=1.0)
+                    .text("Illustrative progress"),
+            );
+            ui.add(
+                egui::ProgressBar::new(state.progress)
+                    .show_percentage()
+                    .text("Sample value, not a build status"),
+            );
+        }
+
+        if ui.button("Reset demonstration controls").clicked() {
+            *state = AccessibilityDemoState::default();
+        }
+    });
+}
 
 /// Return sample records whose name or description contains the search text.
 ///

@@ -33,21 +33,32 @@ The project pins the approved Brightdesk Rust toolchain in `rust-toolchain.toml`
 
 ```sh
 cd experiments/egui
-cargo run
+cargo +1.100.1 run
 ```
 
 Run the example's unit tests with:
 
 ```sh
-cargo test
+cargo +1.100.1 test
 ```
 
 Native build prerequisites vary by operating system and graphics backend. Consult the [egui README](https://github.com/emilk/egui#demo) and [eframe documentation](https://docs.rs/eframe) before installing platform development libraries.
+
+## Accessibility
+
+The native eframe application enables AccessKit through the explicit `accesskit` feature. The filter text field is connected to its visible label with `Response::labelled_by`, and the checkbox, slider, progress indicator and reset button have descriptive visible names.
+
+The shared panel is rendered by both the app and its `egui_kittest` tests. The tests query controls by accessible name, exercise the checkbox and reset button, and keep the harness's AccessKit accessibility check enabled.
+
+See the [Brightdesk egui accessibility guide](../../docs/research/EGUI_ACCESSIBILITY.md) and the [upstream egui accessibility documentation](https://github.com/emilk/egui/blob/0.38.0/docs/accessibility.md).
+
+Automated widget-tree tests are not a replacement for real screen-reader checks. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux still need manual acceptance. No screen-reader acceptance or accessibility conformance claim has been made.
 
 ## Dependency and release status
 
 - Direct GUI dependency is pinned to `eframe = 0.38.0`.
 - The `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu`, `winit/default` and `x11` features are selected explicitly.
+- `egui_kittest = 0.38.0` is a development-only dependency used to query AccessKit names and test keyboard/screen-reader-facing widget state. It is not linked into the application binary.
 - The CI workflow creates a temporary Cargo.lock per run because this environment could not generate one; that lockfile still needs to be generated, reviewed and committed before this experiment is relied on as a reproducible build.
 - Default fonts and all transitive dependencies still require an exact licence review before this experiment is used in any distributed Brightdesk binary.
 - There is no approved installer or customer-product integration.

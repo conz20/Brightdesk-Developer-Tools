@@ -18,6 +18,9 @@ eframe = { version = "=0.38.0", default-features = false, features = [
     "x11",
 ] }
 
+[dev-dependencies]
+egui_kittest = "=0.38.0"
+
 [lib]
 path = "src/lib.rs"
 
