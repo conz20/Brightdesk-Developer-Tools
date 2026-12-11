@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use brightdesk_egui_experiment::{\n    filter_sample_repositories, show_accessibility_controls, AccessibilityDemoState,\n    SAMPLE_REPOSITORIES,\n};
+use brightdesk_egui_experiment::{
+    filter_sample_repositories, show_accessibility_controls, AccessibilityDemoState,
+    SAMPLE_REPOSITORIES,
+};
 use eframe::egui::{self, Color32, RichText};
 
 fn main() -> eframe::Result {
@@ -51,9 +54,7 @@ impl Page {
 
 struct ExperimentApp {
     page: Page,
-    repository_filter: String,
-    demo_progress: f32,
-    show_optional_controls: bool,
+    accessibility: AccessibilityDemoState,
     refresh_count: u32,
     message: String,
 }
@@ -62,9 +63,7 @@ impl Default for ExperimentApp {
     fn default() -> Self {
         Self {
             page: Page::Overview,
-            repository_filter: String::new(),
-            demo_progress: 0.65,
-            show_optional_controls: true,
+            accessibility: AccessibilityDemoState::default(),
             refresh_count: 0,
             message: "Ready. This window uses sample data only.".to_owned(),
         }
@@ -112,9 +111,7 @@ impl eframe::App for ExperimentApp {
 
         ui.add_space(8.0);
         ui.separator();
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(&self.message).small());
-        });
+        ui.label(RichText::new(&self.message).small());
         ui.label(
             RichText::new(
                 "No GitHub requests · No customer files · No network access · No telemetry",
