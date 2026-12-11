@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use brightdesk_egui_experiment::{filter_sample_repositories, SAMPLE_REPOSITORIES};
+use brightdesk_egui_experiment::{\n    filter_sample_repositories, show_accessibility_controls, AccessibilityDemoState,\n    SAMPLE_REPOSITORIES,\n};
 use eframe::egui::{self, Color32, RichText};
 
 fn main() -> eframe::Result {
@@ -179,14 +179,14 @@ impl ExperimentApp {
 
         let filter_label = ui.label("Filter the sample list");
         ui.add(
-            egui::TextEdit::singleline(&mut self.repository_filter)
+            egui::TextEdit::singleline(&mut self.accessibility.filter)
                 .hint_text("Search by repository or description")
                 .desired_width(360.0),
         )
         .labelled_by(filter_label.id);
 
         let results =
-            filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.repository_filter);
+            filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.accessibility.filter);
 
         ui.add_space(8.0);
         ui.label(format!("{} example row(s)", results.len()));
@@ -207,33 +207,10 @@ impl ExperimentApp {
 
     fn show_components(&mut self, ui: &mut egui::Ui) {
         ui.heading("Component playground");
-        ui.label("A few built-in egui controls, labelled for keyboard and assistive-technology use.");
+        ui.label("Built-in egui controls with AccessKit names and linked field labels.");
+        ui.label("The automated UI tests query these same controls by their accessible names.");
         ui.add_space(8.0);
 
-        ui.group(|ui| {
-            ui.checkbox(
-                &mut self.show_optional_controls,
-                "Show optional controls",
-            );
-
-            if self.show_optional_controls {
-                ui.add(
-                    egui::Slider::new(&mut self.demo_progress, 0.0..=1.0)
-                        .text("Illustrative progress"),
-                );
-                ui.add(
-                    egui::ProgressBar::new(self.demo_progress)
-                        .show_percentage()
-                        .text("Sample value, not a build status"),
-                );
-            }
-        });
-
-        ui.add_space(8.0);
-        if ui.button("Reset demonstration controls").clicked() {
-            self.demo_progress = 0.65;
-            self.show_optional_controls = true;
-            self.message = "Demonstration controls reset. No external state changed.".to_owned();
-        }
+        show_accessibility_controls(ui, &mut self.accessibility);
     }
 }
