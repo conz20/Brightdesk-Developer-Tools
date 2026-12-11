@@ -287,3 +287,9 @@ The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade6
 ## egui evaluation
 
 The [egui evaluation](docs/research/EGUI_EVALUATION.md) records how egui works, its compatibility and licensing considerations, and why any future experiment must remain an optional internal Brightdesk-Developer-Tools utility. It does not add egui to the Suite or any customer product.
+
+### Isolated egui proof of concept
+
+A local-only egui experiment now lives in [experiments/egui](experiments/egui/README.md). It demonstrates a native eframe window, Brightdesk-coloured styling, sample repository filtering and basic interactive controls. It does not call GitHub, access customer files, send network requests, or connect to any customer product.
+
+Run it from the repository root with `cargo run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging; native platform builds, UI accessibility checks and a committed, audited Cargo.lock remain required.
