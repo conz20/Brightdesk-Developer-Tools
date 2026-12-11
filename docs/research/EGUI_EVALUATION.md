@@ -202,3 +202,16 @@ The prototype does not make GitHub API calls, read customer files, access reposi
 **Verification still outstanding:** this environment does not have a Rust compiler, and the earlier Developer Tools Actions run failed before any job steps were recorded. No successful Rust formatting, test, compile, launch, keyboard or screen-reader run has yet been observed. The workflow currently generates a temporary Cargo lock during the run; a generated and reviewed `Cargo.lock` still needs to be committed before relying on reproducible builds. The prototype is not ready for customer installers or a production runtime.
 
 The implementation is intentionally narrow. Do not expand it into the ten customer applications or replace their Electron/HTML/CSS architecture unless a separate, evidence-backed architecture decision is made.
+
+
+## Accessibility implementation update — 12 December 2026
+
+The prototype now enables eframe's native AccessKit support and uses the shared `show_accessibility_controls` panel in both the native app and automated tests.
+
+- The sample filter text editor is explicitly associated with its visible label using `Response::labelled_by`.
+- The checkbox, slider, progress indicator and reset button provide descriptive visible text for their AccessKit names.
+- `egui_kittest = 0.38.0` is included as a development-only dependency.
+- AccessKit-backed UI tests verify that the controls can be found by name, the checkbox can be toggled, and the reset button restores the expected state.
+- Detailed design and manual test requirements are in [EGUI_ACCESSIBILITY.md](EGUI_ACCESSIBILITY.md).
+
+The native feature is configured; this does not prove real screen-reader acceptance. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux have not yet been tested. No WCAG conformance claim is made. The experiment remains internal-only and must not be added to the ten customer products.
