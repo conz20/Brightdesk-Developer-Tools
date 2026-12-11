@@ -181,3 +181,24 @@ This keeps the work entirely within Brightdesk, creates no new repository, and d
 - [eframe README and platform notes](https://github.com/emilk/egui/blob/main/crates/eframe/README.md)
 - [egui documentation](https://docs.rs/egui)
 - [eframe documentation](https://docs.rs/eframe)
+
+
+## Prototype implementation update — 12 December 2026
+
+The recommended small experiment has now been started in this existing repository at `experiments/egui/`. It is a separate native eframe application, not a customer product and not an Electron integration.
+
+The prototype currently includes:
+
+- A standalone eframe desktop window using egui 0.38.0.
+- A small Brightdesk-coloured dark theme.
+- Overview, Repositories and Components views.
+- Six fixed illustrative repository records and case-insensitive local filtering.
+- Interactive navigation, a sample refresh button, a checkbox, slider and progress indicator.
+- Pure unit tests for empty, case-insensitive, description, whitespace and no-match filtering.
+- A focused GitHub Actions workflow intended to run formatting, unit tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners with Rust 1.100.1.
+
+The prototype does not make GitHub API calls, read customer files, access repository checkouts, call Brightdesk-AI, use remote services or collect telemetry. Visible counts and sample rows are demonstration content, not live portfolio evidence.
+
+**Verification still outstanding:** this environment does not have a Rust compiler, and the earlier Developer Tools Actions run failed before any job steps were recorded. No successful Rust formatting, test, compile, launch, keyboard or screen-reader run has yet been observed. The workflow currently generates a temporary Cargo lock during the run; a generated and reviewed `Cargo.lock` still needs to be committed before relying on reproducible builds. The prototype is not ready for customer installers or a production runtime.
+
+The implementation is intentionally narrow. Do not expand it into the ten customer applications or replace their Electron/HTML/CSS architecture unless a separate, evidence-backed architecture decision is made.
