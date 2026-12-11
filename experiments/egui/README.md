@@ -47,8 +47,9 @@ Native build prerequisites vary by operating system and graphics backend. Consul
 ## Dependency and release status
 
 - Direct GUI dependency is pinned to `eframe = 0.38.0`.
-- The `accesskit`, `default_fonts`, `wayland`, `wgpu` and `x11` features are selected explicitly.
-- Default fonts and all transitive dependencies still require an exact lockfile and licence review before this experiment is used in any distributed Brightdesk binary.
+- The `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu`, `winit/default` and `x11` features are selected explicitly.
+- The CI workflow creates a temporary Cargo.lock per run because this environment could not generate one; that lockfile still needs to be generated, reviewed and committed before this experiment is relied on as a reproducible build.
+- Default fonts and all transitive dependencies still require an exact licence review before this experiment is used in any distributed Brightdesk binary.
 - There is no approved installer or customer-product integration.
 - This prototype should remain isolated in Brightdesk-Developer-Tools unless a later, evidence-backed decision changes its role.
 
