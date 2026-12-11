@@ -1,0 +1,26 @@
+[package]
+name = "brightdesk-egui-experiment"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+description = "Isolated local-only egui proof of concept for Brightdesk Developer Tools."
+
+[dependencies]
+eframe = { version = "=0.38.0", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "links",
+    "wayland",
+    "wgpu",
+    "winit/default",
+    "x11",
+] }
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "brightdesk-egui-experiment"
+path = "src/main.rs"
