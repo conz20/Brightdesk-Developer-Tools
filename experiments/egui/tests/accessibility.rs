@@ -22,6 +22,10 @@ fn visible_field_label_can_find_the_text_editor() {
 
     // The text editor uses Response::labelled_by to link it to this label.
     let _filter = harness.get_by_label("Filter sample repositories");
+    let _slider = harness.get_by_label("Illustrative progress");
+    let _progress = harness.get_by_label("Sample value, not a build status");
+    let _checkbox = harness.get_by_label("Show optional controls");
+    let _reset = harness.get_by_label("Reset demonstration controls");
 }
 
 #[test]
