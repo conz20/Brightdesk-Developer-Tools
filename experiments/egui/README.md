@@ -1,0 +1,55 @@
+# Brightdesk egui experiment
+
+**Status:** isolated proof of concept; not approved for customer distribution.
+
+This folder contains a small standalone Rust desktop application using upstream [egui](https://github.com/emilk/egui) and [eframe](https://github.com/emilk/egui/tree/main/crates/eframe).
+
+It exists to test whether egui is useful for selected **internal Brightdesk developer utilities**. It does not replace Electron, does not change the ten customer products, and is not part of the Brightdesk Suite.
+
+## What the prototype demonstrates
+
+- A standalone native eframe window.
+- A small Brightdesk-coloured theme using egui styling.
+- Three simple views with selectable navigation.
+- An example repository list with case-insensitive local filtering.
+- Buttons, checkbox, slider, progress indicator and keyboard-focusable built-in widgets.
+- AccessKit support enabled through eframe's native accessibility feature.
+
+## Privacy and data boundaries
+
+All visible repository rows are fixed examples compiled into the program. The prototype:
+
+- makes no network requests and does not connect to GitHub;
+- does not read or write customer files or repository checkouts;
+- does not collect telemetry, analytics or crash reports;
+- does not invoke Brightdesk-AI or any model provider;
+- stores no account, credential or user data.
+
+The overview's repository and product counts are explanatory labels, not a live portfolio report. The component progress bar is a user-adjustable demonstration value, not CI or release status.
+
+## Run locally
+
+The project pins the approved Brightdesk Rust toolchain in `rust-toolchain.toml`:
+
+```sh
+cd experiments/egui
+cargo run
+```
+
+Run the example's unit tests with:
+
+```sh
+cargo test
+```
+
+Native build prerequisites vary by operating system and graphics backend. Consult the [egui README](https://github.com/emilk/egui#demo) and [eframe documentation](https://docs.rs/eframe) before installing platform development libraries.
+
+## Dependency and release status
+
+- Direct GUI dependency is pinned to `eframe = 0.38.0`.
+- The `accesskit`, `default_fonts`, `wayland`, `wgpu` and `x11` features are selected explicitly.
+- Default fonts and all transitive dependencies still require an exact lockfile and licence review before this experiment is used in any distributed Brightdesk binary.
+- There is no approved installer or customer-product integration.
+- This prototype should remain isolated in Brightdesk-Developer-Tools unless a later, evidence-backed decision changes its role.
+
+The prototype is an experiment, not proof of full Windows, macOS or Linux runtime/accessibility support. Each platform must pass its own build and launch checks before any stronger claim is made.
