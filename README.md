@@ -283,3 +283,7 @@ The two subsequent PR #19 documentation commits are recorded on its current head
 ## Latest synced PR #19 audit and validation — 8 December 2026
 
 The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade650c53676deb16`. Its current audit record confirms 29/29 repositories read, 25 with mismatches, 170 checks passed, 216 mismatched, 3 unknown and 0 incomplete evidence (1 repository has no applicable checks). This audit reads `main`; it does not declare the portfolio clean or mark candidate PR findings as fixed.
+
+## egui evaluation
+
+The [egui evaluation](docs/research/EGUI_EVALUATION.md) records how egui works, its compatibility and licensing considerations, and why any future experiment must remain an optional internal Brightdesk-Developer-Tools utility. It does not add egui to the Suite or any customer product.
