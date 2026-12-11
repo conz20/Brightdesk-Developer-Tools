@@ -9,9 +9,12 @@ description = "Isolated local-only egui proof of concept for Brightdesk Develope
 [dependencies]
 eframe = { version = "=0.38.0", default-features = false, features = [
     "accesskit",
+    "clipboard",
     "default_fonts",
+    "links",
     "wayland",
     "wgpu",
+    "winit/default",
     "x11",
 ] }
 
