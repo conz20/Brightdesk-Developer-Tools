@@ -13,7 +13,7 @@ Brightdesk should **not** replace Electron, the existing HTML/CSS product interf
 
 The best existing home for any future prototype is **this repository, Brightdesk-Developer-Tools**, because it contains internal operator-facing engineering tools and is not a customer product. If a prototype is approved later, keep it isolated in this repository (for example, under `experiments/egui/`). Do not create a new repository for it.
 
-This evaluation records research and a possible next step. It does **not** add an egui dependency, copy upstream source, create a runnable prototype, change a product runtime, or approve customer distribution.
+This evaluation records the research and the boundaries for a small internal experiment. A separate prototype now exists under `experiments/egui/` in this repository; it adds no dependency or UI migration to the Suite or customer products, and it is not approved for customer distribution.
 
 ## What egui is
 
@@ -134,7 +134,7 @@ This evaluation does not grant approval to bundle the library, any transitive de
 
 ## Recommended next step if an experiment is approved
 
-If Brightdesk later decides that a small local developer utility would benefit from egui, create a **self-contained experiment in this existing repository**, for example:
+The existing proof of concept is a **self-contained experiment in this repository** at:
 
 ```text
 experiments/
@@ -163,7 +163,7 @@ If these checks show no clear advantage over the existing local HTML interface, 
 
 | Repository | Decision |
 | --- | --- |
-| Brightdesk-Developer-Tools | Owns this evaluation and is the only proposed home for a future internal egui prototype. |
+| Brightdesk-Developer-Tools | Owns this evaluation and the existing isolated internal egui prototype. |
 | Brightdesk-Engine | No change. Keep the Rust engine focused on shared low-level and language capabilities. |
 | Brightdesk-Design-System | No change. It remains the visual authority for the ten customer products. |
 | Brightdesk-suite and the ten product repositories | No egui dependency or UI migration. Preserve the existing Electron and HTML/CSS architecture. |
