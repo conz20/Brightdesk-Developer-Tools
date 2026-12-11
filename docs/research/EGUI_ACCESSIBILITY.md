@@ -1,0 +1,108 @@
+# egui accessibility in Brightdesk
+
+**Upstream reference:** [emilk/egui accessibility documentation](https://github.com/emilk/egui/blob/0.38.0/docs/accessibility.md)  
+**Related upstream test helper:** [egui_kittest 0.38.0](https://github.com/emilk/egui/tree/0.38.0/crates/egui_kittest)  
+**Brightdesk implementation:** `experiments/egui/`  
+**Scope:** Internal, local-only Developer Tools prototype. This is not a customer-product accessibility approval.
+
+## What egui provides
+
+egui can expose its widget tree through [AccessKit](https://accesskit.dev/). In eframe, native AccessKit support is enabled by default on platforms where a native adapter is available. A direct egui integration must enable AccessKit on its context itself.
+
+The Brightdesk experiment explicitly enables eframe's `accesskit` feature:
+
+```toml
+eframe = { version = "=0.38.0", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "links",
+    "wayland",
+    "wgpu",
+    "winit/default",
+    "x11",
+] }
+```
+
+This exposes accessibility information; it does not by itself prove that every control works correctly with every screen reader or operating-system adapter.
+
+## Accessible names and labels
+
+The built-in widgets register accessible roles and names when used through their normal egui APIs. This includes buttons, checkboxes, radio buttons, sliders, combo boxes, text edits, links, windows, images and progress indicators.
+
+For an input with a separate visible label, connect the two explicitly with `Response::labelled_by`:
+
+```rust
+let label = ui.label("Filter sample repositories");
+ui.add(egui::TextEdit::singleline(&mut filter))
+    .labelled_by(label.id);
+```
+
+The shared Brightdesk component panel in `experiments/egui/src/lib.rs` uses this pattern. Its checkbox, slider, progress indicator and reset button also have descriptive visible text so that the controls can be found by accessible name.
+
+Avoid icon-only controls unless an accessible name is explicitly provided. Do not rely on placeholder text, colour, position or hover appearance as the only way to identify a control.
+
+## Custom widgets
+
+If a future component paints its own shapes or implements a custom interactive control, add widget metadata. Upstream egui provides `Response::widget_info` and `WidgetInfo::labeled` for this purpose.
+
+Illustrative pattern from the upstream guidance:
+
+```rust
+use egui::{Role, Sense, WidgetInfo};
+
+let (_rect, response) = ui.allocate_exact_size(size, Sense::click());
+// Draw the component using ui.painter().
+response.widget_info(|| {
+    WidgetInfo::labeled(Role::Button, ui.is_enabled(), "Open colour picker")
+});
+```
+
+Choose the closest semantic role. Provide a label or image role for non-interactive custom content where appropriate. A painted shape without semantic information may be visually present but unavailable to assistive technology.
+
+## Automated accessibility tests
+
+Brightdesk uses upstream `egui_kittest` as a development-only dependency. It builds on AccessKit so tests can query the same widget roles and names exposed to assistive technologies.
+
+The tests in `experiments/egui/tests/accessibility.rs` use the same `show_accessibility_controls` function that the actual prototype window renders. They check that:
+
+- the harness can build the component panel with its accessibility checks enabled;
+- the linked filter label exposes the text editor under its accessible name;
+- the checkbox, slider, progress indicator and reset button can be found by their names;
+- the checkbox can be operated through the test harness and updates state;
+- the reset button restores the sample controls to their documented defaults.
+
+The harness checks interactive widgets for accessible names when it settles. A widget with no accessible name should fail the test rather than silently pass.
+
+Run the tests from the repository root:
+
+```sh
+cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
+```
+
+## Manual platform acceptance still required
+
+Automated widget-tree tests are not a replacement for testing with real assistive technologies. Before claiming the prototype is accessible on a platform, carry out and record a manual check on that platform.
+
+| Platform | Suggested screen reader | Important checks |
+| --- | --- | --- |
+| Windows | NVDA and Windows Narrator | Window title, focus order, control names and roles, checkbox/slider values, text editing and keyboard activation |
+| macOS | VoiceOver | Window navigation, labels, rotor/element navigation where applicable, focus movement, text editing and control state announcements |
+| Linux | Orca | Accessible application tree, focus movement, control roles and values, text editing and keyboard operation |
+
+Also verify keyboard-only operation, visible focus, sensible tab order, resizable layouts, high-DPI text readability and that no information is conveyed through colour alone. Check both the initial state and changed state of controls.
+
+Record the operating system/version, screen-reader/version, egui commit/release, test result and any limitation. A build passing on an OS is not evidence that its screen-reader experience passed.
+
+## Current status and boundaries
+
+- Native AccessKit is enabled in the experiment's eframe feature list.
+- The filter field has an explicit visible-label association.
+- The interactive example controls use descriptive built-in egui labels.
+- AccessKit-backed UI tests have been added for accessible names and basic interactions.
+- No successful Rust test/build result has yet been recorded for this change at the time of writing.
+- Manual NVDA/Narrator, VoiceOver and Orca acceptance has not yet been performed.
+- The experiment does not claim WCAG conformance or full platform accessibility.
+- Do not copy egui into the ten customer products based on this prototype. Their accessibility requirements and Electron UI implementation must be evaluated separately.
+
+Keep accessibility as a release gate for any future native Brightdesk utility. Fix missing accessible names in the shared control implementation rather than disabling the test.
