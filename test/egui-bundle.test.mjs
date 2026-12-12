@@ -236,7 +236,7 @@ test('bundle archive extracts to a verified, runnable folder and records its has
   assert.equal((await stat(archivePath)).size, archived.sizeBytes);
   assert.equal(archived.smokeTest.ok, true);
   assert.equal(archived.smokeTest.nodeVersion, process.version);
-  assert.match(archived.archivePath, /brightdesk-egui-test\\.tar\\.gz$/);
+  assert.match(archived.archivePath, /brightdesk-egui-test\.tar\.gz$/);
 });
 
 test('bundle verifier rejects a runtime modified after the manifest was written', async t => {
