@@ -1,7 +1,7 @@
 //! Safe local bridge from egui panels to the existing Node.js CLI.
 
 use std::env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::catalog::ToolDefinition;
@@ -44,9 +44,14 @@ impl CliBridge {
             .and_then(|path| path.parent())
             .unwrap_or(&manifest_dir)
             .to_path_buf();
+        let packaged_root = env::current_exe()
+            .ok()
+            .as_deref()
+            .and_then(find_bundled_root);
 
         let repository_root = env::var_os("BRIGHTDESK_DEV_ROOT")
             .map(PathBuf::from)
+            .or_else(|| packaged_root.clone())
             .unwrap_or(default_root);
 
         let cli_entry = env::var_os("BRIGHTDESK_DEV_ENTRY")
@@ -55,6 +60,11 @@ impl CliBridge {
 
         let node_executable = env::var_os("BRIGHTDESK_DEV_NODE")
             .map(PathBuf::from)
+            .or_else(|| {
+                packaged_root.map(|root| {
+                    root.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" })
+                })
+            })
             .unwrap_or_else(|| PathBuf::from("node"));
 
         Self {
@@ -69,14 +79,14 @@ impl CliBridge {
         if !self.repository_root.is_dir() {
             return ToolRunResult::failed(
                 tool.id,
-                "The Developer Tools repository folder could not be found. Launch the window with brightdesk-dev gui from the repository checkout.",
+                "The Developer Tools folder could not be found. Run the native app from its complete bundle or launch brightdesk-dev gui from a repository checkout.",
             );
         }
 
         if !self.cli_entry.is_file() {
             return ToolRunResult::failed(
                 tool.id,
-                "The Brightdesk Developer Tools CLI entry point could not be found. Check that bin/brightdesk-dev.mjs exists in this checkout.",
+                "The Brightdesk Developer Tools CLI entry point could not be found. Check that bin/brightdesk-dev.mjs is included in the app bundle or repository checkout.",
             );
         }
 
@@ -127,11 +137,26 @@ impl CliBridge {
             Err(error) => ToolRunResult::failed(
                 tool.id,
                 format!(
-                    "Could not start the existing Brightdesk CLI. Make sure Node.js is installed and available to this application. Details: {error}"
+                    "Could not start the existing Brightdesk CLI. Check that the bundled Node.js runtime is present or that Node.js is available on PATH. Details: {error}"
                 ),
             ),
         }
     }
+}
+
+fn find_bundled_root(executable_path: &Path) -> Option<PathBuf> {
+    let executable_directory = executable_path.parent()?;
+    let contents_directory = executable_directory.parent()?;
+    let runtime_name = if cfg!(windows) { "node.exe" } else { "node" };
+    let candidates = [
+        contents_directory.to_path_buf(),
+        contents_directory.join("Resources"),
+    ];
+
+    candidates.into_iter().find(|root| {
+        root.join("bin").join("brightdesk-dev.mjs").is_file()
+            && root.join("runtime").join(runtime_name).is_file()
+    })
 }
 
 fn truncate_output(output: &mut String) {
