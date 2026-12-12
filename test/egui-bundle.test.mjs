@@ -5,6 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import {
   createEguiBundle,
+  packageEguiBundleArchive,
   verifyEguiBundle
 } from '../src/egui-bundle.mjs';
 
@@ -205,6 +206,37 @@ test('bundle refuses an unknown target platform', async t => {
     }),
     /platform must be win32, darwin or linux/
   );
+});
+
+test('bundle archive extracts to a verified, runnable folder and records its hash', async t => {
+  const fixture = await createFixture();
+  t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
+  const outputDir = process.platform === 'darwin'
+    ? path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app')
+    : path.join(fixture.temporaryRoot, 'archive-source');
+  const archivePath = path.join(fixture.temporaryRoot, 'brightdesk-egui-test.tar.gz');
+
+  await createEguiBundle({
+    repositoryRoot: fixture.repositoryRoot,
+    outputDir,
+    appExecutable: fixture.appExecutable,
+    nodeExecutable: process.execPath,
+    platform: process.platform
+  });
+
+  const archived = await packageEguiBundleArchive(outputDir, archivePath, {
+    platform: process.platform
+  });
+
+  assert.equal(archived.ok, true);
+  assert.equal(archived.platform, process.platform);
+  assert.equal(archived.architecture, process.arch);
+  assert.ok(archived.sizeBytes > 0);
+  assert.match(archived.sha256, /^[a-f0-9]{64}$/);
+  assert.equal((await stat(archivePath)).size, archived.sizeBytes);
+  assert.equal(archived.smokeTest.ok, true);
+  assert.equal(archived.smokeTest.nodeVersion, process.version);
+  assert.match(archived.archivePath, /brightdesk-egui-test\\.tar\\.gz$/);
 });
 
 test('bundle verifier rejects a runtime modified after the manifest was written', async t => {
