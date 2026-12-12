@@ -578,12 +578,15 @@ export async function packageEguiBundleArchive(
       throw new Error('Archive contains an unsafe path: ' + entry);
     }
   }
+  const archiveAppRelativeFile = platform === 'darwin'
+    ? path.posix.join('Contents', 'MacOS', layout.appFile)
+    : layout.appRelativeFile;
   const requiredEntries = [
     path.posix.join(rootName, 'bundle-manifest.json'),
     path.posix.join(rootName, 'DISTRIBUTION_STATUS.txt'),
     path.posix.join(rootName, 'bin', 'brightdesk-dev.mjs'),
     path.posix.join(rootName, 'runtime', layout.nodeFile),
-    path.posix.join(rootName, layout.appRelativeFile)
+    path.posix.join(rootName, archiveAppRelativeFile)
   ];
   for (const requiredEntry of requiredEntries) {
     if (!entries.includes(requiredEntry)) {
