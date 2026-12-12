@@ -29,6 +29,7 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
 | [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
+| [Accessibility statement](ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour and reporting a concern |
 | [Licence notice](LICENSE) | Brightdesk ownership, rights and permitted third-party licence exceptions |
 
@@ -473,6 +474,10 @@ The experiment enables AccessKit through eframe and has automated tests for acce
 - [Experiment guide](experiments/egui/README.md): build/run instructions, privacy boundaries and dependency/release status.
 - [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): accessible labels, custom-widget metadata, automated tests and manual acceptance requirements.
 - [Evaluation](docs/research/EGUI_EVALUATION.md): suitability, scope decision, licensing and repository placement.
+
+## Accessibility statement
+
+This repository has a dedicated [Accessibility page](ACCESSIBILITY.md). GitHub can display it as an **Accessibility** tab alongside the repository's other special-document tabs. It records the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. It does not claim WCAG conformance or certify the customer products.
 
 ## Policies and project boundaries
 
