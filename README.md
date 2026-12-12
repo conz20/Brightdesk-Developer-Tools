@@ -2,54 +2,84 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-## Repository pages
+## Main links
 
-| | | |
-| --- | --- | --- |
-| [📘 **README**](README.md) | [📚 **Documentation**](docs/README.md) | [🤝 **Contributing**](CONTRIBUTING.md) |
-| [🛡️ **Security**](SECURITY.md) | [⚖️ **Licensing**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) |
-| [🐞 **Report a bug**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [✨ **Suggest an improvement**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) | [🔀 **Open pull requests**](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
+| | | | |
+| --- | --- | --- | --- |
+| [📘 **README**](README.md) | [📚 **Documentation**](docs/README.md) | [⌨️ **Command reference**](docs/COMMAND_REFERENCE.md) | [🆘 **Support**](SUPPORT.md) |
+| [🤝 **Contributing**](CONTRIBUTING.md) | [🛡️ **Security**](SECURITY.md) | [⚖️ **Licensing**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) |
+| [🐞 **Report a bug**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [✨ **Suggest an improvement**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) | [📋 **Issues**](https://github.com/conz20/Brightdesk-Developer-Tools/issues) | [🔀 **Open pull requests**](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
+| [⚙️ **Actions and workflow runs**](https://github.com/conz20/Brightdesk-Developer-Tools/actions) | [🕘 **Commit history**](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) | [🌿 **Branches**](https://github.com/conz20/Brightdesk-Developer-Tools/branches) | [📖 **README commands**](#commands) |
 
-<details>
-<summary><strong>More</strong> — support, commands, templates, guides and project resources</summary>
+> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
 
-### Help and contribution resources
+<details open>
+<summary><strong>More</strong> — all guides, templates, project resources, source code, tests and workflows (click to collapse)</summary>
 
-- [Documentation home](docs/README.md) — all technical guides, references and project areas.
-- [Support and help](SUPPORT.md)
-- [Command reference](docs/COMMAND_REFERENCE.md)
-- [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
-- [Issue templates](.github/ISSUE_TEMPLATE/)
-- [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml)
-- [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml)
-- [Repository instructions](AGENTS.md)
+### Licensing, policies and community
 
-### Technical guides and research
+- [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
+- [Package licence metadata](package.json) — package is marked `UNLICENSED`.
+- [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
+- [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
+- [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
+- [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
 
-- [Portfolio package audit](docs/PACKAGE_AUDIT.md)
-- [Live toolchain audit](docs/TOOLCHAIN_AUDIT.md)
-- [Read-only issue triage](docs/ISSUE_TRIAGE.md)
-- [Language strategy](docs/language-strategy.md)
-- [egui evaluation](docs/research/EGUI_EVALUATION.md)
-- [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md)
-- [egui local experiment](experiments/egui/README.md)
+### Documentation and getting started
 
-### Code and project areas
+- [Documentation home](docs/README.md) — map of developer guides, references and source areas.
+- [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
+- [Commands in this README](#commands) — quick command examples and CLI usage.
+- [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
+- [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
+- [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
+- [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
+- [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
+- [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
 
-- [Repository allowlist](config/repository-allowlist.json)
-- [Approved toolchain standards](config/toolchain-standards.json)
-- [CLI entry point](bin/brightdesk-dev.mjs)
-- [Implementation source](src/)
-- [Regression tests](test/)
-- [Audit and inventory tools](tools/)
-- [GitHub Actions workflows](.github/workflows/)
-- [Research documents](docs/research/)
+### Portfolio, toolchain and language audits
 
-### GitHub actions
+- [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
+- [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
+- [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
+- [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
+- [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
+- [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
+- [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
+- [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
+- [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
+- [Portfolio audit script](tools/portfolio_audit.py) and [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
 
-- [Report a bug](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml)
-- [Suggest an improvement](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml)
-- [Open pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+### Pull-request review and issue tools
+
+- [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
+- [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
+- [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
+- [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
+- [PR queue view](src/pull-request-queue-view.mjs) and [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
+- [Dashboard history store](src/dashboard-history.mjs) and [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
+- [GitHub review-thread reader](src/github-review-threads.mjs) and [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
+- [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
+
+### egui experiment and accessibility
+
+- [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
+- [egui experiment guide](experiments/egui/README.md) — local build/run instructions and data boundaries.
+- [egui Cargo manifest](experiments/egui/Cargo.toml) and [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
+- [egui application](experiments/egui/src/main.rs) and [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
+- [egui unit tests](experiments/egui/tests/sample_filter.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
+- [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
+
+### Workflows, tests and code
+
+- [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
+- [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
+- [Regression tests](test/) — Node.js and Python test coverage.
+- [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
+- [Developer scripts](scripts/) and [audit tools](tools/) — repository-maintenance and inventory utilities.
+- [Configuration](config/) — approved allowlist and toolchain standards.
+- [Research documents](docs/research/) — design, evaluation and accessibility notes.
 
 ### GitHub project pages
 
@@ -59,9 +89,14 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
 - [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
 
+### Official upstream reference index
+
+- [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
+
 </details>
 
-> GitHub controls its own top-level tabs (such as Code, Issues, Pull requests, Actions and Security). The links above add clear destinations inside the repository; README content cannot create or rename GitHub's top-level tabs.
+> GitHub controls its own top-level tabs (such as Code, Issues, Pull requests, Actions and Security). These README links provide the navigation and reference points inside the repository; they cannot create or rename GitHub's own tabs.
+
 
 ## Repository purpose and scope
 
@@ -375,69 +410,6 @@ The latest inspected runs for the `main` head above are:
 GitHub returned **no recorded steps** for any of these seven jobs, and the job-log requests returned no log files. The workflows therefore did not provide evidence that the CLI checks, Rust formatting, Rust tests or native compilation started. The result must be treated as **unverified**, not as proof that the source code failed or passed. The available run data does not identify the underlying runner or account cause, so no cause is assumed.
 
 The egui workflow still generates a temporary Cargo lock during a run. A reviewed `experiments/egui/Cargo.lock` is not yet committed, so reproducible locked builds remain an outstanding gate. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
-
-## Documentation and reference index
-
-This index groups the most useful in-repository pages and code entry points. Use these links as the starting point when changing a feature; update its documentation and tests in the same pull request.
-
-### Repository pages and community guidance
-
-- [Documentation home](docs/README.md) — a separate landing page for all technical guides and source areas.
-- [Command reference](docs/COMMAND_REFERENCE.md) — a dedicated guide to install, doctor, PR, issue, package, toolchain and portfolio commands.
-- [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
-- [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
-- [Support guide](SUPPORT.md) — where to look for help and how to report non-sensitive issues.
-- [Licence notice](LICENSE) — Brightdesk proprietary, all-rights-reserved notice. This repository does not currently grant an open-source licence.
-- [Bug report template](.github/ISSUE_TEMPLATE/bug_report.yml), [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml) and [pull request template](.github/PULL_REQUEST_TEMPLATE.md) — structured GitHub contribution entry points.
-
-### Getting started and contributor guidance
-
-- [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
-- [Security policy](SECURITY.md) — how to report security concerns and the repository's security boundaries.
-- [Command reference in this README](#commands) — installation, diagnostics, PR, cache, history and issue commands.
-- [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
-- [Node.js and package metadata](package.json) — scripts, package requirements and project metadata.
-
-### Portfolio, toolchain and language audits
-
-- [Repository allowlist](config/repository-allowlist.json) — owner-approved Brightdesk repository scope and roles.
-- [Toolchain standards](config/toolchain-standards.json) — dated version baselines and their source references.
-- [Toolchain audit guide and recorded results](docs/TOOLCHAIN_AUDIT.md) — audit method, limits and latest recorded portfolio findings.
-- [Package audit guide](docs/PACKAGE_AUDIT.md) — package declaration and lockfile inventory.
-- [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
-- [Issue triage guide](docs/ISSUE_TRIAGE.md) — read-only issue queue, ranking and duplicate suggestions.
-- [Portfolio integrity implementation](src/portfolio-integrity.mjs) — owner inventory comparison.
-- [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
-- [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
-- [Portfolio audit script](tools/portfolio_audit.py) and [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
-
-### Pull-request review and issue tooling
-
-- [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
-- [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
-- [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering; not merge approval.
-- [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
-- [PR queue view](src/pull-request-queue-view.mjs) and [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
-- [Dashboard history store](src/dashboard-history.mjs) and [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
-- [GitHub review-thread reader](src/github-review-threads.mjs) and [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
-- [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
-
-### egui experiment and accessibility
-
-- [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
-- [egui experiment README](experiments/egui/README.md) — local build/run instructions and data boundaries.
-- [egui Cargo manifest](experiments/egui/Cargo.toml) and [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
-- [egui application](experiments/egui/src/main.rs) and [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
-- [egui unit tests](experiments/egui/tests/sample_filter.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
-- [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, labels, widget names and manual platform acceptance.
-
-### Workflows and regression tests
-
-- [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
-- [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
-- [Regression tests](test/) — Node.js and Python test coverage.
-- [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
-- [Developer scripts](scripts/) and [tooling](tools/) — repository-maintenance and audit helpers.
 
 ## Official upstream references
 
