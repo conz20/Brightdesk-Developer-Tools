@@ -1,6 +1,6 @@
 # More — Brightdesk Developer Tools
 
-This page is the separate home for supporting documentation and repository resources that do not need a place in the main document navigation.
+This page is the central index for supporting documentation and repository resources. The links below also provide direct access to the main repository documents, including the separate MIT License and Licensing guide.
 
 **Main documentation:** [README](README.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Contributing](CONTRIBUTING.md) · [MIT License](LICENSE) · [Licensing](LICENSING.md) · [Security](SECURITY.md)
 

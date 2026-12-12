@@ -41,13 +41,13 @@ The checks should cover the window title, control names and roles, keyboard focu
 
 **Current limitation:** the manual screen-reader checks above have not been completed. This repository does not claim WCAG conformance or full platform accessibility for the egui prototype.
 
-See the [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) for implementation details, automated checks and the recorded verification history.
+See the [egui accessibility guide](../research/EGUI_ACCESSIBILITY.md) for implementation details, automated checks and the recorded verification history.
 
 ## Report an accessibility barrier
 
 For a non-sensitive accessibility problem in this repository, open a [bug report](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml). Include the affected page or control, operating system, relevant assistive technology and the steps needed to reproduce the problem.
 
-Do not include passwords, access tokens, private source, customer files, personal information or sensitive security details in a public issue. Use the process in [SECURITY.md](SECURITY.md) for security vulnerabilities.
+Do not include passwords, access tokens, private source, customer files, personal information or sensitive security details in a public issue. Use the process in [SECURITY.md](../../SECURITY.md) for security vulnerabilities.
 
 ## Keeping this statement current
 
