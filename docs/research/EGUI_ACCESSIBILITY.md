@@ -106,3 +106,14 @@ Record the operating system/version, screen-reader/version, egui commit/release,
 - Do not copy egui into the ten customer products based on this prototype. Their accessibility requirements and Electron UI implementation must be evaluated separately.
 
 Keep accessibility as a release gate for any future native Brightdesk utility. Fix missing accessible names in the shared control implementation rather than disabling the test.
+
+
+## Verification record — 12 December 2026
+
+The accessibility changes were merged to `main` in [PR #26](https://github.com/conz20/Brightdesk-Developer-Tools/pull/26).
+
+The post-merge egui workflow [run 48901731895](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48901731895) was retried once. The retry completed with all three platform jobs marked failed. GitHub returned no step records and no job log URLs for those jobs. The matching Developer Tools quality run [48901731857](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48901731857) also ended with all jobs failed and no recorded steps. The job log endpoint returned no log blobs.
+
+These runs did not reach the Rust formatting, compilation or test commands. They therefore do not establish whether the source passes or fails. The available run metadata is insufficient to identify the underlying GitHub Actions runner/account cause, so no billing, permission or source-code cause is assumed here.
+
+**Current verification status:** implementation and test files are present on `main`; automated Rust checks are unverified; a reviewed committed `Cargo.lock` is outstanding; and manual NVDA/Narrator, VoiceOver and Orca acceptance remains outstanding.
