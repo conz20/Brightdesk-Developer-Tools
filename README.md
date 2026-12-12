@@ -509,17 +509,30 @@ Other languages should be introduced only for a concrete requirement, with an ow
 
 See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy and inventory commands.
 
-## egui experiment and accessibility
+## egui and native Developer Tools
 
-The egui application is an isolated local proof of concept for possible internal developer utilities. It is not a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+Brightdesk now has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
 
-The prototype uses fixed sample data. It makes no network requests, does not connect to GitHub, does not read customer files, does not collect telemetry and does not invoke Brightdesk-AI or a model provider.
+Launch it from this repository checkout with:
 
-The experiment enables AccessKit through eframe and has automated tests for accessible widget names and basic interactions. Those tests do not replace manual screen-reader checks. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux still require platform acceptance; no WCAG conformance claim is made.
+```sh
+node bin/brightdesk-dev.mjs gui
+```
 
-- [Experiment guide](experiments/egui/README.md): build/run instructions, privacy boundaries and dependency/release status.
-- [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): accessible labels, custom-widget metadata, automated tests and manual acceptance requirements.
-- [Evaluation](docs/research/EGUI_EVALUATION.md): suitability, scope decision, licensing and repository placement.
+The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
+
+The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
+
+The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
+
+**Exact-head verification:** private source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression test), temporary Cargo.lock generation and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131). This is build/test evidence; actual desktop launch and interaction still need a recorded manual check on each platform.
+
+A real Cargo-generated lockfile has been created from the same exact source and validated with `cargo metadata --locked`. Its encrypted transfer package was integrity-checked, but `experiments/egui/Cargo.lock` has **not yet been committed** to this branch. Manual NVDA, Windows Narrator, macOS VoiceOver and Linux Orca testing also remains outstanding. No WCAG conformance or full platform-accessibility claim is made.
+
+- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
+- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
+- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
 
 ## Accessibility statement
 
