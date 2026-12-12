@@ -211,26 +211,12 @@ The validation used short-lived private repository Contents: Read access. Privat
 
 ## Current PR #32 exact-head verification — 12 December 2026
 
-The latest tested native egui source commit `004f7bc9269e967bca8e5d442191350601d51914` passed GitHub-hosted validation on Ubuntu, macOS and Windows. The PR commits after that tested implementation change documentation only; the application code, tests, workflow, manifest and lockfile are unchanged:
+The current PR #32 head `abd2f1f4ec892a898775b60b8163b6e0bf1451d4` passed the native egui workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). All three jobs passed Node.js 26.14.0 setup, the approved Rust toolchain setup, committed Cargo.lock verification, Rust formatting, the full Rust/AccessKit suite and native eframe compilation.
 
-- [EGUI workflow run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941): all three platform jobs passed.
-- [Developer Tools quality run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943): all platform quality jobs and the Python portfolio-audit job passed.
+The Developer Tools quality workflow [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786) also passed on Windows, macOS and Ubuntu. The Python portfolio inventory and audit regression job passed as well.
 
-The EGUI workflow checked Node.js 26.14.0 setup, committed Cargo.lock verification, Rust formatting, the complete Rust/AccessKit tests and native eframe compilation on all three platforms.
+The tested Rust suite includes the local sample filter, fixture-based CLI bridge argument and working-directory checks, the real local `brightdesk-dev doctor --json` command through the Rust bridge, and the background repaint regression.
 
-The automated tests cover:
-- **Local Accessibility preview filter:** six fixed local example repositories, case-insensitive name and description matching, and a clear no-match message. The preview makes no GitHub requests and does not search the live portfolio.
-- **Bridge argument and working-directory hand-off:** the Rust bridge starts Node against a temporary CLI fixture and verifies the fixed registered `doctor --json` arguments and repository working directory.
-- **Real existing CLI command:** the Rust bridge starts the current `bin/brightdesk-dev.mjs doctor --json` command from the Developer Tools checkout and verifies that its JSON report is returned successfully.
-
-| Check | Ubuntu | macOS | Windows |
-| --- | --- | --- | --- |
-| Node.js 26.14.0 available for bridge tests | PASS | PASS | PASS |
-| Committed Cargo.lock verification | PASS | PASS | PASS |
-| Rust formatting | PASS | PASS | PASS |
-| Rust and AccessKit tests, including sample filter and both bridge tests | PASS | PASS | PASS |
-| Native eframe compilation | PASS | PASS | PASS |
-| Developer Tools Node/Python quality suite | PASS | PASS | PASS |
+**Local launch limitation:** the current `brightdesk-dev gui` command builds the native application with Cargo on the computer that opens it. It requires Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and platform-native build prerequisites. GitHub Actions validates the code but does not publish a prebuilt desktop application. A computer without Cargo cannot launch the GUI yet. Prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
 
 **Still NOT RUN:** actual desktop launch and interaction on Windows, macOS and Linux; Windows NVDA and Narrator; macOS VoiceOver; Linux Orca. The third-party dependency/font notice bundle and legal review remain incomplete. Automated tests and successful compilation do not establish WCAG conformance or customer-distribution approval.
-
