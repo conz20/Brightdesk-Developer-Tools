@@ -121,7 +121,7 @@ test('macOS bundle is a Finder app with the runtime and CLI in Contents/Resource
     'native app fixture\\n'
   );
   assert.equal(
-    await readFile(path.join(resources, 'runtime', 'node'), 'binary').then(bytes => bytes.length),
+    await readFile(path.join(resources, 'runtime', 'node')).then(bytes => bytes.length),
     (await readFile(process.execPath)).length
   );
   assert.equal(
@@ -157,7 +157,7 @@ test('bundle verifier runs the copied Node runtime and CLI in the bundle root', 
   const manifest = JSON.parse(await readFile(path.join(layoutRoot, 'bundle-manifest.json'), 'utf8'));
   assert.equal(result.ok, true);
   assert.equal(result.nodeVersion, process.version);
-  assert.equal(result.cliRoot, outputDir);
+  assert.equal(result.cliRoot, layoutRoot);
   assert.equal(result.architecture, process.arch);
   assert.equal(manifest.target.platform, process.platform);
   assert.equal(manifest.target.architecture, process.arch);
