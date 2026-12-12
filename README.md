@@ -26,10 +26,10 @@ Choose a section below. All individual resource names in each section are also c
 
 | | |
 | --- | --- |
-| [![Policies & licence](https://img.shields.io/badge/Policies%20%26%20licence-OPEN-126e82?style=for-the-badge)](licensing-policies-and-community) | [![Docs & getting started](https://img.shields.io/badge/Docs%20%26%20getting%20started-OPEN-126e82?style=for-the-badge)](documentation-and-getting-started) |
-| [![Portfolio & audits](https://img.shields.io/badge/Portfolio%20%26%20audits-OPEN-126e82?style=for-the-badge)](portfolio-toolchain-and-language-audits) | [![PR & issue tools](https://img.shields.io/badge/PR%20%26%20issue%20tools-OPEN-126e82?style=for-the-badge)](pull-request-review-and-issue-tools) |
-| [![egui & accessibility](https://img.shields.io/badge/egui%20%26%20accessibility-OPEN-126e82?style=for-the-badge)](egui-experiment-and-accessibility) | [![Workflows & tests](https://img.shields.io/badge/Workflows%20%26%20tests-OPEN-126e82?style=for-the-badge)](workflows-tests-and-code) |
-| [![GitHub project pages](https://img.shields.io/badge/GitHub%20project%20pages-OPEN-126e82?style=for-the-badge)](github-project-pages) | [![Upstream references](https://img.shields.io/badge/Upstream%20references-OPEN-126e82?style=for-the-badge)](official-upstream-reference-index) |
+| [![Policies & licence](https://img.shields.io/badge/Policies%20%26%20licence-OPEN-126e82?style=for-the-badge)](#licensing-policies-and-community) | [![Docs & getting started](https://img.shields.io/badge/Docs%20%26%20getting%20started-OPEN-126e82?style=for-the-badge)](#documentation-and-getting-started) |
+| [![Portfolio & audits](https://img.shields.io/badge/Portfolio%20%26%20audits-OPEN-126e82?style=for-the-badge)](#portfolio-toolchain-and-language-audits) | [![PR & issue tools](https://img.shields.io/badge/PR%20%26%20issue%20tools-OPEN-126e82?style=for-the-badge)](#pull-request-review-and-issue-tools) |
+| [![egui & accessibility](https://img.shields.io/badge/egui%20%26%20accessibility-OPEN-126e82?style=for-the-badge)](#egui-experiment-and-accessibility) | [![Workflows & tests](https://img.shields.io/badge/Workflows%20%26%20tests-OPEN-126e82?style=for-the-badge)](#workflows-tests-and-code) |
+| [![GitHub project pages](https://img.shields.io/badge/GitHub%20project%20pages-OPEN-126e82?style=for-the-badge)](#github-project-pages) | [![Upstream references](https://img.shields.io/badge/Upstream%20references-OPEN-126e82?style=for-the-badge)](#official-upstream-reference-index) |
 
 ### Licensing, policies and community
 
