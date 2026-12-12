@@ -344,6 +344,7 @@ See [egui and native Developer Tools](#egui-and-native-developer-tools) for the 
 - [EGUI integration guide](docs/EGUI_INTEGRATION.md)
 - [EGUI accessibility and manual screen-reader guide](docs/research/EGUI_ACCESSIBILITY.md)
 - [Screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md)
+- [Native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md)
 
 EGUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in any customer installer.
 
