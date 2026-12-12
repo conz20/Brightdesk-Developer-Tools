@@ -214,6 +214,9 @@ test('bundle archive extracts to a verified, runnable folder and records its has
   const outputDir = process.platform === 'darwin'
     ? path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app')
     : path.join(fixture.temporaryRoot, 'archive-source');
+  const layoutRoot = process.platform === 'darwin'
+    ? path.join(outputDir, 'Contents', 'Resources')
+    : outputDir;
   const archivePath = path.join(fixture.temporaryRoot, 'brightdesk-egui-test.tar.gz');
 
   await createEguiBundle({
