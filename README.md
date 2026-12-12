@@ -14,8 +14,65 @@ Local developer diagnostics and utilities for Brightdesk repositories.
       <details>
         <summary><strong>More</strong></summary>
 
-        <p><a href="ACCESSIBILITY.md">Accessibility</a></p>
-        <p><a href="https://github.com/conz20/Brightdesk-Developer-Tools/search">Search repository</a></p>
+        <p><strong>Find information in this README</strong></p>
+        <p>Use <kbd>⌘</kbd>+<kbd>F</kbd> on Mac or <kbd>Ctrl</kbd>+<kbd>F</kbd> on Windows/Linux, then type a word or phrase. This searches the text of this README, not the whole repository.</p>
+
+        <p><strong>README sections</strong></p>
+        <ul>
+          <li><a href="#start-here">Start here</a></li>
+          <li><a href="#documentation">Documentation</a></li>
+          <li><a href="#repository-purpose-and-scope">Repository purpose and scope</a></li>
+          <li><a href="#supported-platforms">Supported platforms</a></li>
+          <li><a href="#contribution-and-completion-standard">Contribution and completion standard</a></li>
+          <li><a href="#approved-toolchain-alignment--7-december-2026">Approved toolchain alignment</a></li>
+          <li><a href="#portfolio-inventory-tools">Portfolio inventory tools</a></li>
+          <li><a href="#implemented-foundation">Implemented foundation</a></li>
+          <li><a href="#current-repository-portfolio">Current repository portfolio</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#pull-request-review-dashboard">Pull-request review dashboard</a></li>
+          <li><a href="#safety-and-limits">Safety and limits</a></li>
+          <li><a href="#next-acceptance-gates">Next acceptance gates</a></li>
+          <li><a href="#read-only-github-issue-triage">Read-only GitHub issue triage</a></li>
+          <li><a href="#egui-evaluation">egui evaluation</a></li>
+          <li><a href="#install-and-verify">Install and verify</a></li>
+          <li><a href="#command-guide">Command guide</a></li>
+          <li><a href="#package-audit">Package audit</a></li>
+          <li><a href="#toolchain-audit">Toolchain audit</a></li>
+          <li><a href="#language-strategy">Language strategy</a></li>
+          <li><a href="#egui-experiment-and-accessibility">egui experiment and accessibility</a></li>
+          <li><a href="#accessibility-statement">Accessibility statement</a></li>
+          <li><a href="#policies-and-project-boundaries">Policies and project boundaries</a></li>
+          <li><a href="#readme-maintenance">README maintenance</a></li>
+        </ul>
+
+        <p><strong>Audit history and latest status</strong></p>
+        <ul>
+          <li><a href="#portfolio-and-allowlist-refresh--2-december-2026">Portfolio and allowlist refresh</a></li>
+          <li><a href="#historical-exact-head-verification--14-november-2026">Historical exact-head verification</a></li>
+          <li><a href="#live-portfolio-audit-checkpoint--7-december-2026">Live portfolio audit checkpoint</a></li>
+          <li><a href="#superseding-exact-head-cross-platform-result--7-december-2026">Superseding exact-head cross-platform result</a></li>
+          <li><a href="#final-exact-head-validation-and-portfolio-result--7-december-2026">Final exact-head validation and portfolio result</a></li>
+          <li><a href="#latest-live-audit--8-december-2026">Latest live audit</a></li>
+          <li><a href="#latest-synced-pr-19-audit-and-validation--8-december-2026">Latest synced PR #19 audit and validation</a></li>
+          <li><a href="#latest-repository-checkpoint-12-december-2026">Latest repository checkpoint</a></li>
+        </ul>
+
+        <p><strong>Other guides and reference pages</strong></p>
+        <ul>
+          <li><a href="ACCESSIBILITY.md">Accessibility page</a></li>
+          <li><a href="docs/README.md">Documentation home</a></li>
+          <li><a href="docs/COMMAND_REFERENCE.md">Full command reference</a></li>
+          <li><a href="docs/ISSUE_TRIAGE.md">Issue triage guide</a></li>
+          <li><a href="docs/PACKAGE_AUDIT.md">Package audit guide</a></li>
+          <li><a href="docs/TOOLCHAIN_AUDIT.md">Toolchain audit guide</a></li>
+          <li><a href="docs/language-strategy.md">Language strategy guide</a></li>
+          <li><a href="experiments/egui/README.md">egui experiment guide</a></li>
+          <li><a href="docs/research/EGUI_EVALUATION.md">egui evaluation</a></li>
+          <li><a href="docs/research/EGUI_ACCESSIBILITY.md">egui accessibility guide</a></li>
+          <li><a href="docs/policies/ACCESSIBILITY.md">Full accessibility policy</a></li>
+          <li><a href="SUPPORT.md">Support guide</a></li>
+          <li><a href="AGENTS.md">Repository instructions</a></li>
+        </ul>
       </details>
     </td>
   </tr>
