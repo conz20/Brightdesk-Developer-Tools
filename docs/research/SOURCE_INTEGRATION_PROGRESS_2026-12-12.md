@@ -78,6 +78,16 @@ This note records the latest evidence for two existing source-import pull reques
 - `deckcraft-engine` is excluded initially because it directly depends on `deckcraft-pdf`. PDF conversion, upstream egui UI, apps, CLI, MCP/agent automation, updater, nightly services, media codecs and ArtCraft branding/assets are explicitly excluded.
 - This is a documentation-only draft PR. No DeckCraft crate has been added to the Decks production dependency graph; no compile/test or PowerPoint parity is claimed.
 
+## Notes — Noteriv portable utilities
+
+- New source-intake PR: [Brightdesk-Notes PR #66](https://github.com/conz20/Brightdesk-Notes/pull/66), branch \`research/noteriv-portable-notes-source-2026-12-12\`.
+- Upstream: [Noteriv](https://github.com/thejacedev/Noteriv), version \`3.0.7\`, exact commit \`e91aa2b16cd8020434b1375469e443de137f1429\`, MIT licence.
+- Copied five portable TypeScript helper modules for frontmatter, Markdown path/link resolution, wiki links/anchors, headings/TOC, backlinks and mention detection, plus two original reference tests and one shared JSON fixture. The licence is retained. All **9/9 source, test, fixture and licence blobs** match their pinned upstream Git hashes.
+- Added [the Brightdesk Notes integration plan](https://github.com/conz20/Brightdesk-Notes/blob/research/noteriv-portable-notes-source-2026-12-12/docs/NOTERIV_LOCAL_NOTES_INTEGRATION_PLAN.md), linked from root README and vendor README.
+- The current Notes product is an Electron quick-note editor with Brightdesk-owned local JSON storage. These TypeScript helpers are source-only and not yet loaded by the renderer; no new production dependency or storage migration is added.
+- Noteriv's React/Next.js app and Tauri backend, sync, collaboration, publishing, GitHub API/clipper, PDF, AI/network features, updater and assets are excluded. PR #66 remains draft; no notebook/wiki-link/backlink feature is claimed complete.
+- Latest branch head [5fb752e](https://github.com/conz20/Brightdesk-Notes/commit/5fb752e9a136b75de493e07ba1d8768698272777); GitHub Actions results pending verification.
+
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
@@ -87,6 +97,7 @@ This note records the latest evidence for two existing source-import pull reques
 | GridCraft spreadsheet source in Sheets | Yes, open PR #79; 964 source files plus MIT/Apache-2.0/NOTICE | Integration plan and seven-crate calculation pilot identified | No | 381 tests, 379 passed, 0 failed; npm ci, licences, release preflight and high-severity audit passed; 14 moderate findings remain; installer builds skipped |
 | WordCraft source in Pages | Yes, open PR #285; 489/489 selected source files | Integration plan; shared-engine boundary and no-PDF scope documented | No | Curated snapshot only; no Pages runtime build or parity claim |
 | DeckCraft source for Decks | Yes, pinned centrally in Engine PR #24 | Product-specific selective-reuse plan in Decks PR #76 | No | Plan only; no Decks runtime build or PPTX parity claim |
+| Noteriv portable note utilities in Notes | Yes, open PR #66; 9/9 source/test/fixture/licence hashes match | Integration plan; current quick-note data preserved | No | Source-only import; Notes CI pending |
 
 These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
