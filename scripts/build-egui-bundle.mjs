@@ -24,9 +24,13 @@ const appExecutable = path.join(
   executableName
 );
 
+const requestedOutput = path.resolve(outputDir);
+const bundleOutput = process.platform === 'darwin'
+  ? path.join(requestedOutput, 'Brightdesk Developer Tools.app')
+  : requestedOutput;
 const created = await createEguiBundle({
   repositoryRoot,
-  outputDir: path.resolve(outputDir),
+  outputDir: bundleOutput,
   appExecutable,
   nodeExecutable: process.execPath,
   platform: process.platform
