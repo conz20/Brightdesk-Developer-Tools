@@ -24,7 +24,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
           <li><a href="#repository-purpose-and-scope">Repository purpose and scope</a></li>
           <li><a href="#supported-platforms">Supported platforms</a></li>
           <li><a href="#contribution-and-completion-standard">Contribution and completion standard</a></li>
-          <li><a href="#approved-toolchain-alignment--7-december-2026">Approved toolchain alignment</a></li>
+          <li><a href="#approved-toolchain-alignment-7-december-2026">Approved toolchain alignment</a></li>
           <li><a href="#portfolio-inventory-tools">Portfolio inventory tools</a></li>
           <li><a href="#implemented-foundation">Implemented foundation</a></li>
           <li><a href="#current-repository-portfolio">Current repository portfolio</a></li>
@@ -47,13 +47,13 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 
         <p><strong>Audit history and latest status</strong></p>
         <ul>
-          <li><a href="#portfolio-and-allowlist-refresh--2-december-2026">Portfolio and allowlist refresh</a></li>
-          <li><a href="#historical-exact-head-verification--14-november-2026">Historical exact-head verification</a></li>
-          <li><a href="#live-portfolio-audit-checkpoint--7-december-2026">Live portfolio audit checkpoint</a></li>
-          <li><a href="#superseding-exact-head-cross-platform-result--7-december-2026">Superseding exact-head cross-platform result</a></li>
-          <li><a href="#final-exact-head-validation-and-portfolio-result--7-december-2026">Final exact-head validation and portfolio result</a></li>
-          <li><a href="#latest-live-audit--8-december-2026">Latest live audit</a></li>
-          <li><a href="#latest-synced-pr-19-audit-and-validation--8-december-2026">Latest synced PR #19 audit and validation</a></li>
+          <li><a href="#portfolio-and-allowlist-refresh-2-december-2026">Portfolio and allowlist refresh</a></li>
+          <li><a href="#historical-exact-head-verification-14-november-2026">Historical exact-head verification</a></li>
+          <li><a href="#live-portfolio-audit-checkpoint-7-december-2026">Live portfolio audit checkpoint</a></li>
+          <li><a href="#superseding-exact-head-cross-platform-result-7-december-2026">Superseding exact-head cross-platform result</a></li>
+          <li><a href="#final-exact-head-validation-and-portfolio-result-7-december-2026">Final exact-head validation and portfolio result</a></li>
+          <li><a href="#latest-live-audit-8-december-2026">Latest live audit</a></li>
+          <li><a href="#latest-synced-pr-19-audit-and-validation-8-december-2026">Latest synced PR #19 audit and validation</a></li>
           <li><a href="#latest-repository-checkpoint-12-december-2026">Latest repository checkpoint</a></li>
         </ul>
 
