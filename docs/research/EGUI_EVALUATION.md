@@ -13,7 +13,7 @@ Brightdesk should **not** replace Electron, the existing HTML/CSS product interf
 
 The best existing home for any future prototype is **this repository, Brightdesk-Developer-Tools**, because it contains internal operator-facing engineering tools and is not a customer product. If a prototype is approved later, keep it isolated in this repository (for example, under `experiments/egui/`). Do not create a new repository for it.
 
-This evaluation records the research and the boundaries for a small internal experiment. A separate prototype now exists under `experiments/egui/` in this repository; it adds no dependency or UI migration to the Suite or customer products, and it is not approved for customer distribution.
+This evaluation records research and a possible next step. It does **not** add an egui dependency, copy upstream source, create a runnable prototype, change a product runtime, or approve customer distribution.
 
 ## What egui is
 
@@ -134,7 +134,7 @@ This evaluation does not grant approval to bundle the library, any transitive de
 
 ## Recommended next step if an experiment is approved
 
-The existing proof of concept is a **self-contained experiment in this repository** at:
+If Brightdesk later decides that a small local developer utility would benefit from egui, create a **self-contained experiment in this existing repository**, for example:
 
 ```text
 experiments/
@@ -163,7 +163,7 @@ If these checks show no clear advantage over the existing local HTML interface, 
 
 | Repository | Decision |
 | --- | --- |
-| Brightdesk-Developer-Tools | Owns this evaluation and the existing isolated internal egui prototype. |
+| Brightdesk-Developer-Tools | Owns this evaluation and is the only proposed home for a future internal egui prototype. |
 | Brightdesk-Engine | No change. Keep the Rust engine focused on shared low-level and language capabilities. |
 | Brightdesk-Design-System | No change. It remains the visual authority for the ten customer products. |
 | Brightdesk-suite and the ten product repositories | No egui dependency or UI migration. Preserve the existing Electron and HTML/CSS architecture. |
@@ -202,16 +202,3 @@ The prototype does not make GitHub API calls, read customer files, access reposi
 **Verification still outstanding:** this environment does not have a Rust compiler, and the earlier Developer Tools Actions run failed before any job steps were recorded. No successful Rust formatting, test, compile, launch, keyboard or screen-reader run has yet been observed. The workflow currently generates a temporary Cargo lock during the run; a generated and reviewed `Cargo.lock` still needs to be committed before relying on reproducible builds. The prototype is not ready for customer installers or a production runtime.
 
 The implementation is intentionally narrow. Do not expand it into the ten customer applications or replace their Electron/HTML/CSS architecture unless a separate, evidence-backed architecture decision is made.
-
-
-## Accessibility implementation update — 12 December 2026
-
-The prototype now enables eframe's native AccessKit support and uses the shared `show_accessibility_controls` panel in both the native app and automated tests.
-
-- The sample filter text editor is explicitly associated with its visible label using `Response::labelled_by`.
-- The checkbox, slider, progress indicator and reset button provide descriptive visible text for their AccessKit names.
-- `egui_kittest = 0.38.0` is included as a development-only dependency.
-- AccessKit-backed UI tests verify that the controls can be found by name, the checkbox can be toggled, and the reset button restores the expected state.
-- Detailed design and manual test requirements are in [EGUI_ACCESSIBILITY.md](EGUI_ACCESSIBILITY.md).
-
-The native feature is configured; this does not prove real screen-reader acceptance. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux have not yet been tested. No WCAG conformance claim is made. The experiment remains internal-only and must not be added to the ten customer products.
