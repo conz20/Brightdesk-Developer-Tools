@@ -100,7 +100,7 @@ Record the operating system/version, screen-reader/version, egui commit/release,
 - The filter field has an explicit visible-label association.
 - The interactive example controls use descriptive built-in egui labels.
 - AccessKit-backed UI tests have been added for accessible names and basic interactions.
-- No successful Rust test/build result has yet been recorded for this change at the time of writing.
+- The shared accessibility panel passed exact-head Rust formatting, AccessKit UI tests and native compile checks on Ubuntu, Windows and macOS in the PR #31 validation recorded below. The later PR #32 CLI-connected GUI integration is tracked separately below; it passed tests and compilation but its formatting follow-up has not yet been confirmed.
 - Manual NVDA/Narrator, VoiceOver and Orca acceptance has not yet been performed.
 - The experiment does not claim WCAG conformance or full platform accessibility.
 - Do not copy egui into the ten customer products based on this prototype. Their accessibility requirements and Electron UI implementation must be evaluated separately.
@@ -138,3 +138,28 @@ The UI tests now query the accessible role and name separately for the text inpu
 The validation used standard GitHub-hosted public runners with a short-lived GitHub App token restricted to Contents: Read on Brightdesk-Developer-Tools. Private source stayed in temporary runner workspaces; no private code or build artifacts were copied into the public validation repository. The one-off workflow and its branch-only trigger were removed after the successful run. No billing or budget settings were changed.
 
 **Still outstanding:** the generated Cargo.lock existed only in the temporary runner and has not yet been committed and reviewed in this repository. Manual NVDA/Narrator, VoiceOver and Orca testing has not been performed. Automated AccessKit tests do not prove the real platform/screen-reader experience, and no WCAG conformance claim is made.
+
+
+## Draft native GUI integration verification — 12 December 2026
+
+The separate [PR #32](https://github.com/conz20/Brightdesk-Developer-Tools/pull/32) adds a native egui window to the existing Developer Tools CLI. It remains **open and draft**; it has not been merged into `main`.
+
+The public-runner validation checked private Developer Tools commit `34314979644f10b48a38128d240d9fda51256b3f` without publishing its source. See [validation run 48913684056](https://github.com/conz20/Brightdesk-Assets/actions/runs/48913684056).
+
+| Check | Ubuntu | Windows | macOS |
+| --- | --- | --- | --- |
+| Exact private read-only checkout | PASS | PASS | PASS |
+| Node.js 26.14.0 install and CLI checks | PASS | PASS | PASS |
+| Node.js regression tests | PASS | PASS | PASS |
+| Temporary Cargo.lock generation | PASS | PASS | PASS |
+| Rust unit and AccessKit UI tests | PASS | PASS | PASS |
+| Native eframe compile check | PASS | PASS | PASS |
+| Rust formatting | FAIL | FAIL | FAIL |
+
+The formatting check identified only `experiments/egui/src/app.rs` and `experiments/egui/tests/tool_catalog.rs`. The egui 0.38 panel API errors found in the earlier run were corrected by PR #32's subsequent commit, which uses `egui::Panel::top`, `egui::Panel::left` and `CentralPanel::show`.
+
+Formatting changes were then applied to PR #32's later draft head `358180d7bfea923ec50531e7c6e078394156bb32`. The follow-up all-platform check [run 48914156868](https://github.com/conz20/Brightdesk-Assets/actions/runs/48914156868) had not produced a final result before the one-off validation workflow was removed. Therefore the formatting fix is committed to the draft branch, but its final Rustfmt pass remains **unverified**.
+
+The one-off public validation workflow and [temporary PR #79](https://github.com/conz20/Brightdesk-Assets/pull/79) were removed/closed without merging the workflow into Brightdesk-Assets. The private source was accessed with a short-lived Contents-read-only token and stayed in temporary runner workspaces. No billing or budget settings were changed.
+
+**Still outstanding:** PR #32 remains draft and unmerged; its final formatting recheck is unverified; a reviewed, committed `Cargo.lock` is still required for reproducible builds; manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
