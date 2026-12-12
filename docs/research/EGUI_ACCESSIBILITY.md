@@ -211,7 +211,7 @@ The validation used short-lived private repository Contents: Read access. Privat
 
 ## Current PR #32 exact-head verification — 12 December 2026
 
-The current native egui integration at commit `004f7bc9269e967bca8e5d442191350601d51914` passed GitHub-hosted validation on Ubuntu, macOS and Windows:
+The latest tested native egui source commit `004f7bc9269e967bca8e5d442191350601d51914` passed GitHub-hosted validation on Ubuntu, macOS and Windows. The current PR head `4e757cd64cb720856b48e1d4f06d16d27ef7a2aa` differs only by documentation updates in README and the EGUI accessibility/integration guides; the application code, tests, workflow, manifest and lockfile are unchanged:
 
 - [EGUI workflow run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941): all three platform jobs passed.
 - [Developer Tools quality run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943): all platform quality jobs and the Python portfolio-audit job passed.

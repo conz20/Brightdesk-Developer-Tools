@@ -438,9 +438,9 @@ GitHub returned **no recorded steps** for any of these seven jobs, and the job-l
 
 The reviewed `experiments/egui/Cargo.lock` is now committed and the egui workflow verifies it with locked Cargo commands rather than regenerating dependencies during normal CI. Check the current head and current workflow results before treating a build as verified. See the [egui workflow](.github/workflows/egui-experiment.yml), [integration guide](docs/EGUI_INTEGRATION.md) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
 
-## Current PR #32 verification — 12 December 2026
+## Earlier PR #32 source checkpoint — 12 December 2026
 
-The current native egui integration head is `7c9c2389a04a5258af38c2da357d96d5b2aa8a4c`. Its Developer Tools quality workflow passed on GitHub-hosted Ubuntu, Windows and macOS in [run 48953068414](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068414). The egui workflow passed on all three platforms in [run 48953068393](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068393).
+The earlier native egui implementation checkpoint was `7c9c2389a04a5258af38c2da357d96d5b2aa8a4c`. Its run remains valid historical evidence for that source commit. Its Developer Tools quality workflow passed on GitHub-hosted Ubuntu, Windows and macOS in [run 48953068414](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068414). The egui workflow passed on all three platforms in [run 48953068393](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068393).
 
 The egui checks include Node.js 26.14.0 setup for the bridge test, committed Cargo.lock verification, Rust 1.100.1 formatting, the full Rust and AccessKit tests, the local sample-filter regression, the Node process bridge test, and native eframe compilation. The bridge test verifies that Rust launches Node with the registered `doctor --json` arguments and runs from the configured repository root.
 
@@ -448,7 +448,7 @@ These automated checks do not replace actual desktop launch/interaction or assis
 
 ## Current PR #32 verification — 12 December 2026
 
-The current PR head `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941).
+The latest tested implementation commit `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941). The current PR head `4e757cd64cb720856b48e1d4f06d16d27ef7a2aa` adds only these documentation updates; application code, tests, workflow, manifest and lockfile are unchanged.
 
 The EGUI jobs verified Node.js 26.14.0, the committed Cargo lockfile, Rust formatting, the full Rust/AccessKit test suite and native eframe compilation on each platform. The test suite covers the local sample filter, the process argument/current-directory hand-off, and a real call to the existing `brightdesk-dev doctor --json` command through the Rust bridge.
 
