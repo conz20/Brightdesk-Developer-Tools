@@ -3,20 +3,6 @@
 Local developer diagnostics and utilities for Brightdesk repositories.
 
 
-<table role="presentation" width="100%">
-  <tr>
-    <td align="left" valign="middle">
-      <a href="README.md">README</a> ·
-      <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
-      <a href="CONTRIBUTING.md">Contributing</a> ·
-      <a href="LICENSE">MIT License</a> ·
-      <a href="LICENSING.md">Licensing</a> ·
-      <a href="SECURITY.md">Security</a> ·
-      <a href="MORE.md">More</a>
-    </td>
-  </tr>
-</table>
-
 ## Start here
 
 Brightdesk Developer Tools is the internal engineering toolkit for inspecting and supporting Brightdesk repositories. This README is the main guide: use the section headings in GitHub's README outline to move between topics, then open the linked guide when you need the complete procedure.
