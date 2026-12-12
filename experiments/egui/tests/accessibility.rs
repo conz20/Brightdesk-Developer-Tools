@@ -39,10 +39,8 @@ fn progress_indicator_is_exposed_with_its_accessible_name() {
         AccessibilityDemoState::default(),
     );
 
-    let _progress = harness.get_by_role_and_label(
-        Role::ProgressIndicator,
-        "Sample value, not a build status",
-    );
+    let _progress =
+        harness.get_by_role_and_label(Role::ProgressIndicator, "Sample value, not a build status");
 }
 
 #[test]
@@ -74,7 +72,9 @@ fn checkbox_can_be_found_and_toggled_by_its_accessible_name() {
 
     assert!(harness.state().show_optional_controls);
 
-    harness.get_by_role_and_label(Role::CheckBox, "Show optional controls").click();
+    harness
+        .get_by_role_and_label(Role::CheckBox, "Show optional controls")
+        .click();
     harness.run();
 
     assert!(!harness.state().show_optional_controls);
