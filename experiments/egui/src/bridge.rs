@@ -224,6 +224,40 @@ mod tests {
     }
 
     #[test]
+    fn child_path_preserves_every_inherited_path_entry() {
+        let inherited = std::env::var_os("PATH").unwrap_or_default();
+        let inherited_entries = std::env::split_paths(&inherited).collect::<Vec<_>>();
+        let child_entries =
+            std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
+
+        for entry in inherited_entries {
+            assert!(
+                child_entries.contains(&entry),
+                "child PATH should preserve inherited entry: {}",
+                entry.display()
+            );
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn child_path_includes_existing_homebrew_directories() {
+        let child_entries =
+            std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
+
+        for candidate in ["/opt/homebrew/bin", "/usr/local/bin"] {
+            let path = PathBuf::from(candidate);
+            if path.is_dir() {
+                assert!(
+                    child_entries.contains(&path),
+                    "child PATH should include the existing Homebrew directory: {}",
+                    path.display()
+                );
+            }
+        }
+    }
+
+    #[test]
     fn appends_only_existing_unique_tool_directories_to_child_path() {
         let unique = SystemTime::now()
             .duration_since(UNIX_EPOCH)
