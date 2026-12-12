@@ -170,7 +170,7 @@ fn append_existing_paths(
 ) -> Option<OsString> {
     let mut paths = current
         .map(env::split_paths)
-        .map(Iterator::collect::<Vec<_>>)
+        .map(|paths| paths.collect::<Vec<_>>())
         .unwrap_or_default();
 
     for candidate in candidates {
