@@ -7,14 +7,14 @@ This note records the latest evidence for two existing source-import pull reques
 - Existing import: [Brightdesk-To-Do PR #47](https://github.com/conz20/Brightdesk-To-Do/pull/47).
 - Branch: `import/microsoft-fluentui-web-components-3.2.6`.
 - Upstream: `@fluentui/web-components@3.2.6`, source commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0`.
-- Preserved selected Microsoft TypeScript, HTML templates, CSS and the MIT notice.
-- Added [the local integration plan](https://github.com/conz20/Brightdesk-To-Do/blob/import/microsoft-fluentui-web-components-3.2.6/docs/FLUENT_UI_LOCAL_INTEGRATION_PLAN.md) and linked it from the product README.
-- The upstream manifest declares `@fluentui/tokens`, `tslib`, `@microsoft/fast-element` and `@microsoft/focusgroup-polyfill` runtime/peer relationships. Exact pins, the dependency lock, all notices and an offline browser bundle remain outstanding.
-- A source-level dependency-closure audit was added to the same PR on 12 December. It found missing shared modules (`fluent-design-system`, `patterns/start-end`, multiple `utils` modules), missing `listbox`/`label` component dependencies, missing TypeScript template/style sources, and missing button/checkbox definition files. The current source snapshot is therefore not self-contained or compile-ready.
-- The Brightdesk task service and local storage remain Brightdesk-owned. The imported Microsoft source is not loaded by the renderer. No dependency or runtime integration changes have been made.
-- Latest documented commit: [9a093ad](https://github.com/conz20/Brightdesk-To-Do/commit/9a093adfe5c3ac7e08a48008224b3b5e6b351ecc), which updates the integration plan only.
-- App quality, native-engine validation and README freshness checks passed on the prior source-import head `e4f7093`. The new documentation commit `9a093ad` has no workflow runs or combined statuses reported at the time of this update, so its checks are unverified. The platform installer-build and publishing jobs were skipped on the prior head; no installer artifacts were produced. None of these checks proves Fluent UI runtime integration.
-
+- Preserved the original Fluent UI source and Microsoft MIT notice. On 12 December, a further **19 source files** were copied from that exact upstream revision into the existing PR for the button and checkbox pilot. All 19 destination Git blob hashes match their upstream source blob hashes.
+- The added files complete the relative TypeScript source graph for button and checkbox: shared pattern/utilities/design-token references, component definitions, TypeScript styles/templates and registration entry points.
+- Added `tests/fluentui-source-closure.test.js` to check pilot source presence, retention of the MIT notice, and resolution of every relative import inside the pinned local vendor folder. The test's expected external import boundary is `@microsoft/fast-element`.
+- Added the local integration plan and provenance updates in the same PR. The Brightdesk task service and local storage remain Brightdesk-owned; no task-service or renderer code was changed.
+- Current PR head: [a1ede93](https://github.com/conz20/Brightdesk-To-Do/commit/a1ede93b7ec159fe91de07c7559a9fe9d5bd533d). The latest commit includes the source-closure test and documentation updates.
+- At the time of this snapshot, README freshness run #380 passed; app quality run #404 and To Do desktop installer workflow run #57 were still in progress. No completed result has been recorded for either in-progress run. No installer artifact or packaged offline launch has been confirmed.
+- **Still outstanding:** pin and lock the selected pilot runtime dependency `@microsoft/fast-element`; verify its complete transitive licence/dependency closure; map Fluent tokens to Brightdesk tokens; compile and bundle locally; connect only the To Do checkbox/action-button pilot to `BrightdeskTodoService`; test keyboard/accessibility and a packaged app with networking disabled. Other copied Fluent UI component families still need their own source-closure audits.
+- The added source test is not evidence of TypeScript compilation or a working runtime control.
 ## Planner — Frappe Gantt
 
 - Existing import: [Brightdesk-Planner PR #54](https://github.com/conz20/Brightdesk-Planner/pull/54).
