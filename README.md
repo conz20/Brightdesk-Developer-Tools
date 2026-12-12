@@ -12,12 +12,13 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 <a href="SECURITY.md">Security</a>
 &nbsp; | &nbsp;
 <a href="LICENSING.md">Licensing</a>
+&nbsp; | &nbsp;
+<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </td>
 <td align="right">
 <details>
 <summary><strong>More</strong></summary>
 
-- <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 - <a href="docs/policies/ACCESSIBILITY.md">Accessibility</a>
 - <a href="SUPPORT.md">Support</a>
 - <a href="docs/README.md">Documentation</a>
