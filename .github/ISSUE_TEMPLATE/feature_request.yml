@@ -1,0 +1,48 @@
+name: Feature request
+description: Suggest a focused improvement to Brightdesk Developer Tools.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is for internal Brightdesk engineering tools only.
+        Requests must preserve the ten-product boundary, customer privacy,
+        local-first requirements and existing repository ownership.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should be solved?
+      description: Describe the repeated developer task or gap.
+      placeholder: The problem to address.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Suggested improvement
+      description: Describe the outcome, not just a preferred implementation.
+      placeholder: A focused proposal.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: Who benefits and how?
+      placeholder: Explain the developer or operator benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: boundaries
+    attributes:
+      label: Scope and safety boundaries
+      description: Note privacy, offline, platform, permissions, cost or repository limits.
+      placeholder: Include what this request must not change.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      placeholder: Optional alternatives or workarounds.
+    validations:
+      required: false
