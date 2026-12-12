@@ -188,3 +188,28 @@ All nine PRs remain open/draft and unmerged. Passing application tests confirms 
 ## 11. FAST runtime dependency qualification — 12 December 2026
 
 The 25-file Fluent UI button/checkbox source graph imports `@microsoft/fast-element` as its only external module. Microsoft `microsoft/fast` at commit `cc7d9f5c47f8cd36c9b1cd5fc7058db33f8bb2a6` has `packages/fast-element/package.json` (blob `b873eae50763545d2732c39242524009ad6c5ad2`) declaring version `3.1.4`, MIT licensing and no dependencies/peer dependencies/optional dependencies. The current npm catalogue result surfaced version `3.1.0` and zero dependencies. Because the repository package version and npm listing differ, the published tarball and integrity hash are not yet verified. Do not add a floating range, assume 3.1.4 is published, or change any product package manifest/lockfile until an exact published 3.x tarball can be verified. The To Do integration plan records this gate. This does not change the finding that FAST is needed for the selected component graph, and it is not permission to load from a CDN.
+
+
+## 12. Expanded Fluent UI source closure — 12 December 2026
+
+The nine existing product import branches now contain an identical, hash-pinned 59-file Microsoft Fluent UI Web Components source closure at upstream commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0` (package version `3.2.6`, MIT). It covers the button, checkbox, text input, dialog, dropdown, listbox and option component families plus their shared helpers and styles. Dropdown's dependency graph includes its listbox and option companions, direction/language/idle-callback/unique-ID helpers and the typography partials; it is not represented as a standalone component without those dependencies.
+
+All nine repositories have the same manifest blob `bd7b06cb6cd4438da9a9be2294eaf9cca2ec8b0f` and test blob `24bc006783b56f699418df183db6795c650a546a`. The test recomputes Git blob hashes for all 59 files, checks the exact file set and MIT notice, verifies that relative imports resolve inside the local vendor directory, and enforces that `@microsoft/fast-element` is the sole external import in the selected graph.
+
+Latest exact-head CI evidence after the expanded source closure was committed:
+
+| Product / PR | Latest verification | Status |
+|---|---|---|
+| Pages #286 | `npm ci`, `npm test`, dependency lock check, README and archive validation passed | Passed |
+| Sheets #77 | Lock verification, `npm ci`, MIT licence verification, `npm test`, release preflight and high-severity audit passed | Passed |
+| Decks #74 | Lock verification, `npm ci`, MIT licence verification, `npm test`, release preflight and high-severity audit passed | Passed |
+| Notes #64 | README and desktop workflow queued at last check | Pending |
+| Database #66 | Lock verification, `npm ci`, MIT licence verification, `npm test`, release preflight and high-severity audit passed | Passed |
+| Forms #65 | Lock verification, `npm ci`, MIT licence verification, `npm test`, release preflight and high-severity audit passed | Passed |
+| Lists #42 | App quality, README freshness and installer-validation workflows failed; one annotation each, but the log blobs were unavailable (GitHub returned BlobNotFound) | Failed; root cause not verified |
+| Planner #52 | Rust formatting/lint/tests/native build, application tests requiring native engine, release configuration, high-severity audit and README checks passed | Passed |
+| To Do #47 | Rust formatting/lint/tests/native build, application tests requiring native engine, release configuration, high-severity audit and README checks passed | Passed |
+
+For every green workflow above, actual platform installer build and publishing jobs were skipped; no installer artifact or release is claimed. The 59-file check verifies source provenance and local import paths. It does not yet compile the Fluent UI TypeScript, bundle FAST, connect components to any product renderer, apply Brightdesk-owned theme tokens, or demonstrate a packaged app running with networking disabled. The FAST Element published version and package integrity remain unverified; no FAST dependency has been added to product manifests or lockfiles. Keep these PRs open/draft until the dependency and actual runtime integration gates are satisfied.
+
+All nine PRs remain open/draft and unmerged. Workspace is excluded under the user's explicit instruction; no Workspace repository or Google Gemini code was accessed, changed or used as a source or destination.
