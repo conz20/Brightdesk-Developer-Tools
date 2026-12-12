@@ -87,6 +87,20 @@ The Rust suite covers local sample filtering, a fixture-based Node process invoc
 
 The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. It verifies the committed lockfile, tests and native executable build (`cargo build --release --locked`), then checks that the platform executable exists at `target/release/brightdesk-egui-experiment` (or the `.exe` form on Windows). A workflow result must be checked against the exact pull-request head before claiming the integration passed. The executable stays on the temporary runner; it is not uploaded as an Actions artifact or published as a release.
 
+## Requirements for a future downloadable bundle
+
+A native executable by itself is not a complete user-ready application. The current Rust bridge starts the existing Node.js CLI, so a build that is intended to run without local Rust or a local Node.js installation must include:
+
+- The native EGUI executable compiled for the target operating system and CPU architecture.
+- The approved Node.js 26.14.0 runtime for that operating system.
+- The CLI entry point and its matching `src/` modules and `config/` files, arranged so the existing imports continue to work.
+- A small platform launcher that sets `BRIGHTDESK_DEV_NODE`, `BRIGHTDESK_DEV_ENTRY` and `BRIGHTDESK_DEV_ROOT` to the bundled paths before starting the GUI.
+- Brightdesk licence information and a complete, reviewed third-party notices bundle for the native dependencies, embedded fonts and the bundled Node.js runtime.
+
+GitHub-backed panels continue to depend on the official GitHub CLI (`gh`) being installed and authenticated by the operator. The bundle must not copy, request or package the operator's GitHub credentials. Local diagnostics can still run without GitHub access.
+
+The current workflow only builds and verifies the native executable on its runner. It does **not** yet stage or validate this complete bundle, sign/notarise platform packages, create installers, or publish downloads. Those remain separate tasks after the third-party notice bundle and legal review are completed. macOS notarisation, Windows signing and Linux packaging/dependency checks must be assessed separately before claiming a ready-to-install application.
+
 ## Privacy and platform limits
 
 - No panel runs automatically on application launch.
