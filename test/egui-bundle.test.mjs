@@ -101,10 +101,49 @@ test('bundle generates the Windows launcher and executable names', async t => {
   assert.match(launcher, /brightdesk-egui-experiment\.exe/);
 });
 
+test('macOS bundle is a Finder app with the runtime and CLI in Contents/Resources', async t => {
+  const fixture = await createFixture();
+  t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
+  const outputDir = path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app');
+
+  await createEguiBundle({
+    repositoryRoot: fixture.repositoryRoot,
+    outputDir,
+    appExecutable: fixture.appExecutable,
+    nodeExecutable: process.execPath,
+    platform: 'darwin'
+  });
+
+  const contents = path.join(outputDir, 'Contents');
+  const resources = path.join(contents, 'Resources');
+  assert.equal(
+    await readFile(path.join(contents, 'MacOS', 'BrightdeskDeveloperTools'), 'utf8'),
+    'native app fixture\\n'
+  );
+  assert.equal(
+    await readFile(path.join(resources, 'runtime', 'node'), 'binary').then(bytes => bytes.length),
+    (await readFile(process.execPath)).length
+  );
+  assert.equal(
+    await readFile(path.join(resources, 'bin', 'brightdesk-dev.mjs'), 'utf8'),
+    await readFile(path.join(fixture.repositoryRoot, 'bin', 'brightdesk-dev.mjs'), 'utf8')
+  );
+  const plist = await readFile(path.join(contents, 'Info.plist'), 'utf8');
+  assert.match(plist, /CFBundlePackageType/);
+  assert.match(plist, /APPL/);
+  assert.match(plist, /BrightdeskDeveloperTools/);
+  assert.match(await readFile(path.join(resources, 'DISTRIBUTION_STATUS.txt'), 'utf8'), /NOT FOR DISTRIBUTION/);
+});
+
 test('bundle verifier runs the copied Node runtime and CLI in the bundle root', async t => {
   const fixture = await createFixture();
   t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
-  const outputDir = path.join(fixture.temporaryRoot, 'verified-bundle');
+  const outputDir = process.platform === 'darwin'
+    ? path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app')
+    : path.join(fixture.temporaryRoot, 'verified-bundle');
+  const layoutRoot = process.platform === 'darwin'
+    ? path.join(outputDir, 'Contents', 'Resources')
+    : outputDir;
 
   await createEguiBundle({
     repositoryRoot: fixture.repositoryRoot,
@@ -115,7 +154,7 @@ test('bundle verifier runs the copied Node runtime and CLI in the bundle root', 
   });
 
   const result = await verifyEguiBundle(outputDir, { platform: process.platform });
-  const manifest = JSON.parse(await readFile(path.join(outputDir, 'bundle-manifest.json'), 'utf8'));
+  const manifest = JSON.parse(await readFile(path.join(layoutRoot, 'bundle-manifest.json'), 'utf8'));
   assert.equal(result.ok, true);
   assert.equal(result.nodeVersion, process.version);
   assert.equal(result.cliRoot, outputDir);
@@ -165,7 +204,12 @@ test('bundle refuses an unknown target platform', async t => {
 test('bundle verifier rejects a runtime modified after the manifest was written', async t => {
   const fixture = await createFixture();
   t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
-  const outputDir = path.join(fixture.temporaryRoot, 'tampered-bundle');
+  const outputDir = process.platform === 'darwin'
+    ? path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app')
+    : path.join(fixture.temporaryRoot, 'tampered-bundle');
+  const layoutRoot = process.platform === 'darwin'
+    ? path.join(outputDir, 'Contents', 'Resources')
+    : outputDir;
 
   await createEguiBundle({
     repositoryRoot: fixture.repositoryRoot,
@@ -174,7 +218,7 @@ test('bundle verifier rejects a runtime modified after the manifest was written'
     nodeExecutable: process.execPath,
     platform: process.platform
   });
-  await writeFile(path.join(outputDir, 'runtime', process.platform === 'win32' ? 'node.exe' : 'node'), 'modified runtime');
+  await writeFile(path.join(layoutRoot, 'runtime', process.platform === 'win32' ? 'node.exe' : 'node'), 'modified runtime');
 
   await assert.rejects(
     verifyEguiBundle(outputDir, { platform: process.platform }),
