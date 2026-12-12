@@ -16,7 +16,6 @@ Local developer diagnostics and utilities for Brightdesk repositories.
     <td width="10%" align="right" valign="middle">
       <details>
         <summary><strong>More</strong></summary>
-        <summary><strong>More</strong></summary>
 
         <p><strong>Search this README</strong></p>
         <p>For a quick search, use <kbd>⌘</kbd>+<kbd>F</kbd> on Mac or <kbd>Ctrl</kbd>+<kbd>F</kbd> on Windows/Linux, then type a word or phrase. This searches the text of this README only.</p>
@@ -78,6 +77,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
           <li><a href="SUPPORT.md">Support guide</a></li>
           <li><a href="AGENTS.md">Repository instructions</a></li>
         </ul>
+      
       
       </details>
     </td>
