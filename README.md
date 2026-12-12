@@ -2,28 +2,59 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-## Open a repository page
-
-Choose a destination below. These links open separate pages or focused areas of this repository.
+## Repository pages
 
 | | | |
 | --- | --- | --- |
-| [📘 **Overview / README**](README.md) | [📚 **Documentation home**](docs/README.md) | [⌨️ **Command reference**](docs/COMMAND_REFERENCE.md) |
-| [🤝 **Contributing guide**](CONTRIBUTING.md) | [🧭 **Support and help**](SUPPORT.md) | [🛡️ **Security policy**](SECURITY.md) |
-| [⚖️ **Licence notice**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) | [📝 **Issue and PR templates**](.github/ISSUE_TEMPLATE/) |
+| [📘 **README**](README.md) | [📚 **Documentation**](docs/README.md) | [🤝 **Contributing**](CONTRIBUTING.md) |
+| [🛡️ **Security**](SECURITY.md) | [⚖️ **Licensing**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) |
 | [🐞 **Report a bug**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [✨ **Suggest an improvement**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) | [🔀 **Open pull requests**](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
 
-### More technical destinations
+<details>
+<summary><strong>More</strong> — support, commands, templates, guides and project resources</summary>
 
-| Area | Open |
-| --- | --- |
-| Portfolio and repository inventory | [Allowlist](config/repository-allowlist.json) · [Portfolio audit](tools/portfolio_audit.py) · [Language inventory](tools/language_inventory.py) |
-| Toolchain and packages | [Toolchain standards](config/toolchain-standards.json) · [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) · [Package audit](docs/PACKAGE_AUDIT.md) |
-| Pull requests and issue triage | [PR review dashboard](src/pull-request-dashboard.mjs) · [Issue triage guide](docs/ISSUE_TRIAGE.md) |
-| Native UI experiment | [egui guide](experiments/egui/README.md) · [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) · [Research evaluation](docs/research/EGUI_EVALUATION.md) |
-| Source, tests and automation | [Source modules](src/) · [Regression tests](test/) · [GitHub Actions](.github/workflows/) |
+### Help and contribution resources
 
-> GitHub controls the repository's top-level tabs (such as Code, Issues, Pull requests, Actions and Security). The links above provide additional destinations inside the repository; README content cannot create new GitHub top-level tabs.
+- [Support and help](SUPPORT.md)
+- [Command reference](docs/COMMAND_REFERENCE.md)
+- [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+- [Issue templates](.github/ISSUE_TEMPLATE/)
+- [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml)
+- [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml)
+- [Repository instructions](AGENTS.md)
+
+### Technical guides and research
+
+- [Portfolio package audit](docs/PACKAGE_AUDIT.md)
+- [Live toolchain audit](docs/TOOLCHAIN_AUDIT.md)
+- [Read-only issue triage](docs/ISSUE_TRIAGE.md)
+- [Language strategy](docs/language-strategy.md)
+- [egui evaluation](docs/research/EGUI_EVALUATION.md)
+- [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md)
+- [egui local experiment](experiments/egui/README.md)
+
+### Code and project areas
+
+- [Repository allowlist](config/repository-allowlist.json)
+- [Approved toolchain standards](config/toolchain-standards.json)
+- [CLI entry point](bin/brightdesk-dev.mjs)
+- [Implementation source](src/)
+- [Regression tests](test/)
+- [Audit and inventory tools](tools/)
+- [GitHub Actions workflows](.github/workflows/)
+- [Research documents](docs/research/)
+
+### GitHub project pages
+
+- [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
+- [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+- [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
+- [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
+- [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
+
+</details>
+
+> GitHub controls its own top-level tabs (such as Code, Issues, Pull requests, Actions and Security). The links above add clear destinations inside the repository; README content cannot create or rename GitHub's top-level tabs.
 
 ## Repository purpose and scope
 
