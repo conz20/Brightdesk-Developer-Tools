@@ -8,4 +8,4 @@ See also:
 
 - [egui accessibility research](docs/research/EGUI_ACCESSIBILITY.md)
 - [Accessibility policy and verification status](docs/policies/ACCESSIBILITY.md)
-- [More repository resources in the README](README.md#more)
+- [More repository resources](MORE.md)
