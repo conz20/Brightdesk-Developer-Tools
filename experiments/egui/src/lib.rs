@@ -83,6 +83,24 @@ pub fn show_accessibility_controls(ui: &mut egui::Ui, state: &mut AccessibilityD
         )
         .labelled_by(filter_label.id);
 
+        let matching_repositories =
+            filter_sample_repositories(&SAMPLE_REPOSITORIES, &state.filter);
+        ui.add_space(6.0);
+        ui.label(format!(
+            "{} sample repositories",
+            matching_repositories.len()
+        ));
+        if matching_repositories.is_empty() {
+            ui.label("No sample repositories match.");
+        } else {
+            for repository in matching_repositories {
+                ui.group(|ui| {
+                    ui.label(repository.name);
+                    ui.label(repository.description);
+                });
+            }
+        }
+
         ui.checkbox(&mut state.show_optional_controls, "Show optional controls");
 
         if state.show_optional_controls {
