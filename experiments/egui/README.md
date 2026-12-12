@@ -61,9 +61,9 @@ Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narra
 - Rust toolchain: 1.100.1, pinned in rust-toolchain.toml.
 - GUI dependency: eframe 0.38.0.
 - Accessibility test dependency: egui_kittest 0.38.0, development-only.
-- The egui workflow checks formatting, tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners.
+- The egui workflow checks formatting, tests, native compilation and a release-mode executable build on GitHub-hosted Ubuntu, Windows and macOS runners. It verifies the binary exists but does not upload it.
 - `Cargo.lock` is committed and generated with Cargo 1.100.1. CI validates the committed dependency resolution with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`; ordinary CI does not regenerate the lockfile.
-- The current PR #32 head passed the native egui workflow on all three GitHub-hosted operating systems in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). The Developer Tools quality and portfolio-audit jobs also passed on the current PR head in [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786).
+- The current PR #32 code/test checkpoint passed the native egui workflow on all three GitHub-hosted operating systems in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). The Developer Tools quality and portfolio-audit jobs also passed in [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786). The later release-executable build step has not yet run.
 - The locked dependency and bundled-font licence inventory is recorded in [the EGUI licence review](../../docs/research/EGUI_LICENSE_REVIEW.md). It is a technical inventory, not distribution approval; third-party notices and legal review remain required before any binary distribution.
 - Native OS build prerequisites vary. Consult the upstream egui README and eframe documentation before installing platform libraries.
 
