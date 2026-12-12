@@ -62,7 +62,7 @@ The dedicated screen-reader record separately tracks Windows NVDA, Windows Narra
 For each operating system, record:
 
 - OS name and exact version.
-- Tested private repository commit SHA.
+- Tested repository commit SHA.
 - Node.js and Rust versions.
 - Whether the normal and `--release` launch paths were tested.
 - PASS/FAIL for every checklist item above.
