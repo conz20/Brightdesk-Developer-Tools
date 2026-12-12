@@ -6,7 +6,7 @@ This page is the separate home for supporting documentation and repository resou
 
 ## Accessibility
 
-- [Accessibility overview](ACCESSIBILITY.md) — short introduction and links to the detailed policy.
+- [Accessibility overview](docs/accessibility/ACCESSIBILITY.md) — short introduction and links to the detailed policy.
 - [Accessibility policy and verification status](docs/policies/ACCESSIBILITY.md) — expectations, current evidence, known limitations and manual testing still required.
 - [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated tests and screen-reader acceptance.
 - [egui experiment](experiments/egui/README.md) — current local-only prototype scope and limitations.
