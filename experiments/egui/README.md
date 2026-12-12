@@ -14,7 +14,7 @@ For an optimised build:
 
     node bin/brightdesk-dev.mjs gui --release
 
-The launcher uses the Rust toolchain pinned in this folder and starts the native app. It passes the running Node.js executable, CLI entry point and repository root to the application, so the GUI and terminal use the same Developer Tools implementation.
+The development launcher uses the Rust toolchain pinned in this folder and starts the native app. It passes the running Node.js executable, CLI entry point and repository root to the application, so the GUI and terminal use the same Developer Tools implementation. A packaged native executable can also locate the adjacent bundled Node runtime and CLI automatically, including a macOS `Contents/Resources` layout; the environment variables remain available as explicit overrides.
 
 **Local prerequisite:** this launcher builds the native executable with Cargo on the computer that opens the window. It requires Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and the platform's native build prerequisites. GitHub Actions checks the code on hosted runners but does not currently publish a prebuilt desktop app. A computer without Cargo cannot launch the GUI yet. Prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
 
@@ -61,7 +61,7 @@ Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narra
 - Rust toolchain: 1.100.1, pinned in rust-toolchain.toml.
 - GUI dependency: eframe 0.38.0.
 - Accessibility test dependency: egui_kittest 0.38.0, development-only.
-- The egui workflow checks formatting, tests, native compilation and a release-mode executable build on GitHub-hosted Ubuntu, Windows and macOS runners. It then stages a temporary bundle with the native app, Node.js 26.14.0 and the existing CLI/source/configuration, and smoke-tests the bundled Node plus `brightdesk-dev doctor --json`. The bundle remains in `RUNNER_TEMP` and is not uploaded.
+- The egui workflow checks formatting, tests, native compilation and a release-mode executable build on GitHub-hosted Ubuntu, Windows and macOS runners. It then stages a temporary bundle with the native app, Node.js 26.14.0 and the existing CLI/source/configuration, and smoke-tests the bundled Node plus `brightdesk-dev doctor --json`. It records target architecture and SHA-256 hashes in `bundle-manifest.json`. The bundle remains in `RUNNER_TEMP` and is not uploaded.
 - The CI release executable is `target/release/brightdesk-egui-experiment` on macOS/Linux and `target/release/brightdesk-egui-experiment.exe` on Windows. CI checks that file exists; it remains on the temporary runner and is not a download.
 - `Cargo.lock` is committed and generated with Cargo 1.100.1. CI validates the committed dependency resolution with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`; ordinary CI does not regenerate the lockfile.
 - The earlier PR #32 code/test checkpoint passed the native egui workflow on all three GitHub-hosted operating systems in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). The Developer Tools quality and portfolio-audit jobs also passed in [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786). The later release-executable and runtime-bundle checks are tracked by the current PR workflow.
