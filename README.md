@@ -3,14 +3,17 @@
 Local developer diagnostics and utilities for Brightdesk repositories.
 
 
-<table>
+<table width="100%">
   <tr>
-    <td><a href="README.md">README</a></td>
-    <td><a href="CODE_OF_CONDUCT.md">Code of Conduct</a></td>
-    <td><a href="CONTRIBUTING.md">Contributing</a></td>
-    <td><a href="LICENSE">MIT License</a></td>
-    <td><a href="SECURITY.md">Security</a></td>
-    <td>
+    <td width="90%" align="left" valign="middle">
+      <a href="README.md">README</a> ·
+      <a href="CODE_OF_CONDUCT.md">Code of Conduct</a> ·
+      <a href="CONTRIBUTING.md">Contributing</a> ·
+      <a href="LICENSING.md">Licensing</a> ·
+      <a href="LICENSE">MIT License</a> ·
+      <a href="SECURITY.md">Security</a>
+    </td>
+    <td width="10%" align="right" valign="middle">
       <details>
         <summary><strong>More</strong></summary>
 
@@ -74,6 +77,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
           <li><a href="SUPPORT.md">Support guide</a></li>
           <li><a href="AGENTS.md">Repository instructions</a></li>
         </ul>
+      
       </details>
     </td>
   </tr>
