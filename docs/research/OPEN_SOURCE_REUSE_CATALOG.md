@@ -113,6 +113,10 @@ Therefore:
 
 This is a source-evaluation priority, not a claim that any listed code is already integrated.
 
+## Supporting Brightdesk infrastructure
+
+The ten product source map is only part of the portfolio scope. The shared support repositories also have their own research and release-integration requirements. See [Supporting repository research and integration map](SUPPORTING_REPOSITORY_INTEGRATION_MAP.md) for the documented roles, current implementation evidence and consumer/release gates of Brightdesk-Design-System, Type-Preview, Release-Tools, Printing, Resource-Delivery, Fonts, Developer-Tools, Voice, Assets, Common-Libs, Extensions, Common-Actions, Engine and Localization. These remain engineering infrastructure, not extra customer products.
+
 ## Review status
 
 This is an initial source inventory, not a legal opinion, full dependency audit or blanket approval to redistribute every file in these repositories. Re-fetch upstream commits and inspect all selected code and dependencies immediately before import.
