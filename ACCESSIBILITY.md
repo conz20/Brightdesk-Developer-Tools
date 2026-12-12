@@ -1,26 +1,10 @@
 # More
 
-> **GitHub tab label:** GitHub automatically labels this special document tab **Accessibility**. Its content is the **More** resource index. GitHub does not allow that fixed tab label to be renamed to “More”.
-
-# More — Brightdesk Developer Tools
-
-<p align="right">
-<a href="README.md"><kbd>Back to README</kbd></a>
-&nbsp; | &nbsp;
-<a href="CONTRIBUTING.md"><kbd>Contributing</kbd></a>
-&nbsp; | &nbsp;
-<a href="CODE_OF_CONDUCT.md"><kbd>Code of Conduct</kbd></a>
-&nbsp; | &nbsp;
-<a href="SECURITY.md"><kbd>Security</kbd></a>
-&nbsp; | &nbsp;
-<a href="LICENSING.md"><kbd>Licensing</kbd></a>
-</p>
+> GitHub displays this special document tab as **Accessibility**. The page itself is titled **More** and contains the complete resource index. GitHub does not allow the built-in tab label to be renamed to “More”.
 
 > **Brightdesk proprietary:** all rights reserved. See [LICENSE](LICENSE) for the complete notice.
 
-This page contains the additional repository guides, policies, audits, source files, tests, workflows, project pages and official references. Use the section buttons to jump to a group, or select an individual **OPEN** link.
-
-Choose a section below. All individual resource names in each section are also clickable.
+Use the category buttons to jump to a group, or select an individual **OPEN** link.
 
 | | |
 | --- | --- |
@@ -147,4 +131,3 @@ These links point to the upstream documentation for the technologies used by thi
 This repository provides an accessibility statement for its developer tools and isolated egui experiment. The current expectations, implementation evidence, known limitations and reporting process are documented in the [full accessibility statement](docs/policies/ACCESSIBILITY.md).
 
 The documented manual checks are Windows NVDA/Narrator, macOS VoiceOver and Linux Orca. Those platform checks remain outstanding; automated widget tests do not establish complete screen-reader support.
-
