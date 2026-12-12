@@ -111,10 +111,10 @@ test('bundle verifier runs the copied Node runtime and CLI in the bundle root', 
     outputDir,
     appExecutable: fixture.appExecutable,
     nodeExecutable: process.execPath,
-    platform: 'linux'
+    platform: process.platform
   });
 
-  const result = await verifyEguiBundle(outputDir, { platform: 'linux' });
+  const result = await verifyEguiBundle(outputDir, { platform: process.platform });
   assert.equal(result.ok, true);
   assert.equal(result.nodeVersion, process.version);
   assert.equal(result.cliRoot, outputDir);
