@@ -81,10 +81,11 @@ Run Rust formatting and tests:
     cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
     cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml --locked
     cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
+    cargo +1.100.1 build --release --manifest-path experiments/egui/Cargo.toml --locked
 
 The Rust suite covers local sample filtering, a fixture-based Node process invocation with fixed CLI arguments and the repository working directory, and a real `brightdesk-dev doctor --json` invocation through the Rust bridge. The real doctor test runs locally against this checkout and does not contact GitHub or inspect customer projects. The GitHub-hosted EGUI workflow installs Node.js 26.14.0 before running these tests on Ubuntu, Windows and macOS.
 
-The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. It verifies the committed lockfile, tests and native executable build (`cargo build --release --locked`), then checks that the platform executable exists. A workflow result must be checked against the exact pull-request head before claiming the integration passed. The executable stays on the temporary runner; it is not uploaded as an Actions artifact or published as a release.
+The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. It verifies the committed lockfile, tests and native executable build (`cargo build --release --locked`), then checks that the platform executable exists at `target/release/brightdesk-egui-experiment` (or the `.exe` form on Windows). A workflow result must be checked against the exact pull-request head before claiming the integration passed. The executable stays on the temporary runner; it is not uploaded as an Actions artifact or published as a release.
 
 ## Privacy and platform limits
 
