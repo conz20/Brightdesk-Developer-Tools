@@ -33,12 +33,12 @@ This note records the latest evidence for two existing source-import pull reques
 
 ## Sheets — GridCraft
 
-- Existing source import: [Brightdesk-Sheets PR #79](https://github.com/conz20/Brightdesk-Sheets/pull/79), branch \`integration/gridcraft-source-import-2026-12-12\`.
-- Upstream: [Storytold GridCraft](https://github.com/storytold/gridcraft), commit \`a13d6261ae6585032c7150415f3609950eda4cc7\`, version \`0.20.0\`.
-- The PR preserves 964 upstream text files under \`vendor/gridcraft/\`, plus Brightdesk provenance and import notes, with original MIT/Apache-2.0 licence texts and NOTICE.
+- Existing source import: [Brightdesk-Sheets PR #79](https://github.com/conz20/Brightdesk-Sheets/pull/79), branch `integration/gridcraft-source-import-2026-12-12`.
+- Upstream: [Storytold GridCraft](https://github.com/storytold/gridcraft), commit `a13d6261ae6585032c7150415f3609950eda4cc7`, version `0.20.0`.
+- The PR preserves 964 upstream text files under `vendor/gridcraft/`, plus Brightdesk provenance and import notes, with original MIT/Apache-2.0 licence texts and NOTICE.
 - Added [the Brightdesk integration plan](https://github.com/conz20/Brightdesk-Sheets/blob/integration/gridcraft-source-import-2026-12-12/docs/GRIDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md) and linked it from the product README and import notes.
-- Manifest review identifies a seven-crate calculation/model pilot: \`core\`, \`formula\`, \`functions\`, \`numfmt\`, \`math\`, \`model\`, \`calc\`. It keeps the upstream native UI, apps, MCP/automation/control, updater, sandbox and packaging out of Brightdesk runtime adoption.
-- The broader GridCraft \`engine\` and \`xlsx\` crates pull multiple external \`craft-libs\` Git dependencies. The workspace also pins Storytold egui/winit forks. Those revisions require their own source, licence, security and dependency review before use.
+- Manifest review identifies a seven-crate calculation/model pilot: `core`, `formula`, `functions`, `numfmt`, `math`, `model`, `calc`. It keeps the upstream native UI, apps, MCP/automation/control, updater, sandbox and packaging out of Brightdesk runtime adoption.
+- The broader GridCraft `engine` and `xlsx` crates pull multiple external `craft-libs` Git dependencies. The workspace also pins Storytold egui/winit forks. Those revisions require their own source, licence, security and dependency review before use.
 - No GridCraft crate has been added to Brightdesk's production dependency graph. No compile/test success for the imported code is claimed. The source import and integration plan remain draft.
 
 ## Current status and boundaries
