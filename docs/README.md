@@ -12,7 +12,7 @@ implementation area you need.
 | Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
 | Security reporting and safe handling | [Security policy](../SECURITY.md) |
 | Support and common questions | [Support guide](../SUPPORT.md) |
-| Copyright and usage permissions | [Brightdesk licence notice](../LICENSE) |
+| MIT licence and usage permissions | [MIT License](../LICENSE) |
 | Collaboration expectations | [Code of Conduct](../CODE_OF_CONDUCT.md) |
 
 ## Developer tools

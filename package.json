@@ -16,5 +16,5 @@
     "doctor": "node bin/brightdesk-dev.mjs doctor",
     "test": "node --test"
   },
-  "license": "UNLICENSED"
+  "license": "MIT"
 }

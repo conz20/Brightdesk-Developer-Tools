@@ -5,35 +5,74 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 
 <table>
   <tr>
-    <td width="92%" valign="middle">
-      <p align="center">
-        <a href="#start-here">Start here</a> ·
-        <a href="#documentation">Documentation</a> ·
-        <a href="#repository-purpose-and-scope">Repository purpose</a> ·
-        <a href="#supported-platforms">Platforms</a> ·
-        <a href="#toolchain-alignment">Toolchain</a> ·
-        <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
-        <a href="#commands">Commands</a> ·
-        <a href="#pull-request-review-dashboard">PR review</a> ·
-        <a href="#read-only-github-issue-triage">Issue triage</a> ·
-        <a href="#egui-evaluation">egui</a> ·
-        <a href="#install-and-verify">Install</a> ·
-        <a href="#command-guide">Command guide</a> ·
-        <a href="#package-audit">Package audit</a> ·
-        <a href="#toolchain-audit">Toolchain audit</a> ·
-        <a href="#policies-and-project-boundaries">Policies</a>
-      </p>
-    </td>
-    <td width="8%" align="right" valign="middle">
+    <td><a href="README.md">README</a></td>
+    <td><a href="CODE_OF_CONDUCT.md">Code of Conduct</a></td>
+    <td><a href="CONTRIBUTING.md">Contributing</a></td>
+    <td><a href="LICENSE">MIT License</a></td>
+    <td><a href="SECURITY.md">Security</a></td>
+    <td>
       <details>
         <summary><strong>More</strong></summary>
+
+        <p><strong>Search this README</strong></p>
+        <p>For a quick search, use <kbd>⌘</kbd>+<kbd>F</kbd> on Mac or <kbd>Ctrl</kbd>+<kbd>F</kbd> on Windows/Linux, then type a word or phrase. This searches the text of this README only.</p>
+        <p><a href="https://github.com/conz20/Brightdesk-Developer-Tools/search?q=path%3AREADME.md&amp;type=code">Open README-only GitHub search</a> to search for a term in README.md without searching the other repository files.</p>
+
+        <p><strong>README sections</strong></p>
         <ul>
-          <li><a href="README.md"><strong>README</strong></a></li>
-          <li><a href="CODE_OF_CONDUCT.md">Code of conduct</a></li>
-          <li><a href="CONTRIBUTING.md">Contributing</a></li>
-          <li><a href="LICENSE">License</a></li>
-          <li><a href="SECURITY.md">Security</a></li>
-          <li><a href="ACCESSIBILITY.md">Accessibility</a></li>
+          <li><a href="#start-here">Start here</a></li>
+          <li><a href="#documentation">Documentation</a></li>
+          <li><a href="#repository-purpose-and-scope">Repository purpose and scope</a></li>
+          <li><a href="#supported-platforms">Supported platforms</a></li>
+          <li><a href="#contribution-and-completion-standard">Contribution and completion standard</a></li>
+          <li><a href="#approved-toolchain-alignment-7-december-2026">Approved toolchain alignment</a></li>
+          <li><a href="#portfolio-inventory-tools">Portfolio inventory tools</a></li>
+          <li><a href="#implemented-foundation">Implemented foundation</a></li>
+          <li><a href="#current-repository-portfolio">Current repository portfolio</a></li>
+          <li><a href="#commands">Commands</a></li>
+          <li><a href="#pull-request-review-dashboard">Pull-request review dashboard</a></li>
+          <li><a href="#safety-and-limits">Safety and limits</a></li>
+          <li><a href="#next-acceptance-gates">Next acceptance gates</a></li>
+          <li><a href="#read-only-github-issue-triage">Read-only GitHub issue triage</a></li>
+          <li><a href="#egui-evaluation">egui evaluation</a></li>
+          <li><a href="#install-and-verify">Install and verify</a></li>
+          <li><a href="#command-guide">Command guide</a></li>
+          <li><a href="#package-audit">Package audit</a></li>
+          <li><a href="#toolchain-audit">Toolchain audit</a></li>
+          <li><a href="#language-strategy">Language strategy</a></li>
+          <li><a href="#egui-experiment-and-accessibility">egui experiment and accessibility</a></li>
+          <li><a href="#accessibility-statement">Accessibility statement</a></li>
+          <li><a href="#policies-and-project-boundaries">Policies and project boundaries</a></li>
+          <li><a href="#readme-maintenance">README maintenance</a></li>
+        </ul>
+
+        <p><strong>Audit history and latest status</strong></p>
+        <ul>
+          <li><a href="#portfolio-and-allowlist-refresh-2-december-2026">Portfolio and allowlist refresh</a></li>
+          <li><a href="#historical-exact-head-verification-14-november-2026">Historical exact-head verification</a></li>
+          <li><a href="#live-portfolio-audit-checkpoint-7-december-2026">Live portfolio audit checkpoint</a></li>
+          <li><a href="#superseding-exact-head-cross-platform-result-7-december-2026">Superseding exact-head cross-platform result</a></li>
+          <li><a href="#final-exact-head-validation-and-portfolio-result-7-december-2026">Final exact-head validation and portfolio result</a></li>
+          <li><a href="#latest-live-audit-8-december-2026">Latest live audit</a></li>
+          <li><a href="#latest-synced-pr-19-audit-and-validation-8-december-2026">Latest synced PR #19 audit and validation</a></li>
+          <li><a href="#latest-repository-checkpoint-12-december-2026">Latest repository checkpoint</a></li>
+        </ul>
+
+        <p><strong>Other guides and reference pages</strong></p>
+        <ul>
+          <li><a href="ACCESSIBILITY.md">Accessibility page</a></li>
+          <li><a href="docs/README.md">Documentation home</a></li>
+          <li><a href="docs/COMMAND_REFERENCE.md">Full command reference</a></li>
+          <li><a href="docs/ISSUE_TRIAGE.md">Issue triage guide</a></li>
+          <li><a href="docs/PACKAGE_AUDIT.md">Package audit guide</a></li>
+          <li><a href="docs/TOOLCHAIN_AUDIT.md">Toolchain audit guide</a></li>
+          <li><a href="docs/language-strategy.md">Language strategy guide</a></li>
+          <li><a href="experiments/egui/README.md">egui experiment guide</a></li>
+          <li><a href="docs/research/EGUI_EVALUATION.md">egui evaluation</a></li>
+          <li><a href="docs/research/EGUI_ACCESSIBILITY.md">egui accessibility guide</a></li>
+          <li><a href="docs/policies/ACCESSIBILITY.md">Full accessibility policy</a></li>
+          <li><a href="SUPPORT.md">Support guide</a></li>
+          <li><a href="AGENTS.md">Repository instructions</a></li>
         </ul>
       </details>
     </td>
@@ -64,15 +103,9 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries |
 | [egui experiment](experiments/egui/README.md) | Prototype scope, local run steps, privacy and release status |
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
-| [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
-| [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
-| [Accessibility statement](docs/policies/ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
-| [Code of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour and reporting a concern |
-| [Licensing guide](LICENSING.md) | Plain-English summary of Brightdesk's proprietary terms and third-party licence boundaries |
-| [Licence notice](LICENSE) | Brightdesk ownership, rights and permitted third-party licence exceptions |
 
-> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
+> **Licensing:** Brightdesk Developer Tools is released under the [MIT License](LICENSE). The MIT terms apply to original repository materials; separately identified third-party components remain subject to their own licence notices.
 
 ## Repository purpose and scope
 
@@ -524,21 +557,8 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 
 - [Contributing guide](CONTRIBUTING.md): feature branches, local checks, scope and pull-request checklist.
 - [Support guide](SUPPORT.md): where to find help and how to report a non-sensitive problem.
-- [Security policy](SECURITY.md): private vulnerability reporting and safe handling of sensitive information.
-- [Code of Conduct](CODE_OF_CONDUCT.md): expected behaviour and how to report a concern.
-- [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
 
-
-
-## More
-
-- [**README**](README.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
-- [Contributing](CONTRIBUTING.md)
-- [License](LICENSE)
-- [Security](SECURITY.md)
-- [Accessibility](docs/policies/ACCESSIBILITY.md)
 
 
 ## README maintenance
@@ -550,4 +570,4 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - Keep the internal egui experiment clearly separate from Brightdesk's ten customer products, the Suite and production runtime. Do not imply customer packaging, full platform support or screen-reader acceptance without recorded evidence.
 - Keep all reference links within this repository or to official upstream project documentation. Avoid adding unrelated services or new runtime dependencies just to expand the README.
 
-**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** Brightdesk proprietary / all rights reserved.
+**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** MIT (Copyright © 2026 Brightdesk).
