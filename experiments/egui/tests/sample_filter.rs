@@ -1,4 +1,4 @@
-use brightdesk_egui_experiment::{filter_sample_repositories, SAMPLE_REPOSITORIES};
+use brightdesk_egui_experiment::{SAMPLE_REPOSITORIES, filter_sample_repositories};
 
 #[test]
 fn empty_search_returns_every_sample_repository() {
