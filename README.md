@@ -520,7 +520,7 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - [Contributing](CONTRIBUTING.md)
 - [License](LICENSE)
 - [Security](SECURITY.md)
-- [Accessibility](ACCESSIBILITY.md)
+- [Accessibility](docs/policies/ACCESSIBILITY.md)
 
 
 ## README maintenance
