@@ -78,16 +78,10 @@ pub fn show_accessibility_controls(ui: &mut egui::Ui, state: &mut AccessibilityD
         )
         .labelled_by(filter_label.id);
 
-        ui.checkbox(
-            &mut state.show_optional_controls,
-            "Show optional controls",
-        );
+        ui.checkbox(&mut state.show_optional_controls, "Show optional controls");
 
         if state.show_optional_controls {
-            ui.add(
-                egui::Slider::new(&mut state.progress, 0.0..=1.0)
-                    .text("Illustrative progress"),
-            );
+            ui.add(egui::Slider::new(&mut state.progress, 0.0..=1.0).text("Illustrative progress"));
             ui.add(
                 egui::ProgressBar::new(state.progress)
                     .show_percentage()

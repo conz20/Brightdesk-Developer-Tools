@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use brightdesk_egui_experiment::{
-    filter_sample_repositories, show_accessibility_controls, AccessibilityDemoState,
-    SAMPLE_REPOSITORIES,
+    AccessibilityDemoState, SAMPLE_REPOSITORIES, filter_sample_repositories,
+    show_accessibility_controls,
 };
 use eframe::egui::{self, Color32, RichText};
 
@@ -81,16 +81,13 @@ impl eframe::App for ExperimentApp {
             );
             ui.separator();
             ui.label(RichText::new("Developer Tools").strong());
-            ui.with_layout(
-                egui::Layout::right_to_left(egui::Align::Center),
-                |ui| {
-                    ui.label(
-                        RichText::new("LOCAL PROOF OF CONCEPT · SAMPLE DATA")
-                            .small()
-                            .color(Color32::from_rgb(255, 204, 120)),
-                    );
-                },
-            );
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(
+                    RichText::new("LOCAL PROOF OF CONCEPT · SAMPLE DATA")
+                        .small()
+                        .color(Color32::from_rgb(255, 204, 120)),
+                );
+            });
         });
 
         ui.separator();
@@ -182,8 +179,7 @@ impl ExperimentApp {
         )
         .labelled_by(filter_label.id);
 
-        let results =
-            filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.accessibility.filter);
+        let results = filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.accessibility.filter);
 
         ui.add_space(8.0);
         ui.label(format!("{} example row(s)", results.len()));

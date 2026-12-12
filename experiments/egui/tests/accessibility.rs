@@ -1,5 +1,6 @@
-use brightdesk_egui_experiment::{show_accessibility_controls, AccessibilityDemoState};
-use egui_kittest::{kittest::Queryable, Harness};
+use brightdesk_egui_experiment::{AccessibilityDemoState, show_accessibility_controls};
+use eframe::egui::Role;
+use egui_kittest::{Harness, kittest::Queryable};
 
 #[test]
 fn all_interactive_controls_have_accessible_names() {
@@ -12,18 +13,54 @@ fn all_interactive_controls_have_accessible_names() {
 }
 
 #[test]
-fn visible_field_label_can_find_the_text_editor() {
+fn text_field_is_exposed_as_a_named_text_input() {
     let harness = Harness::new_ui_state(
         show_accessibility_controls,
         AccessibilityDemoState::default(),
     );
 
-    // The text editor uses Response::labelled_by to link it to this label.
-    let _filter = harness.get_by_label("Filter sample repositories");
-    let _slider = harness.get_by_label("Illustrative progress");
-    let _progress = harness.get_by_label("Sample value, not a build status");
-    let _checkbox = harness.get_by_label("Show optional controls");
-    let _reset = harness.get_by_label("Reset demonstration controls");
+    let _filter = harness.get_by_role_and_label(Role::TextInput, "Filter sample repositories");
+}
+
+#[test]
+fn slider_is_exposed_with_its_accessible_name() {
+    let harness = Harness::new_ui_state(
+        show_accessibility_controls,
+        AccessibilityDemoState::default(),
+    );
+
+    let _slider = harness.get_by_role_and_label(Role::Slider, "Illustrative progress");
+}
+
+#[test]
+fn progress_indicator_is_exposed_with_its_accessible_name() {
+    let harness = Harness::new_ui_state(
+        show_accessibility_controls,
+        AccessibilityDemoState::default(),
+    );
+
+    let _progress =
+        harness.get_by_role_and_label(Role::ProgressIndicator, "Sample value, not a build status");
+}
+
+#[test]
+fn checkbox_is_exposed_with_its_accessible_name() {
+    let harness = Harness::new_ui_state(
+        show_accessibility_controls,
+        AccessibilityDemoState::default(),
+    );
+
+    let _checkbox = harness.get_by_role_and_label(Role::CheckBox, "Show optional controls");
+}
+
+#[test]
+fn reset_button_is_exposed_with_its_accessible_name() {
+    let harness = Harness::new_ui_state(
+        show_accessibility_controls,
+        AccessibilityDemoState::default(),
+    );
+
+    let _reset = harness.get_by_role_and_label(Role::Button, "Reset demonstration controls");
 }
 
 #[test]
@@ -35,7 +72,9 @@ fn checkbox_can_be_found_and_toggled_by_its_accessible_name() {
 
     assert!(harness.state().show_optional_controls);
 
-    harness.get_by_label("Show optional controls").click();
+    harness
+        .get_by_role_and_label(Role::CheckBox, "Show optional controls")
+        .click();
     harness.run();
 
     assert!(!harness.state().show_optional_controls);
@@ -50,7 +89,9 @@ fn reset_button_restores_the_accessible_panel_state() {
 
     let mut harness = Harness::new_ui_state(show_accessibility_controls, initial);
 
-    harness.get_by_label("Reset demonstration controls").click();
+    harness
+        .get_by_role_and_label(Role::Button, "Reset demonstration controls")
+        .click();
     harness.run();
 
     assert_eq!(harness.state(), &AccessibilityDemoState::default());
