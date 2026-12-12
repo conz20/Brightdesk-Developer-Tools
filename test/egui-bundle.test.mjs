@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -66,7 +66,7 @@ test('bundle includes native app, Node runtime, CLI source and a working launche
   assert.equal(await readFile(path.join(outputDir, 'app', 'brightdesk-egui-experiment'), 'utf8'), 'native app fixture\n');
   assert.equal(await readFile(path.join(outputDir, 'src', 'fixture.mjs'), 'utf8'), 'export const fixture = true;\n');
   assert.equal(await readFile(path.join(outputDir, 'config', 'repository-allowlist.json'), 'utf8'), '{"repositories":[]}\n');
-  assert.equal(await readFile(path.join(outputDir, 'runtime', 'node'), 'binary'), await readFile(process.execPath));
+  assert.deepEqual(await readFile(path.join(outputDir, 'runtime', 'node')), await readFile(process.execPath));
   const launcher = await readFile(path.join(outputDir, 'launch-brightdesk-dev.sh'), 'utf8');
   assert.match(launcher, /BRIGHTDESK_DEV_NODE/);
   assert.match(launcher, /BRIGHTDESK_DEV_ENTRY/);
@@ -90,7 +90,7 @@ test('bundle generates the Windows launcher and executable names', async t => {
     platform: 'win32'
   });
 
-  assert.equal(await readFile(path.join(outputDir, 'runtime', 'node.exe'), 'binary'), await readFile(process.execPath));
+  assert.deepEqual(await readFile(path.join(outputDir, 'runtime', 'node.exe')), await readFile(process.execPath));
   assert.equal(await readFile(path.join(outputDir, 'app', 'brightdesk-egui-experiment.exe'), 'utf8'), 'native app fixture\n');
   const launcher = await readFile(path.join(outputDir, 'launch-brightdesk-dev.cmd'), 'utf8');
   assert.match(launcher, /BRIGHTDESK_DEV_NODE/);
