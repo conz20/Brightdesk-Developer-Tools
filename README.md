@@ -3,36 +3,23 @@
 Local developer diagnostics and utilities for Brightdesk repositories.
 
 
-<p align="center">
-  <a href="#start-here">Start here</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#repository-purpose-and-scope">Repository purpose</a> ·
-  <a href="#supported-platforms">Platforms</a> ·
-  <a href="#toolchain-alignment">Toolchain</a> ·
-  <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#pull-request-review-dashboard">PR review</a> ·
-  <a href="#read-only-github-issue-triage">Issue triage</a> ·
-  <a href="#egui-evaluation">egui</a> ·
-  <a href="#install-and-verify">Install</a> ·
-  <a href="#command-guide">Command guide</a> ·
-  <a href="#package-audit">Package audit</a> ·
-  <a href="#toolchain-audit">Toolchain audit</a> ·
-  <a href="#policies-and-project-boundaries">Policies</a>
-</p>
+<table>
+  <tr>
+    <td><a href="README.md">README</a></td>
+    <td><a href="CODE_OF_CONDUCT.md">Code of Conduct</a></td>
+    <td><a href="CONTRIBUTING.md">Contributing</a></td>
+    <td><a href="LICENSE">License</a></td>
+    <td><a href="SECURITY.md">Security</a></td>
+    <td>
+      <details>
+        <summary><strong>More</strong></summary>
 
-<div align="right">
-  <details>
-    <summary><strong>More</strong></summary>
-
-    - [**README**](README.md)
-    - [Code of conduct](CODE_OF_CONDUCT.md)
-    - [Contributing](CONTRIBUTING.md)
-    - [License](LICENSE)
-    - [Security](SECURITY.md)
-    - [Accessibility](ACCESSIBILITY.md)
-  </details>
-</div>
+        <p><a href="ACCESSIBILITY.md">Accessibility</a></p>
+        <p><a href="https://github.com/conz20/Brightdesk-Developer-Tools/search">Search repository</a></p>
+      </details>
+    </td>
+  </tr>
+</table>
 
 ## Start here
 
@@ -58,13 +45,7 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries |
 | [egui experiment](experiments/egui/README.md) | Prototype scope, local run steps, privacy and release status |
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
-| [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
-| [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
-| [Accessibility statement](docs/policies/ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
-| [Code of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour and reporting a concern |
-| [Licensing guide](LICENSING.md) | Plain-English summary of Brightdesk's proprietary terms and third-party licence boundaries |
-| [Licence notice](LICENSE) | Brightdesk ownership, rights and permitted third-party licence exceptions |
 
 > **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
 
@@ -518,9 +499,6 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 
 - [Contributing guide](CONTRIBUTING.md): feature branches, local checks, scope and pull-request checklist.
 - [Support guide](SUPPORT.md): where to find help and how to report a non-sensitive problem.
-- [Security policy](SECURITY.md): private vulnerability reporting and safe handling of sensitive information.
-- [Code of Conduct](CODE_OF_CONDUCT.md): expected behaviour and how to report a concern.
-- [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
 
 
