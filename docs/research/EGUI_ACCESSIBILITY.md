@@ -115,7 +115,7 @@ The post-merge egui workflow [run 48901731895](https://github.com/conz20/Brightd
 
 These runs did not reach the Rust formatting, compilation or test commands. They therefore do not establish whether the source passes or fails. The available run metadata is insufficient to identify the underlying GitHub Actions runner/account cause, so no billing, permission or source-code cause is assumed here.
 
-**Current verification status:** implementation and test files are present on `main`; automated Rust checks are unverified; a reviewed committed `Cargo.lock` is outstanding; and manual NVDA/Narrator, VoiceOver and Orca acceptance remains outstanding.
+**Historical status at the initial PR #26 merge:** the EGUI implementation was present, but the later native integration and committed lockfile had not yet been completed. The current PR #32 verification is recorded in the latest section at the end of this document.
 
 
 ## Exact-head cross-platform verification — 12 December 2026
@@ -185,3 +185,24 @@ The current native EGUI integration source commit `124b5a700b0be70a37a396672897c
 The repaint regression test verifies that a background command completion invokes egui's repaint callback. It does not replace manual screen-reader checks.
 
 **Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction testing, the committed Cargo.lock, and the dependency/font licence review also remain outstanding. The successful build and automated tests do not establish WCAG conformance or certify the platform screen-reader experience.
+
+
+## Committed-lock cross-platform verification — 12 December 2026
+
+The PR #32 native application source and committed `experiments/egui/Cargo.lock` passed exact-head validation on GitHub-hosted Ubuntu, Windows and macOS in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708). The tested private source commit was `063c32b9ea69cebf7da0a63524b0322b1c44dc33`.
+
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Exact private read-only checkout | PASS | PASS | PASS |
+| Committed Cargo.lock and `cargo metadata --locked` | PASS | PASS | PASS |
+| Node.js 26.14.0 checks and regression tests | PASS | PASS | PASS |
+| Rust 1.100.1 formatting | PASS | PASS | PASS |
+| Complete Rust and AccessKit test suite with `--locked` | PASS | PASS | PASS |
+| Background repaint regression test | PASS | PASS | PASS |
+| Native eframe compilation with `--locked` | PASS | PASS | PASS |
+
+The same committed dependency lock was used for tests and native compilation on all three operating systems. The normal private EGUI workflow now verifies the committed lock with `cargo metadata --locked` and no longer generates a new lockfile during ordinary CI.
+
+The validation used short-lived private repository Contents: Read access. Private source, raw logs, Cargo.lock and build outputs were not uploaded to the public validation repository. The temporary validation PR was closed without merging and its one-off workflow file was removed.
+
+**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction checks and the transitive dependency, bundled-font and third-party-notice licence review also remain outstanding. Automated AccessKit tests and successful native builds do not establish WCAG conformance or certify the real platform screen-reader experience.
