@@ -336,34 +336,16 @@ The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade6
 
 ## egui evaluation
 
-The [egui evaluation](docs/research/EGUI_EVALUATION.md) records how egui works, its compatibility and licensing considerations, and why the current prototype must remain an optional internal Brightdesk-Developer-Tools utility. It does not add egui to the Suite or any customer product.
+The original [EGUI evaluation](docs/research/EGUI_EVALUATION.md) records the architecture decision, compatibility and licensing considerations. The implementation is now a native interface connected to the existing Brightdesk Developer Tools CLI; it is not a sample-data-only or customer-facing integration.
 
-### Isolated egui proof of concept
+See [egui and native Developer Tools](#egui-and-native-developer-tools) for the current 12-panel interface, local and read-only GitHub boundaries, committed-lock cross-platform verification and remaining acceptance gates. The detailed engineering references are:
 
-A local-only egui experiment now lives in [experiments/egui](experiments/egui/README.md). It demonstrates a native eframe window, Brightdesk-coloured styling, sample repository filtering and basic interactive controls. It does not call GitHub, access customer files, send network requests, or connect to any customer product.
+- [Native EGUI application guide](experiments/egui/README.md)
+- [EGUI integration guide](docs/EGUI_INTEGRATION.md)
+- [EGUI accessibility and manual screen-reader guide](docs/research/EGUI_ACCESSIBILITY.md)
+- [Screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md)
 
-Run it from the repository root with `cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging. The committed Cargo.lock has passed locked validation on Ubuntu, Windows and macOS; actual desktop launch/interaction, manual screen-reader checks and dependency/font licence review remain required. The [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) records AccessKit setup, labelled controls, automated UI tests and manual screen-reader acceptance still outstanding.
-
-## Latest repository checkpoint (12 December 2026)
-
-The latest inspected `main` commit is [`36e8deff`](https://github.com/conz20/Brightdesk-Developer-Tools/commit/36e8deffedf081aa8170e8cf8262babdd045d4e2), which corrects the egui experiment's eframe feature selection. The unsupported `winit/default` feature request was removed. The current [experiment manifest](experiments/egui/Cargo.toml) pins `eframe` to `0.38.0` and `egui_kittest` to `0.38.0`, and explicitly selects `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu` and `x11`.
-
-### Accessibility implementation
-
-The [shared egui controls](experiments/egui/src/lib.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) now exercise the same panel used by the native demo. The filter field is connected to its visible label; the checkbox, slider, progress indicator and reset button have descriptive names; and the test harness checks accessible widget names and basic interactions through AccessKit. Read the [accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) for the implementation details and manual acceptance checklist.
-
-AccessKit support and automated widget-tree tests are implementation evidence only. Manual checks with NVDA/Windows Narrator, VoiceOver and Orca have not been recorded, and no WCAG conformance or full platform-accessibility claim is made.
-
-### Latest GitHub Actions status
-
-The latest inspected runs for the `main` head above are:
-
-- [Developer Tools quality run 48908102608](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102608): all four jobs are marked failed.
-- [egui experiment run 48908102560](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102560): the Ubuntu, Windows and macOS jobs are marked failed.
-
-GitHub returned **no recorded steps** for any of these seven jobs, and the job-log requests returned no log files. The workflows therefore did not provide evidence that the CLI checks, Rust formatting, Rust tests or native compilation started. The result must be treated as **unverified**, not as proof that the source code failed or passed. The available run data does not identify the underlying runner or account cause, so no cause is assumed.
-
-The EGUI experiment now commits `experiments/egui/Cargo.lock`. Its workflow verifies the committed resolution with `--locked` rather than generating a replacement lockfile. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
+EGUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in any customer installer.
 
 ## Install and verify
 
