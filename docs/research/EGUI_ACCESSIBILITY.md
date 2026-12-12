@@ -117,3 +117,24 @@ The post-merge egui workflow [run 48901731895](https://github.com/conz20/Brightd
 These runs did not reach the Rust formatting, compilation or test commands. They therefore do not establish whether the source passes or fails. The available run metadata is insufficient to identify the underlying GitHub Actions runner/account cause, so no billing, permission or source-code cause is assumed here.
 
 **Current verification status:** implementation and test files are present on `main`; automated Rust checks are unverified; a reviewed committed `Cargo.lock` is outstanding; and manual NVDA/Narrator, VoiceOver and Orca acceptance remains outstanding.
+
+
+## Exact-head cross-platform verification — 12 December 2026
+
+The accessibility test refinement was merged in [PR #31](https://github.com/conz20/Brightdesk-Developer-Tools/pull/31) after an exact-head public-runner validation of private Developer Tools commit `1aec450a87464c6a6cdd3d6d06775f22fcdbe89c`.
+
+Validation run: [48909409821](https://github.com/conz20/Brightdesk-Assets/actions/runs/48909409821).
+
+| Check | Ubuntu | Windows | macOS |
+| --- | --- | --- | --- |
+| Rust 1.100.1 setup | PASS | PASS | PASS |
+| Rust formatting | PASS | PASS | PASS |
+| Temporary Cargo.lock generation | PASS | PASS | PASS |
+| Unit and AccessKit UI tests | PASS | PASS | PASS |
+| Native eframe compile check | PASS | PASS | PASS |
+
+The UI tests now query the accessible role and name separately for the text input, slider, progress indicator, checkbox and reset button. The same shared panel is used by the native app and tests.
+
+The validation used standard GitHub-hosted public runners with a short-lived GitHub App token restricted to Contents: Read on Brightdesk-Developer-Tools. Private source stayed in temporary runner workspaces; no private code or build artifacts were copied into the public validation repository. The one-off workflow and its branch-only trigger were removed after the successful run. No billing or budget settings were changed.
+
+**Still outstanding:** the generated Cargo.lock existed only in the temporary runner and has not yet been committed and reviewed in this repository. Manual NVDA/Narrator, VoiceOver and Orca testing has not been performed. Automated AccessKit tests do not prove the real platform/screen-reader experience, and no WCAG conformance claim is made.
