@@ -56,9 +56,9 @@ These commands install the locked development dependencies, check the required N
 
 Most inspection commands are read-only. They do not change the Brightdesk repositories being inspected, install their dependencies, run their project scripts, approve or merge pull requests, or publish releases.
 
-There are three deliberate exceptions to understand:
+There are two deliberate exceptions to understand:
 
-- `node bin/brightdesk-dev.mjs prs --cache` and `--clear-cache` create or remove the disposable cache on the computer where the command is run.
+- `node bin/brightdesk-dev.mjs prs --cache` and `node bin/brightdesk-dev.mjs prs --clear-cache` create or remove the disposable cache on the computer where the command is run.
 - `node bin/brightdesk-dev.mjs prs --refresh-history` explicitly writes validated, limited review metadata to the `dashboard-history` path in this repository. It does not write to the monitored repositories. **GitHub currently reports this repository as public**, so anything stored here must be treated as publicly visible. Do not put credentials, private source, customer information or confidential review content in that history.
 
 The tool reports evidence; it does not turn an audit result into approval. Missing, inaccessible, stale or unverified information must remain visibly incomplete.
