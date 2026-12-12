@@ -1,0 +1,90 @@
+# Native egui integration
+
+**Status:** integrated internal Developer Tools interface. Not a Brightdesk customer product and not approved for customer distribution.
+
+## How the two parts work together
+
+The native Rust/egui application is launched by the existing Node.js command-line entry point:
+
+    node bin/brightdesk-dev.mjs gui
+
+The CLI launches Cargo with the repository's pinned Rust toolchain and the experiments/egui/Cargo.toml manifest. It passes three local paths to the native process:
+
+- BRIGHTDESK_DEV_NODE: the exact Node.js executable already running the CLI.
+- BRIGHTDESK_DEV_ENTRY: the existing bin/brightdesk-dev.mjs entry point.
+- BRIGHTDESK_DEV_ROOT: the Developer Tools checkout root.
+
+Each GUI panel calls the same Node.js CLI command that already powers the terminal interface. The Rust bridge starts the fixed Node executable and entry point directly with static arguments; it does not invoke a shell, construct commands from user-entered text, implement a second GitHub client or store credentials.
+
+The UI runs commands on background threads so a slow repository check does not freeze the window. Results appear in the selected panel and are bounded to keep large portfolio responses manageable.
+
+## Available panels
+
+The catalog in experiments/egui/src/catalog.rs exposes the existing read-only CLI operations:
+
+| Panel | Existing CLI command |
+| --- | --- |
+| Project doctor | doctor --json |
+| Open pull requests | prs --json |
+| Pull-request priorities | prs --rank --json |
+| Saved pull-request history | prs --history --json |
+| Offline pull-request queue | prs --cached --json |
+| Open issues | issues --json |
+| Issue priorities | issues --rank --json |
+| Similar issue suggestions | issues --duplicates --json |
+| Dependency inventory | packages --json |
+| Toolchain inventory | toolchains --json |
+| GitHub access check | auth-check --json |
+| Portfolio integrity | portfolio-check --json |
+
+GitHub-backed panels continue to use the approved repository allowlist and the existing GET-only GitHub CLI transport. The offline queue reads a local cache and does not contact GitHub.
+
+The GUI intentionally does not expose commands that write remote history, change local caches, modify issues or pull requests, approve or merge work, create releases, or change repository settings. In particular, prs --refresh-history, prs --cache and prs --clear-cache remain outside the GUI catalog.
+
+## Add another panel later
+
+For an operation that already exists in the CLI:
+
+1. Add one ToolDefinition entry to TOOL_CATALOG in experiments/egui/src/catalog.rs.
+2. Assign it to an existing category, provide its visible title and explanation, set its access label, and list the exact static CLI arguments ending in --json.
+3. Add or extend a catalog test in experiments/egui/tests/tool_catalog.rs to prove that the panel exists and does not include write-capable arguments.
+
+The navigation and result view are generated from the catalog. A new read-only CLI command therefore does not need a new navigation widget, a new output renderer or a new process-launch path.
+
+For a brand-new CLI capability, implement and test it in the existing Node.js CLI first. Then register it in the catalog. Keep GitHub access inside the existing allowlist-backed read-only modules; do not add direct network calls to the egui application.
+
+Commands that intentionally write data require a separate design, clear user-facing confirmation and dedicated tests. Do not add them to this read-only catalog by default.
+
+## Run and test
+
+From the repository root:
+
+    node bin/brightdesk-dev.mjs gui
+    node bin/brightdesk-dev.mjs gui --release
+
+Or run the Rust application directly:
+
+    cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml
+
+Run Node.js integration tests:
+
+    node --test test/egui-launch.test.mjs test/egui-cli.test.mjs
+    npm run check
+
+Run Rust formatting and tests:
+
+    cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
+    cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
+    cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml
+
+The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. A workflow result must be checked against the exact pull-request head before claiming the integration passed.
+
+## Privacy and platform limits
+
+- No panel runs automatically on application launch.
+- Local diagnostics stay local. GitHub panels use the existing approved read-only CLI path only when the user selects Run.
+- The GUI adds no telemetry, analytics, advertising, crash reporting, remote AI, customer document access, cloud sync or collaboration.
+- No tokens or credentials are included in the UI result by design.
+- The prototype remains internal engineering tooling and does not change the ten customer products or their runtime.
+- AccessKit is enabled and the shared accessibility preview remains covered by egui_kittest. Real NVDA/Narrator, VoiceOver and Orca acceptance is still a separate manual requirement.
+- The repository's current egui workflow generates a temporary Cargo.lock for CI. A reviewed, committed Cargo.lock remains a reproducibility follow-up; do not treat temporary generation as a committed lockfile.

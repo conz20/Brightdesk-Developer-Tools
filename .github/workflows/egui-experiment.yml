@@ -5,11 +5,19 @@ on:
     branches: [main]
     paths:
       - "experiments/egui/**"
+      - "src/egui-launch.mjs"
+      - "bin/brightdesk-dev.mjs"
+      - "test/egui-launch.test.mjs"
+      - "test/egui-cli.test.mjs"
       - ".github/workflows/egui-experiment.yml"
   push:
     branches: [main]
     paths:
       - "experiments/egui/**"
+      - "src/egui-launch.mjs"
+      - "bin/brightdesk-dev.mjs"
+      - "test/egui-launch.test.mjs"
+      - "test/egui-cli.test.mjs"
       - ".github/workflows/egui-experiment.yml"
   workflow_dispatch:
 

@@ -1,4 +1,8 @@
-//! Sample-only data and accessible controls for the Brightdesk egui experiment.
+//! Shared components and local sample data for the Brightdesk egui interface.
+
+pub mod app;
+pub mod bridge;
+pub mod catalog;
 
 use eframe::egui;
 
