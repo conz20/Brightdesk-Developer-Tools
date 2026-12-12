@@ -19,7 +19,6 @@ eframe = { version = "=0.38.0", default-features = false, features = [
     "links",
     "wayland",
     "wgpu",
-    "winit/default",
     "x11",
 ] }
 ```
@@ -82,7 +81,7 @@ cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
 
 ## Manual platform acceptance still required
 
-Automated widget-tree tests are not a replacement for testing with real assistive technologies. Before claiming the prototype is accessible on a platform, carry out and record a manual check on that platform.
+Automated widget-tree tests are not a replacement for testing with real assistive technologies. Before claiming the prototype is accessible on a platform, carry out and record a manual check on that platform. Use the [Brightdesk screen-reader acceptance record](../testing/EGUI_SCREEN_READER_ACCEPTANCE.md) so Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca are recorded separately.
 
 | Platform | Suggested screen reader | Important checks |
 | --- | --- | --- |
