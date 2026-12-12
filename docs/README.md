@@ -30,6 +30,7 @@ implementation area you need.
 | [Microsoft-style interface parity baseline](research/MICROSOFT_INTERFACE_PARITY_BASELINE.md) | Product-by-product Microsoft desktop reference layouts, command structures, core workflows and first-release acceptance gates for all ten Brightdesk products. |
 | [Supporting repository integration map](research/SUPPORTING_REPOSITORY_INTEGRATION_MAP.md) | Roles, current evidence, relationships and first-release integration requirements for 14 supporting Brightdesk repositories. |
 | [29-repository source-copy tracker](research/PORTFOLIO_SOURCE_COPY_TRACKER.md) | Full 29-repository scope, existing Microsoft source-import PRs, shared-code duplication control and next import sequence. |
+| [Source integration progress (12 Dec 2026)](research/SOURCE_INTEGRATION_PROGRESS_2026-12-12.md) | Current evidence and remaining runtime blockers for the To Do Fluent UI and Planner timeline imports. |
 | [egui evaluation](research/EGUI_EVALUATION.md) | Suitability, architecture, compatibility, licensing and placement decision. |
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated tests and manual screen-reader gates. |
 | [egui experiment](../experiments/egui/README.md) | Local-only prototype, build instructions and data boundaries. |
