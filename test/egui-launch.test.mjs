@@ -7,8 +7,9 @@ import {
   launchEguiDeveloperTools
 } from '../src/egui-launch.mjs';
 
+const rootDir = path.resolve('workspace', 'brightdesk');
+
 test('GUI launcher uses the pinned Rust toolchain and repository manifest', () => {
-  const rootDir = path.resolve('workspace', 'brightdesk');
   const launch = buildEguiLaunchOptions({
     platform: 'linux',
     nodeExecutable: '/tools/node',
