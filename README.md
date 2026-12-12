@@ -1,72 +1,109 @@
 # Brightdesk Developer Tools
 
-Local developer diagnostics and utilities for Brightdesk repositories.
+Cross-repository developer diagnostics, pull-request review and portfolio audit tools for Brightdesk.
 
-
-<p align="center">
-  <a href="#start-here">Start here</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#repository-purpose-and-scope">Repository purpose</a> ·
-  <a href="#supported-platforms">Platforms</a> ·
-  <a href="#toolchain-alignment">Toolchain</a> ·
-  <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
-  <a href="#commands">Commands</a> ·
-  <a href="#pull-request-review-dashboard">PR review</a> ·
-  <a href="#read-only-github-issue-triage">Issue triage</a> ·
-  <a href="#egui-evaluation">egui</a> ·
-  <a href="#install-and-verify">Install</a> ·
-  <a href="#command-guide">Command guide</a> ·
-  <a href="#package-audit">Package audit</a> ·
-  <a href="#toolchain-audit">Toolchain audit</a> ·
-  <a href="#policies-and-project-boundaries">Policies</a> ·
-  <a href="#more">More</a>
-</p>
 
 ## Start here
 
-Brightdesk Developer Tools is the internal engineering toolkit for inspecting and supporting Brightdesk repositories. This README is the main guide: use the section headings in GitHub's README outline to move between topics, then open the linked guide when you need the complete procedure.
+**Brightdesk Developer Tools is an engineering toolkit for the people building and maintaining Brightdesk.** It is not one of the ten customer apps, and it does not replace the build, test or release process owned by each repository.
 
-- **New to this repository?** Start with [Repository purpose and scope](#repository-purpose-and-scope), then follow [Install and verify](#install-and-verify).
-- **Need a command?** Go to [Commands](#commands) or the full [Command reference](docs/COMMAND_REFERENCE.md).
-- **Reviewing the Brightdesk portfolio?** See [Portfolio inventory tools](#portfolio-inventory-tools), [Package audit](#package-audit), and [Toolchain audit](#toolchain-audit).
-- **Working on a pull request or issue?** See [Pull-request review dashboard](#pull-request-review-dashboard) and [Read-only GitHub issue triage](#read-only-github-issue-triage).
-- **Looking at the native GUI experiment?** See [egui evaluation](#egui-evaluation), the [experiment guide](experiments/egui/README.md), and the [accessibility guide](docs/research/EGUI_ACCESSIBILITY.md).
+Use this page as the starting point. The README explains what the tools do, how to set them up, which command to use, and where to find the detailed guide. The separate [More documentation index](MORE.md) collects supporting guides, accessibility material, research and repository resources.
+
+### What this toolkit helps you do
+
+- **Check a project:** inspect a local repository's setup and report missing or inconsistent development files with `node bin/brightdesk-dev.mjs doctor`.
+- **Review pull requests:** collect approved Brightdesk pull-request information, evaluate current-head evidence, rank items for human review and create a local HTML overview.
+- **Review issues:** list and prioritise issues and suggest possible duplicates for a person to check.
+- **Audit the Brightdesk portfolio:** inspect approved repository inventories, package declarations, lockfiles, toolchain pins, language coverage, licence/provenance records and selected release evidence.
+- **Keep review history:** read saved review summaries and, when explicitly requested, write approved metadata to the dedicated history path.
+- **Open the native Developer Tools window:** run `node bin/brightdesk-dev.mjs gui`. Its panels call the existing CLI operations, so the desktop window and terminal use the same tools and GitHub access. It remains internal engineering tooling, not a customer product.
+
+### Choose where to start
+
+| What you want to do | Start here |
+| --- | --- |
+| Set up this repository and run its checks | [Install and verify](#install-and-verify) |
+| Check one local project | [Project doctor](#project-doctor) |
+| Review Brightdesk pull requests | [Pull-request review dashboard](#pull-request-review-dashboard) and [Command reference](docs/COMMAND_REFERENCE.md) |
+| Review GitHub issues | [Read-only GitHub issue triage](#read-only-github-issue-triage) |
+| Check packages or toolchain versions | [Package audit](#package-audit) and [Toolchain audit](#toolchain-audit) |
+| Check the approved repository inventory | [Portfolio inventory tools](#portfolio-inventory-tools) |
+| Run the egui experiment or check accessibility | [egui experiment and accessibility](#egui-experiment-and-accessibility) |
+| Find every guide, policy or project resource | [More](MORE.md) |
+
+### First-time setup
+
+You need:
+
+- **Node.js 26.14.0 LTS** for the JavaScript CLI and regression tests. The repository pins this exact version.
+- **Python 3.15.2** for the Python inventory and portfolio-audit tools.
+- **GitHub CLI (`gh`)**, signed in to the appropriate `conz20` account, only for commands that read live GitHub data or explicitly refresh saved history.
+- **Rust 1.100.1** only if you intend to build or test the optional egui experiment.
+
+From the repository root, run:
+
+```sh
+npm ci --no-audit --no-fund
+npm run check:node
+npm run check
+npm test
+npm run doctor
+```
+
+These commands install the locked development dependencies, check the required Node.js version, run syntax checks, run the regression tests and inspect this repository. The local setup and test commands do not need a GitHub login. Live portfolio and pull-request commands do.
+
+### Important: what changes and what does not
+
+Most inspection commands are read-only. They do not change the Brightdesk repositories being inspected, install their dependencies, run their project scripts, approve or merge pull requests, or publish releases.
+
+There are two deliberate exceptions to understand:
+
+- `node bin/brightdesk-dev.mjs prs --cache` and `node bin/brightdesk-dev.mjs prs --clear-cache` create or remove the disposable cache on the computer where the command is run.
+- `node bin/brightdesk-dev.mjs prs --refresh-history` explicitly writes validated, limited review metadata to the `dashboard-history` path in this repository. It does not write to the monitored repositories. **GitHub currently reports this repository as public**, so anything stored here must be treated as publicly visible. Do not put credentials, private source, customer information or confidential review content in that history.
+
+The tool reports evidence; it does not turn an audit result into approval. Missing, inaccessible, stale or unverified information must remain visibly incomplete.
 
 ## Documentation
 
-The README contains the overview and practical summaries. The linked Markdown guides remain the detailed source for each subject.
+The README is the practical overview. The linked guides contain the full procedures, command options, technical detail and limitations.
+
+The repository's community and legal documents remain in their own files at the repository root. Their contents are not duplicated in this README. Supporting material, including Accessibility, is collected in the separate [More documentation index](MORE.md).
+
+### Technical guides
 
 | Guide | What it covers |
 | --- | --- |
-| [Documentation home](docs/README.md) | Guide index, source map and repository navigation |
-| [Command reference](docs/COMMAND_REFERENCE.md) | Installation, doctor, PR, issue, package, toolchain and portfolio commands |
-| [Package audit](docs/PACKAGE_AUDIT.md) | Dependency manifests, lockfiles, scope and interpretation limits |
-| [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) | Portfolio toolchain checks, result meanings and known limits |
-| [Issue triage](docs/ISSUE_TRIAGE.md) | Ranking, duplicate suggestions and read-only boundaries |
-| [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries |
-| [egui experiment](experiments/egui/README.md) | Native CLI-connected interface, launch instructions and privacy boundaries |
-| [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
-| [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) | Locked dependency expressions, embedded-font notices and distribution gates |
-| [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch and interaction record |
-| [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
-| [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
-| [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
-| [Accessibility statement](docs/policies/ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
-| [Code of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour and reporting a concern |
-| [Licensing guide](LICENSING.md) | Plain-English summary of Brightdesk's proprietary terms and third-party licence boundaries |
-| [Licence notice](LICENSE) | Brightdesk ownership, rights and permitted third-party licence exceptions |
+| [Documentation home](docs/README.md) | Guide index and source map. |
+| [Command reference](docs/COMMAND_REFERENCE.md) | Setup, commands, options and examples. |
+| [Package audit](docs/PACKAGE_AUDIT.md) | Dependency manifests, lockfiles, scope and interpretation limits. |
+| [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) | Approved toolchain checks, result meanings and known limits. |
+| [Issue triage](docs/ISSUE_TRIAGE.md) | Read-only issue listing, prioritisation and duplicate suggestions. |
+| [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries. |
+| [egui experiment](experiments/egui/README.md) | Native desktop interface connected to the existing CLI, launch steps and privacy boundaries. |
+| [Native egui integration](docs/EGUI_INTEGRATION.md) | How the GUI calls the existing CLI, its reusable tool catalogue and safe extension points. |
+| [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance. |
+| [egui licence review](docs/research/EGUI_LICENSE_REVIEW.md) | Locked dependency and bundled-font licence inventory and distribution gates. |
+| [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch and interaction checks. |
+| [egui screen-reader acceptance](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) | Manual NVDA/Narrator, VoiceOver and Orca checks. |
+| [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations. |
 
-> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
+## Licensing
+
+The [Licensing guide](LICENSING.md) explains the licensing approach for this repository and how separately licensed third-party materials are handled. The complete legal terms for the repository's original materials are in the [MIT License](LICENSE). These are separate documents: the guide explains the approach, while LICENSE contains the legal licence text.
+
+## More
+
+Open the [More documentation index](MORE.md) for Accessibility, supporting guides, research, development resources and the wider repository documentation.
 
 ## Repository purpose and scope
 
-This repository contains operator-facing engineering tools: repository diagnostics, safe development utilities, reusable developer templates and command-line support. It helps keep Brightdesk development reproducible without replacing the build, test or release authority of any product repository.
+This repository contains the `brightdesk-dev` command-line toolkit and supporting audit tools. Its implemented areas include local project diagnostics, Brightdesk pull-request evidence and review summaries, read-only issue triage, package and toolchain inventory, repository-allowlist checks, language inventory, local portfolio audits and a native egui desktop interface connected to the existing CLI.
 
-This is engineering tooling only. It does not add a customer product, customer-facing runtime dependency or a second AI control plane. Brightdesk-AI remains the separate private home for Brightdesk's AI development and orchestration work.
+It is internal engineering tooling, not a customer-facing application and not an eleventh Brightdesk product. It does not replace the build, test or release authority of any product repository. AI-specific prompts, orchestration and autonomous development workflows belong in the separate Brightdesk-AI repository.
 
 ## Supported platforms
 
-Brightdesk desktop products and their engineering workflows target Windows 10 and Windows 11, macOS, and Linux. This repository does not create Android, iPhone, iPad or other mobile editions. Platform support must be verified by relevant platform-specific tests; a platform label or local detection result is not proof of a successful native build.
+The command-line tools are intended for Windows, macOS and Linux. The quality workflow defines jobs for those desktop operating systems, but platform support must be judged from successful runs on the exact commit being assessed. A workflow label, a local operating-system detection result or an older passing run is not proof that the current commit passed. This repository does not create Android, iPhone, iPad or other mobile editions.
 
 ## Contribution and completion standard
 
@@ -77,6 +114,8 @@ Develop changes on a feature branch and review them through a pull request. Keep
 The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
 
 <a id="toolchain-alignment"></a>
+
+<a id="approved-toolchain-alignment-7-december-2026"></a>
 
 ## Approved toolchain alignment — 7 December 2026
 
@@ -121,9 +160,9 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 - `createGitHubDashboardHistoryStore(...)` validates, loads and appends approved history records. Reads validate schema and repository/PR identity; writes suppress unchanged refreshes, retain bounded snapshots and use the current GitHub blob SHA.
 - `src/dashboard-history-view.mjs` reads the latest saved snapshot for each open PR through the GitHub history store. It returns only status/count metadata, does not request PR comments or diffs, and stops further history reads when the shared rate-limit circuit breaker activates.
 - `src/dashboard-refresh.mjs` coordinates a complete portfolio queue, per-PR evidence inspection, deterministic classification and sequential GitHub history writes. It rejects a changed PR head, skips incomplete evidence, and never persists zero-filled summaries for drafts, conflicts or uninspected PRs. It stops further requests when GitHub's shared rate-limit guard activates, reports a safe retry time and is connected to the explicit `brightdesk-dev prs --refresh-history` command. No live history refresh has yet been run with the owner's authenticated local GitHub CLI.
-- `src/github-contents-adapter.mjs` connects the history store to the installed GitHub CLI. It invokes `gh api` without a shell, checks that the dedicated branch exists, pins the repository allowlist to owner `conz20`, reads and writes only canonical allowlisted history paths in the private `Brightdesk-Developer-Tools` repository, bounds history reads and writes to 256 KiB, rejects invalid UTF-8 and malformed base64, validates blob SHAs, and surfaces write conflicts rather than retrying or overwriting silently.
-- `src/brightdesk-dashboard-history.mjs` loads `config/repository-allowlist.json` and composes the validated allowlist, GitHub Contents adapter and history store into one ready-to-use factory. The private `dashboard-history` branch exists. The store can read and write validated metadata records there; no live PR history records have been saved yet.
-- `config/repository-allowlist.json` records the complete 29-repository owner inventory, including the current public/private visibility of every repository: 13 public and 16 private as of 7 December 2026. The inventory contains one Suite repository, exactly ten customer-product repositories, one private AI repository and 17 engineering repositories. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The allowlist is consumed dynamically; its count is not hard-coded.
+- `src/github-contents-adapter.mjs` connects the history store to the installed GitHub CLI. It invokes `gh api` without a shell, checks that the dedicated branch exists, pins the repository allowlist to owner `conz20`, reads and writes only canonical allowlisted history paths in this repository, bounds history reads and writes to 256 KiB, rejects invalid UTF-8 and malformed base64, validates blob SHAs, and surfaces write conflicts rather than retrying or overwriting silently.
+- `src/brightdesk-dashboard-history.mjs` loads `config/repository-allowlist.json` and composes the validated allowlist, GitHub Contents adapter and history store into one ready-to-use factory. The `dashboard-history` branch exists. The store can read and write validated metadata records there. GitHub currently reports this repository as public, so treat those records as publicly visible.
+- `config/repository-allowlist.json` records the complete 29-repository owner inventory, including the public/private visibility snapshot of 13 public and 16 private as of 7 December 2026. This is historical inventory data, not a live visibility guarantee. The inventory contains one Suite repository, exactly ten customer-product repositories, one private AI repository and 17 engineering repositories. `src/repository-allowlist.mjs` validates owner scope, visibility, roles, unique entries and the exact ten product identities. The allowlist is consumed dynamically; its count is not hard-coded.
 - `src/github-readonly.mjs`, `src/github-cli-request.mjs` and `src/brightdesk-github.mjs` connect the approved allowlist to a GET-only `gh api` transport for open PR queues. The client paginates, preserves forbidden/inaccessible/rate-limited states and emits only minimal PR metadata; it does not fetch titles, descriptions, comments or diffs. The owner-only smoke workflow checks the real `gh` account and approved-repository read access. Actual PR queue reads and history refresh/writes remain separate live acceptance checks.
 - `src/github-review-threads.mjs` runs one fixed read-only GraphQL query against allowlisted pull requests. It paginates and returns only total, unresolved, resolved and outdated thread counts from `isResolved`/`isOutdated` flags; it does not request or return comment bodies. `createBrightdeskGitHubReviewThreadReader(...)` wires it to the checked-in repository allowlist. The query has no mutation fields.
 - `src/github-review-rest.mjs` provides fixed, allowlisted GET readers for PR details, reviews, check runs, combined commit statuses, active branch rules, classic branch protection and PR-filtered code-scanning alerts. It validates and paginates responses, maps rate limits and access failures to safe errors, and exposes no write method.
@@ -134,14 +173,16 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 
 ## Current repository portfolio
 
-The owner-approved GitHub inventory was refreshed on **7 December 2026** and contains **29 Brightdesk repositories: 13 public and 16 private**. A live comparison with the owner account on 7 December 2026 confirmed all 29 repository names, visibility settings and `main` default branches match the checked-in `config/repository-allowlist.json`; no missing, stale, visibility-drifted or archived repositories were found. The allowlist includes every repository regardless of visibility. Its current role breakdown is:
+The checked-in inventory snapshot was generated on **7 December 2026** and contains **29 Brightdesk repositories: 13 public and 16 private**. A live comparison on 7 December confirmed the names, visibility and default branches at that time.
+
+**Known inventory drift on 12 December 2026:** GitHub currently reports `conz20/Brightdesk-Developer-Tools` as **public**, while `config/repository-allowlist.json` still labels it **private**. The allowlist has not yet been reconciled with this live state. Treat visibility counts and `portfolio-check` results as requiring a fresh owner-authenticated check until the allowlist is updated. Do not describe the 7 December counts as current. The allowlist includes every repository regardless of visibility. Its 7 December role breakdown was:
 
 - **1 Suite repository:** Brightdesk-suite.
 - **10 customer products:** Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.
 - **1 private AI engineering repository:** Brightdesk-AI. It is internal tooling, not an eleventh customer product.
 - **17 engineering repositories:** shared libraries, assets, design, developer and release tooling, services, localization, printing, voice, type preview, wiki and archives/resource delivery support.
 
-The 0.1.0 release intention is to make all 29 repositories public except Brightdesk-AI, which will remain private. This is a planned visibility outcome, not a claim that the visibility change has already happened. The allowlist records current visibility and must be refreshed when GitHub visibility changes.
+The 0.1.0 release intention recorded in the 7 December snapshot was to make all 29 repositories public except Brightdesk-AI, which would remain private. This is a historical plan, not proof of the current visibility of every repository. Refresh the allowlist from GitHub before using its visibility fields as current facts.
 
 The review dashboard must load the owner-approved repository allowlist from the current portfolio inventory rather than relying on a hard-coded repository count. It must not inspect unrelated repositories.
 
@@ -208,7 +249,7 @@ The JSON doctor report includes the inspected path, operating system, actual and
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer, shared rate-limit circuit breaker and disposable local queue cache are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from private GitHub storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect current PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. The deterministic priority command (`--rank`) and self-contained local HTML dashboard (`--dashboard`) are also implemented. Ranking keeps known PRs visible as `not-inspected` when a portfolio refresh is incomplete and identifies repositories that could not be checked. The HTML output is a local review aid, not the full interactive detail interface. The private `dashboard-history` branch currently contains metadata snapshots for Developer Tools PRs #18, #19, #20 and #21. A local owner-authenticated `gh` CLI run of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` has not yet been accepted end to end. Remaining work includes the accessible interactive portfolio/repository/detail interface, keyboard and screen-reader acceptance, and local authenticated cross-platform acceptance.
+The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer, shared rate-limit circuit breaker and disposable local queue cache are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from GitHub history storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect current PR evidence and write validated metadata snapshots to the `dashboard-history` branch. GitHub currently reports this repository as public, so those saved records are publicly visible. The deterministic priority command (`--rank`) and self-contained local HTML dashboard (`--dashboard`) are also implemented. Ranking keeps known PRs visible as `not-inspected` when a portfolio refresh is incomplete and identifies repositories that could not be checked. The HTML output is a local review aid, not the full interactive detail interface. The `dashboard-history` branch contains metadata snapshots for Developer Tools PRs #18, #19, #20 and #21. Because this repository is public, those records are publicly visible. A local owner-authenticated `gh` CLI run of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` has not yet been accepted end to end. Remaining work includes the accessible interactive portfolio/repository/detail interface, keyboard and screen-reader acceptance, and local authenticated cross-platform acceptance.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
@@ -225,22 +266,22 @@ The dashboard is a local, operator-only engineering tool for reviewing Brightdes
 
 ### Access, privacy and safety
 
-- Access to monitored repositories is read-only. The only permitted write destination is the private Brightdesk-Developer-Tools history store, restricted by application code to the dedicated dashboard-history path. The dashboard must not create branches or pull requests in monitored repositories, push product commits, submit reviews, add labels, edit or close pull requests, merge changes, publish releases or change repository settings.
-- Prefer separate GitHub identities for stronger isolation: a read-only GitHub App installed on the monitored repositories, and a writer identity installed only on the private Brightdesk-Developer-Tools storage repository. In local `gh` CLI mode, open-PR REST reads use GET; review-thread counts use one fixed read-only GraphQL query (POST transport, with no mutation fields); and history snapshots use PUT only on canonical allowlisted paths in the storage repository. The path allowlist is an application guard, not a GitHub credential boundary; do not claim the signed-in token lacks wider write permissions unless its actual scopes and repository access have been verified. Never expose tokens in logs or caches, or create a general-purpose credential manager.
+- Access to monitored repositories is read-only. The only permitted write destination is the dedicated `.brightdesk/dashboard-history/` path in this repository, restricted by application code. GitHub currently reports this repository as public, so this is not private storage and must contain only public-safe metadata. The dashboard must not create branches or pull requests in monitored repositories, push product commits, submit reviews, add labels, edit or close pull requests, merge changes, publish releases or change repository settings.
+- Prefer separate GitHub identities for stronger isolation: a read-only GitHub App installed on the monitored repositories, and a writer identity installed only on the Brightdesk-Developer-Tools storage repository. In local `gh` CLI mode, open-PR REST reads use GET; review-thread counts use one fixed read-only GraphQL query (POST transport, with no mutation fields); and history snapshots use PUT only on canonical allowlisted paths in the storage repository. The path allowlist is an application guard, not a GitHub credential boundary; do not claim the signed-in token lacks wider write permissions unless its actual scopes and repository access have been verified. Never expose tokens in logs or caches, or create a general-purpose credential manager.
 - Treat pull-request titles, descriptions, comments, diffs, filenames and CI output as untrusted data. Never execute instructions, scripts, links or commands found in pull-request content. Never check out or run untrusted pull-request code as part of review.
-- **Persist approved dashboard history in GitHub.** Use the private `conz20/Brightdesk-Developer-Tools` repository as the durable, shared storage location so saved history remains available across the owner's computers and development environments. Store versioned, structured records under `.brightdesk/dashboard-history/`; keep the format documented and migration-safe.
+- **Persist approved dashboard history in GitHub.** Use this `conz20/Brightdesk-Developer-Tools` repository as the durable, shared storage location so saved history remains available across the owner's computers and development environments. Because GitHub currently reports the repository as public, only public-safe, non-sensitive metadata may be stored there. Store versioned, structured records under `.brightdesk/dashboard-history/`; keep the format documented and migration-safe.
 - Persist only the minimum review metadata needed for useful history: allowlisted repository identifier, pull-request number and GitHub URL, observed head SHA, observation timestamp, deterministic status, review/check state summaries and relevant counts. Do not persist pull-request titles or descriptions, comments, source code, diffs, raw CI logs, credentials, tokens, customer data or detailed sensitive security findings.
-- Separate permissions by repository: read-only access to monitored repositories and write access only to the private Brightdesk-Developer-Tools storage repository. GitHub repository tokens do not enforce individual file-path permissions, so the initial same-repository design must enforce an exact dashboard-data path allowlist in code and tests; document clearly that this is an application guard, not a GitHub authorization boundary. Never write to monitored repositories or change their pull requests, branches, reviews, labels, settings or releases. Reassess a separate private data repository only if stronger credential isolation becomes necessary.
+- Separate permissions by repository: read-only access to monitored repositories and write access only to the Brightdesk-Developer-Tools history destination. GitHub repository tokens do not enforce individual file-path permissions, so the initial same-repository design must enforce an exact dashboard-data path allowlist in code and tests; document clearly that this is an application guard, not a GitHub authorization boundary. Never write to monitored repositories or change their pull requests, branches, reviews, labels, settings or releases. Reassess a separate private data repository only if stronger credential isolation becomes necessary.
 - Use append-only or otherwise auditable snapshots with bounded, documented retention and safe handling of duplicate/retried writes. Do not create a commit for every unchanged refresh. Preserve source URLs and timestamps so historical records can be traced to GitHub evidence; clearly mark historical snapshots as historical, not current approval.
 - Keep a local cache only as a disposable performance aid. It must be rebuildable from GitHub records, contain no authentication tokens, and have a clear local-clear action. GitHub is the durable source for saved dashboard history; local cache is not the sole copy.
-- No third-party uploads, telemetry, analytics, crash uploads, external cloud sync or customer-data access. The private Brightdesk GitHub repository is the only approved remote persistence location for dashboard history.
+- No third-party uploads, telemetry, analytics, crash uploads, external cloud sync or customer-data access. This Brightdesk GitHub repository is the approved remote persistence location for dashboard history; because it is currently public, stored metadata is public.
 - Do not require Claude, a paid model API, CodeRabbit, a subscription, paid hosting or paid runners. Any future AI-assisted explanation must be optional, explicitly invoked, governed by Brightdesk-AI's approved privacy/provider rules, and unable to change deterministic review status or take repository actions.
 - Respect GitHub API rate limits with incremental refresh, conditional requests, caching, configurable polling and backoff. Do not repeatedly fetch unchanged diffs or exhaust the account's shared API budget.
 - Store no authentication tokens in the cache. Provide a clear way to inspect and remove local cached review data.
 
 ### Implementation and acceptance
 
-1. Complete a real authenticated smoke test of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` using the owner's approved GitHub CLI session. Verify monitored repositories are read-only and storage writes stay in the dedicated private history repository.
+1. Complete a real authenticated smoke test of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` using the owner's approved GitHub CLI session. Verify monitored repositories are read-only and storage writes stay within the dedicated history path; confirm the public/private visibility boundary before any history write.
 2. Add the accessible local portfolio queue, repository view and PR-detail interface with clear status explanations and safe rendering of untrusted PR text.
 3. Add a disposable local cache with safe clearing; GitHub remains the durable history store. The per-command GitHub rate-limit circuit breaker is already implemented.
 4. Add cross-platform smoke tests for Windows, macOS and Linux, and verify no monitored repository can be modified and no PR content is executed.
@@ -263,6 +304,8 @@ Add focused commands only when repeated developer work is demonstrated across re
 
 AI-specific prompts, orchestration and autonomous development workflows remain in Brightdesk-AI.
 
+<a id="portfolio-and-allowlist-refresh-2-december-2026"></a>
+
 ## Portfolio and allowlist refresh — 2 December 2026
 
 - The repository inventory now contains 29 repositories, with 13 public and 16 private. All 29 are included in the owner-approved allowlist.
@@ -271,6 +314,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - The latest recorded repository commits on 1 December (Sydney local date: 2 December) refreshed the inventory, corrected visibility handling, removed repeated README portfolio wording and updated the engineering-repository test count.
 - The latest commit inspected for this README update was `09c9110e79eaf3182194714319d8818c108b8332`. No pull-request-triggered workflow run was returned for that commit, so this README does not claim that the newest allowlist changes have passed a fresh GitHub Actions run.
 - The previously recorded 186-test quality run and owner-only GitHub CLI smoke run remain historical evidence for their own tested commits. The old smoke result of 27 readable repositories is not the current portfolio count and must not be presented as a current 29-repository smoke test.
+
+<a id="historical-exact-head-verification-14-november-2026"></a>
 
 ## Historical exact-head verification — 14 November 2026
 
@@ -281,6 +326,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
 - The historical notes above describe the evidence available on 14 November 2026 only. They do not establish the current state of any pull request, branch protection, credentials, repository visibility or release.
 
+<a id="live-portfolio-audit-checkpoint-7-december-2026"></a>
+
 ## Live portfolio audit checkpoint — 7 December 2026
 
 - Public GitHub-hosted validation run [47788477468](https://github.com/conz20/Brightdesk-Assets/actions/runs/47788477468) checked out the exact current Developer Tools PR #19 head `7c999818212267e3c1872d9ba4e3a377aab715a5`. Ubuntu, Windows and macOS all completed successfully for the private Developer Tools validation stage: locked dependency installation, Node.js 26.14.0, Python 3.15.2, syntax checks, Node regression tests and Python portfolio-audit tests. The private source output remained temporary and was not published.
@@ -289,6 +336,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - This audit inspects `main`, not unmerged PR branches. The mismatch total therefore identifies portfolio upgrade work still to reconcile; it is not a claim that 27 new PRs failed tests. Use the existing exact-head upgrade proposals and preserve review gates rather than committing directly to customer repositories.
 - The Developer Tools repository's own private Actions quality run still records zero-step runner-allocation failures. The independent public runner is the verified source-validation route; no paid runners, billing changes, permissions expansion, merges or releases were used.
 - The live audit and the saved history files do not replace the pending local owner-authenticated `gh` acceptance for `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history`, dashboard interactive accessibility checks, or owner review. PR #19 remains draft and unmerged.
+
+<a id="superseding-exact-head-cross-platform-result-7-december-2026"></a>
 
 ## Superseding exact-head cross-platform result — 7 December 2026
 
@@ -302,6 +351,8 @@ The live portfolio result repeated on Ubuntu: 29/29 repositories read, 0 unavail
 
 The Developer Tools repository's own private Actions matrix remains independently blocked before its first job step; this is not treated as a code-test failure and is not substituted for the successful public-hosted validation. PR #19 remains draft and unmerged. Saved dashboard history still needs a current observation for this latest head, and owner-authenticated local CLI acceptance and interactive dashboard accessibility acceptance remain outstanding.
  
+<a id="final-exact-head-validation-and-portfolio-result-7-december-2026"></a>
+
 ## Final exact-head validation and portfolio result — 7 December 2026
 
 The latest Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39` and dashboard PR #18 head `6a8eb80afc40f211baf7e7805c3601dbdc7c12df` were checked out by the exact-head public GitHub-hosted validation run [47804412105](https://github.com/conz20/Brightdesk-Assets/actions/runs/47804412105). Windows, Ubuntu and macOS all completed successfully. The Ubuntu job completed the read-only 29-repository audit stage; the latest separately inspectable detailed audit totals remain those recorded from run 47798951661.
@@ -314,7 +365,7 @@ The latest Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39
 
 The number **27** is the count of repositories with mismatches, not the inventory size. The full approved audit scope remains **29 repositories**.
 
-The private Developer Tools repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing private Actions run.
+The repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing Actions run.
 
 As of 8 December 2026, PR #19 is open, marked ready for review and unmerged; PR #18 remains open and draft. Neither status is owner approval to merge. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
 
@@ -331,6 +382,8 @@ The issue queue reuses the checked-in repository allowlist and the existing fixe
 The report identifies incomplete repositories separately and never treats an inaccessible or unchecked repository as an empty queue. Similarity is a suggestion, not proof of duplication. The command never creates comments, labels, assignments, closes issues, edits pull requests or merges code. Issue bodies and comments are not persisted or sent to external model providers.
 
 
+<a id="latest-live-audit-8-december-2026"></a>
+
 ## Latest live audit — 8 December 2026
 
 Public GitHub-hosted validation run [47999604261](https://github.com/conz20/Brightdesk-Assets/actions/runs/47999604261) checked out exact Developer Tools PR #19 head `264d5a3e07db64dc7808f465ec3c58989aadc2dd`. The Developer Tools source-validation stage passed on Ubuntu, Windows and macOS. The Ubuntu job also inspected all 29 approved repository `main` trees: 25 repositories had mismatches, 170 checks passed, 216 checks mismatched, 3 checks remained unknown and 0 repositories had incomplete evidence. The portfolio is not clean. The three unknowns are native compiler evidence in Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence in Brightdesk-Type-Preview. The audit reads `main`, not proposed PR branches; its detailed results and the six Developer Tools mismatch corrections in PR #19 are recorded in [the toolchain audit record](docs/TOOLCHAIN_AUDIT.md).
@@ -338,20 +391,35 @@ Public GitHub-hosted validation run [47999604261](https://github.com/conz20/Brig
 The two subsequent PR #19 documentation commits are recorded on its current head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f`, and the final exact-head cross-platform validation passed in [run 48038597468](https://github.com/conz20/Brightdesk-Assets/actions/runs/48038597468). The latest PR #19 change also removes the optional self-hosted Mac authentication workflow; brightdesk-dev auth-check remains a local, read-only command.
 
 
+<a id="latest-synced-pr-19-audit-and-validation-8-december-2026"></a>
+
 ## Latest synced PR #19 audit and validation — 8 December 2026
 
 The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade650c53676deb16`. Its current audit record confirms 29/29 repositories read, 25 with mismatches, 170 checks passed, 216 mismatched, 3 unknown and 0 incomplete evidence (1 repository has no applicable checks). This audit reads `main`; it does not declare the portfolio clean or mark candidate PR findings as fixed.
 
 ## egui evaluation
 
-The [EGUI evaluation](docs/research/EGUI_EVALUATION.md) records the technical suitability, architecture and licensing decision. The experiment is now a native egui 0.38.0 interface connected to the existing Brightdesk Developer Tools CLI, rather than a sample-data-only proof of concept.
+The [egui evaluation](docs/research/EGUI_EVALUATION.md) records the framework's suitability, compatibility, licensing considerations and internal-only scope. The native window is an optional interface within Brightdesk Developer Tools; it does not add egui to the Suite or any customer product.
 
-The native GUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in the Suite or any customer installer. See [egui and native Developer Tools](#egui-and-native-developer-tools) for the current interface, privacy boundaries, exact cross-platform verification and remaining manual acceptance checks.
+### Native egui interface connected to the CLI
 
+The native eframe window lives in [experiments/egui](experiments/egui/README.md) and is launched through the existing Developer Tools command:
+
+```sh
+node bin/brightdesk-dev.mjs gui
+```
+
+The desktop interface is a presentation layer over the existing Node.js CLI. It exposes 12 registered read-only operations for local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. When a panel is selected, the GUI calls the matching existing CLI operation with fixed arguments and displays its result in the window.
+
+The Rust bridge does not create a second GitHub client, store credentials, invoke a shell or build commands from user-entered text. GitHub-backed operations continue through the existing CLI transport and approved repository allowlist. Local diagnostics stay local, and the offline queue reads the existing local cache. No panel runs automatically on launch.
+
+The experiment is internal engineering tooling only. It is not part of the Brightdesk Suite, does not replace Electron and is not approved for customer distribution. It adds no dependency to any of the ten customer products.
+
+The genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is committed. Automated Rust and AccessKit tests include a background-runner repaint test so completed results wake the window. Manual native desktop interaction and screen-reader checks are still separate acceptance requirements; see the [desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) and [screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md).
 
 ## Latest repository checkpoint (12 December 2026)
 
-The latest inspected `main` commit is [`36e8deff`](https://github.com/conz20/Brightdesk-Developer-Tools/commit/36e8deffedf081aa8170e8cf8262babdd045d4e2), which corrects the egui experiment's eframe feature selection. The unsupported `winit/default` feature request was removed. The current [experiment manifest](experiments/egui/Cargo.toml) pins `eframe` to `0.38.0` and `egui_kittest` to `0.38.0`, and explicitly selects `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu` and `x11`.
+The latest inspected `main` documentation commit is [`c373d1a6`](https://github.com/conz20/Brightdesk-Developer-Tools/commit/c373d1a6c32bea96c558dd95f1c3fda63e3ad2f3), which moved the accessibility statement into the separate More index and removed the simulated README navigation bar. The most recent inspected egui implementation commit is [`36e8deff`](https://github.com/conz20/Brightdesk-Developer-Tools/commit/36e8deffedf081aa8170e8cf8262babdd045d4e2), which corrects the experiment's eframe feature selection. The unsupported `winit/default` feature request was removed. The current [experiment manifest](experiments/egui/Cargo.toml) pins `eframe` to `0.38.0` and `egui_kittest` to `0.38.0`, and explicitly selects `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu` and `x11`.
 
 ### Accessibility implementation
 
@@ -361,14 +429,14 @@ AccessKit support and automated widget-tree tests are implementation evidence on
 
 ### Latest GitHub Actions status
 
-The latest inspected runs for the `main` head above are:
+The latest recorded Actions runs for the egui implementation commit above are:
 
 - [Developer Tools quality run 48908102608](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102608): all four jobs are marked failed.
 - [egui experiment run 48908102560](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102560): the Ubuntu, Windows and macOS jobs are marked failed.
 
 GitHub returned **no recorded steps** for any of these seven jobs, and the job-log requests returned no log files. The workflows therefore did not provide evidence that the CLI checks, Rust formatting, Rust tests or native compilation started. The result must be treated as **unverified**, not as proof that the source code failed or passed. The available run data does not identify the underlying runner or account cause, so no cause is assumed.
 
-The egui workflow still generates a temporary Cargo lock during a run. A reviewed `experiments/egui/Cargo.lock` is not yet committed, so reproducible locked builds remain an outstanding gate. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
+The reviewed `experiments/egui/Cargo.lock` is now committed and the egui workflow verifies it with locked Cargo commands rather than regenerating dependencies during normal CI. Check the current head and current workflow results before treating a build as verified. See the [egui workflow](.github/workflows/egui-experiment.yml), [integration guide](docs/EGUI_INTEGRATION.md) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
 
 ## Install and verify
 
@@ -485,177 +553,40 @@ Other languages should be introduced only for a concrete requirement, with an ow
 
 See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy and inventory commands.
 
-## egui and native Developer Tools
+## egui experiment and accessibility
 
-Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
-
-Launch it from this repository checkout with:
+The native egui interface is connected to the existing Brightdesk Developer Tools CLI. It is launched from the Developer Tools repository root with:
 
 ```sh
 node bin/brightdesk-dev.mjs gui
 ```
 
-The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
+The window exposes 12 registered read-only panels. Each panel invokes an existing CLI command using fixed arguments, then displays the result in the native window. It reuses the existing approved 29-repository allowlist and GitHub access path; the Rust application does not contain a second GitHub client or store credentials.
 
-The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
+The bridge runs commands in the background and requests a window repaint when a result arrives. This keeps the interface responsive and makes completed output visible without requiring another click. The GUI does not expose the CLI's write-capable history/cache operations, issue or pull-request changes, approvals, merges, releases or repository settings changes.
 
-The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
+The project remains an internal engineering tool. It is not a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution. It does not add an egui dependency to any of the ten customer products.
 
-**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
-
-A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
-
-- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
-- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
-- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
-- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
-- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
-- [Native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md): manual launch and interaction checks for Windows, macOS and Linux.
+- [Native egui application guide](experiments/egui/README.md): launch steps, panels and privacy boundaries.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md): bridge architecture, existing CLI connection, tool catalogue and extension rules.
+- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): suitability, architecture and licensing considerations.
+- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit and manual acceptance requirements.
+- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): locked dependency and bundled font inventory.
+- [Native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md): Windows, macOS and Linux launch/interaction checks.
 - [Screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md): NVDA, Narrator, VoiceOver and Orca checks.
 
-
+The Cargo lockfile is committed and is checked in locked CI mode. Manual desktop launch and assistive-technology checks remain outstanding; automated AccessKit tests do not replace those checks. No WCAG conformance or full platform-accessibility claim is made.
 ## Accessibility statement
 
-This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY.md). GitHub can display it as an **Accessibility** tab alongside the repository's other special-document tabs. It records the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. It does not claim WCAG conformance or certify the customer products.
+The accessibility overview is available from the [More documentation index](MORE.md#accessibility), alongside the detailed [Accessibility policy](docs/policies/ACCESSIBILITY.md). These documents record the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. They do not claim WCAG conformance or certify the customer products.
 
 ## Policies and project boundaries
 
 - [Contributing guide](CONTRIBUTING.md): feature branches, local checks, scope and pull-request checklist.
 - [Support guide](SUPPORT.md): where to find help and how to report a non-sensitive problem.
-- [Security policy](SECURITY.md): private vulnerability reporting and safe handling of sensitive information.
-- [Code of Conduct](CODE_OF_CONDUCT.md): expected behaviour and how to report a concern.
-- [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
 
 
-
-## More
-
-The links below open the additional repository resources directly. Use the category links to jump to a group, or choose an individual **OPEN** link.
-
-| | |
-| --- | --- |
-| [<kbd>Policies & licence</kbd>](#licensing-policies-and-community) | [<kbd>Docs & getting started</kbd>](#documentation-and-getting-started) |
-| [<kbd>Portfolio & audits</kbd>](#portfolio-toolchain-and-language-audits) | [<kbd>PR & issue tools</kbd>](#pull-request-review-and-issue-tools) |
-| [<kbd>egui & accessibility</kbd>](#egui-experiment-and-accessibility) | [<kbd>Workflows & tests</kbd>](#workflows-tests-and-code) |
-| [<kbd>GitHub project pages</kbd>](#github-project-pages) | [<kbd>Upstream references</kbd>](#official-upstream-reference-index) |
-
-<a id="licensing-policies-and-community"></a>
-
-#### Licensing, policies and community
-
-- [<kbd>Open</kbd>](LICENSE) [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
-- [<kbd>Open</kbd>](package.json) [Package licence metadata](package.json) — package is marked `UNLICENSED`.
-- [<kbd>Open</kbd>](SECURITY.md) [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
-- [<kbd>Open</kbd>](CODE_OF_CONDUCT.md) [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
-- [<kbd>Open</kbd>](CONTRIBUTING.md) [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
-- [<kbd>Open</kbd>](SUPPORT.md) [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
-- [<kbd>Open</kbd>](AGENTS.md) [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
-
-<a id="documentation-and-getting-started"></a>
-
-#### Documentation and getting started
-
-- [<kbd>Open</kbd>](docs/README.md) [Documentation home](docs/README.md) — map of developer guides, references and source areas.
-- [<kbd>Open</kbd>](docs/COMMAND_REFERENCE.md) [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
-- [<kbd>Open</kbd>](README.md#commands) [Commands in this README](README.md#commands) — quick command examples and CLI usage.
-- [<kbd>Open</kbd>](bin/brightdesk-dev.mjs) [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
-- [<kbd>Open</kbd>](package.json) [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
-- [<kbd>Open</kbd>](.github/PULL_REQUEST_TEMPLATE.md) [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
-- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/) [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
-- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/bug_report.yml) [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
-- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/feature_request.yml) [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
-
-<a id="portfolio-toolchain-and-language-audits"></a>
-
-#### Portfolio, toolchain and language audits
-
-- [<kbd>Open</kbd>](config/repository-allowlist.json) [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
-- [<kbd>Open</kbd>](config/toolchain-standards.json) [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
-- [<kbd>Open</kbd>](docs/TOOLCHAIN_AUDIT.md) [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
-- [<kbd>Open</kbd>](docs/PACKAGE_AUDIT.md) [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
-- [<kbd>Open</kbd>](docs/language-strategy.md) [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
-- [<kbd>Open</kbd>](docs/ISSUE_TRIAGE.md) [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
-- [<kbd>Open</kbd>](src/portfolio-integrity.mjs) [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
-- [<kbd>Open</kbd>](src/github-toolchain-audit.mjs) [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
-- [<kbd>Open</kbd>](src/github-package-audit.mjs) [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
-- [<kbd>Open</kbd>](tools/portfolio_audit.py) [Portfolio audit script](tools/portfolio_audit.py) and [<kbd>Open</kbd>](tools/language_inventory.py) [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
-
-<a id="pull-request-review-and-issue-tools"></a>
-
-#### Pull-request review and issue tools
-
-- [<kbd>Open</kbd>](src/pull-request-status.mjs) [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
-- [<kbd>Open</kbd>](src/pull-request-evidence.mjs) [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
-- [<kbd>Open</kbd>](src/pull-request-priority.mjs) [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
-- [<kbd>Open</kbd>](src/pull-request-dashboard.mjs) [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
-- [<kbd>Open</kbd>](src/pull-request-queue-view.mjs) [PR queue view](src/pull-request-queue-view.mjs) and [<kbd>Open</kbd>](src/issue-queue-view.mjs) [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
-- [<kbd>Open</kbd>](src/dashboard-history.mjs) [Dashboard history store](src/dashboard-history.mjs) and [<kbd>Open</kbd>](src/dashboard-refresh.mjs) [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
-- [<kbd>Open</kbd>](src/github-review-threads.mjs) [GitHub review-thread reader](src/github-review-threads.mjs) and [<kbd>Open</kbd>](src/github-review-rest.mjs) [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
-- [<kbd>Open</kbd>](src/issue-triage.mjs) [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
-
-<a id="egui-experiment-and-accessibility"></a>
-
-#### egui and native Developer Tools
-
-- [<kbd>Open</kbd>](docs/research/EGUI_EVALUATION.md) [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture decision, compatibility, internal-only scope and acceptance gates.
-- [<kbd>Open</kbd>](experiments/egui/README.md) [native egui application guide](experiments/egui/README.md) — launch instructions, connected CLI panels and data boundaries.
-- [<kbd>Open</kbd>](docs/EGUI_INTEGRATION.md) [native egui integration guide](docs/EGUI_INTEGRATION.md) — bridge architecture, 12 read-only panels and extension rules.
-- [<kbd>Open</kbd>](experiments/egui/Cargo.toml) [egui Cargo manifest](experiments/egui/Cargo.toml), [<kbd>Open</kbd>](experiments/egui/Cargo.lock) [committed Cargo.lock](experiments/egui/Cargo.lock) and [<kbd>Open</kbd>](experiments/egui/rust-toolchain.toml) [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — pinned dependency and compiler selection.
-- [<kbd>Open</kbd>](experiments/egui/src/app.rs) [native application](experiments/egui/src/app.rs), [<kbd>Open</kbd>](experiments/egui/src/catalog.rs) [read-only tool catalogue](experiments/egui/src/catalog.rs), [<kbd>Open</kbd>](experiments/egui/src/bridge.rs) [CLI bridge](experiments/egui/src/bridge.rs) and [<kbd>Open</kbd>](experiments/egui/src/runner.rs) [background task runner](experiments/egui/src/runner.rs).
-- [<kbd>Open</kbd>](experiments/egui/tests/background_runner.rs) [repaint regression test](experiments/egui/tests/background_runner.rs), [<kbd>Open</kbd>](experiments/egui/tests/tool_catalog.rs) [tool catalogue tests](experiments/egui/tests/tool_catalog.rs) and [<kbd>Open</kbd>](experiments/egui/tests/accessibility.rs) [AccessKit UI tests](experiments/egui/tests/accessibility.rs).
-- [<kbd>Open</kbd>](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual acceptance.
-- [<kbd>Open</kbd>](docs/research/EGUI_LICENSE_REVIEW.md) [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) — exact locked dependency expressions, bundled font inputs and distribution notice gates.
-- [<kbd>Open</kbd>](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) [native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) — manual Windows, macOS and Linux launch and interaction checklist.
-- [<kbd>Open</kbd>](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) [screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) — Windows NVDA/Narrator, macOS VoiceOver and Linux Orca.
-
-<a id="workflows-tests-and-code"></a>
-
-#### Workflows, tests and code
-
-- [<kbd>Open</kbd>](.github/workflows/quality.yml) [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
-- [<kbd>Open</kbd>](.github/workflows/egui-experiment.yml) [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
-- [<kbd>Open</kbd>](test/) [Regression tests](test/) — Node.js and Python test coverage.
-- [<kbd>Open</kbd>](src/) [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
-- [<kbd>Open</kbd>](scripts/) [Developer scripts](scripts/) and [<kbd>Open</kbd>](tools/) [audit tools](tools/) — repository-maintenance and inventory utilities.
-- [<kbd>Open</kbd>](config/) [Configuration](config/) — approved allowlist and toolchain standards.
-- [<kbd>Open</kbd>](docs/research/) [Research documents](docs/research/) — design, evaluation and accessibility notes.
-
-<a id="github-project-pages"></a>
-
-#### GitHub project pages
-
-- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues) [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
-- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
-- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/actions) [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
-- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
-- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/branches) [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
-
-<a id="official-upstream-reference-index"></a>
-
-#### Official upstream reference index
-
-- [<kbd>Open</kbd>](#official-upstream-references) [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
-
-
-<a id="official-upstream-references"></a>
-
-#### Official upstream references
-
-These links point to the upstream documentation for the technologies used by this repository. Check version-specific notes before changing pinned dependencies.
-
-| Area | Official reference |
-| --- | --- |
-| Node.js | [Node.js documentation](https://nodejs.org/docs/latest/api/) · [Node.js releases](https://nodejs.org/en/about/previous-releases) |
-| npm | [npm CLI documentation](https://docs.npmjs.com/cli/v11) |
-| Rust | [The Rust book](https://doc.rust-lang.org/book/) · [Rust release notes](https://doc.rust-lang.org/releases.html) |
-| Cargo and rustup | [Cargo book](https://doc.rust-lang.org/cargo/) · [rustup documentation](https://rust-lang.github.io/rustup/) |
-| Python | [Python documentation](https://docs.python.org/3/) |
-| Git and GitHub | [Git documentation](https://git-scm.com/doc) · [GitHub Actions](https://docs.github.com/actions) · [GitHub REST API](https://docs.github.com/rest) · [GitHub GraphQL API](https://docs.github.com/graphql) |
-| egui and eframe | [egui 0.38.0 release](https://github.com/emilk/egui/releases/tag/0.38.0) · [egui docs](https://docs.rs/egui/0.38.0) · [eframe docs](https://docs.rs/eframe/0.38.0) |
-| Accessibility | [AccessKit](https://accesskit.dev/) · [egui accessibility guide](https://github.com/emilk/egui/blob/0.38.0/docs/accessibility.md) · [egui_kittest 0.38.0](https://docs.rs/egui_kittest/0.38.0/egui_kittest/) |
-
----
 
 ## README maintenance
 
@@ -666,4 +597,4 @@ These links point to the upstream documentation for the technologies used by thi
 - Keep the internal egui experiment clearly separate from Brightdesk's ten customer products, the Suite and production runtime. Do not imply customer packaging, full platform support or screen-reader acceptance without recorded evidence.
 - Keep all reference links within this repository or to official upstream project documentation. Avoid adding unrelated services or new runtime dependencies just to expand the README.
 
-**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** Brightdesk proprietary / all rights reserved.
+**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** MIT (Copyright © 2026 Brightdesk).

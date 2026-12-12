@@ -1,19 +1,21 @@
-Brightdesk Proprietary Notice
-Copyright (c) 2026 Brightdesk. All rights reserved.
+MIT License
 
-This repository, including its source code, documentation, configuration,
-and other materials (the "Materials"), is proprietary to Brightdesk.
+Copyright (c) 2026 Brightdesk
 
-No permission or licence is granted by this notice to use, reproduce, modify,
-adapt, distribute, sublicense, publish, make available, or create derivative
-works from the Materials. Any permission to do so must be granted separately
-in writing by Brightdesk.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-This notice does not replace, restrict, or override the licence terms of
-third-party software or other materials that are separately identified as
-third-party works. Those works remain subject to their own applicable licence
-terms and notices.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-The absence of an open-source licence must not be interpreted as permission
-to copy, redistribute, publish, or use the Materials outside the rights
-provided by applicable law or a separate written permission from Brightdesk.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

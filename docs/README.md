@@ -7,13 +7,15 @@ implementation area you need.
 
 | Area | Open |
 | --- | --- |
-| Overview and project status | [Repository README](../README.md) |
-| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
-| Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
-| Security reporting and safe handling | [Security policy](../SECURITY.md) |
-| Support and common questions | [Support guide](../SUPPORT.md) |
-| Copyright and usage permissions | [Brightdesk licence notice](../LICENSE) |
+| Main document navigation and overview | [Repository README](../README.md) |
+| Additional documents and project resources | [More](../MORE.md) |
 | Collaboration expectations | [Code of Conduct](../CODE_OF_CONDUCT.md) |
+| Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
+| MIT licence terms | [MIT License](../LICENSE) |
+| Licensing approach and third-party notices | [Licensing guide](../LICENSING.md) |
+| Security reporting and safe handling | [Security policy](../SECURITY.md) |
+| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
+| Support and common questions | [Support guide](../SUPPORT.md) |
 
 ## Developer tools
 
@@ -24,11 +26,12 @@ implementation area you need.
 | [Issue triage](ISSUE_TRIAGE.md) | Read-only issue listing, ranking and duplicate suggestions. |
 | [Language strategy](language-strategy.md) | Language inventory and portfolio guidance. |
 | [egui evaluation](research/EGUI_EVALUATION.md) | Suitability, architecture, compatibility, licensing and placement decision. |
+| [Native egui integration](EGUI_INTEGRATION.md) | How the native GUI calls the existing CLI, tool catalogue and safe extension points. |
+| [egui application](../experiments/egui/README.md) | Native Developer Tools interface, connected CLI panels and data boundaries. |
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated checks and manual screen-reader gates. |
-| [Native egui integration](EGUI_INTEGRATION.md) | Architecture, reusable tool catalogue, launch instructions and safe extension points. |
-| [egui application](../experiments/egui/README.md) | Native Developer Tools interface, connected CLI panels and data/accessibility boundaries. |
-| [egui dependency and font licence review](research/EGUI_LICENSE_REVIEW.md) | Locked dependency licence metadata, embedded font inputs and distribution notice gates. |
+| [egui licence review](research/EGUI_LICENSE_REVIEW.md) | Locked dependency metadata, bundled font inputs and distribution notice gates. |
 | [egui desktop acceptance](testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch/interaction record. |
+| [egui screen-reader acceptance](testing/EGUI_SCREEN_READER_ACCEPTANCE.md) | Manual Windows NVDA/Narrator, macOS VoiceOver and Linux Orca record. |
 
 ## Source map
 
@@ -41,7 +44,8 @@ implementation area you need.
 | Audit and inventory tools | [tools/](../tools/) |
 | GitHub Actions workflows | [Workflows](../.github/workflows/) |
 | Research notes | [Research](research/) |
-| Native UI experiment | [egui experiment](../experiments/egui/) |
+| Native UI launcher | [src/egui-launch.mjs](../src/egui-launch.mjs) |
+| Native UI bridge and application | [egui experiment](../experiments/egui/) |
 
 ## Repository navigation
 
