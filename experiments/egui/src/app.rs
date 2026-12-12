@@ -262,7 +262,7 @@ impl eframe::App for DeveloperToolsApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.collect_finished_run();
 
-        egui::TopBottomPanel::top("application-header").show_inside(ui, |ui| {
+        egui::Panel::top("application-header").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.heading(
                     RichText::new("brightdesk")
@@ -281,12 +281,12 @@ impl eframe::App for DeveloperToolsApp {
             });
         });
 
-        egui::SidePanel::left("tool-navigation")
+        egui::Panel::left("tool-navigation")
             .resizable(true)
-            .default_width(245.0)
-            .show_inside(ui, |ui| self.show_navigation(ui));
+            .default_size(245.0)
+            .show(ui, |ui| self.show_navigation(ui));
 
-        egui::CentralPanel::default().show_inside(ui, |ui| {
+        egui::CentralPanel::default().show(ui, |ui| {
             self.show_selected_tool(ui);
         });
     }
