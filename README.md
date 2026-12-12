@@ -8,7 +8,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
     <td><a href="README.md">README</a></td>
     <td><a href="CODE_OF_CONDUCT.md">Code of Conduct</a></td>
     <td><a href="CONTRIBUTING.md">Contributing</a></td>
-    <td><a href="LICENSE">License</a></td>
+    <td><a href="LICENSE">MIT License</a></td>
     <td><a href="SECURITY.md">Security</a></td>
     <td>
       <details>
@@ -105,7 +105,7 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
 
-> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
+> **Licensing:** Brightdesk Developer Tools is released under the [MIT License](LICENSE). The MIT terms apply to original repository materials; separately identified third-party components remain subject to their own licence notices.
 
 ## Repository purpose and scope
 
@@ -570,4 +570,4 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - Keep the internal egui experiment clearly separate from Brightdesk's ten customer products, the Suite and production runtime. Do not imply customer packaging, full platform support or screen-reader acceptance without recorded evidence.
 - Keep all reference links within this repository or to official upstream project documentation. Avoid adding unrelated services or new runtime dependencies just to expand the README.
 
-**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** Brightdesk proprietary / all rights reserved.
+**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** MIT (Copyright © 2026 Brightdesk).
