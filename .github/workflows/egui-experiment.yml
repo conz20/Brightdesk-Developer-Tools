@@ -6,12 +6,12 @@ on:
     paths:
       - "experiments/egui/**"
       - ".github/workflows/egui-experiment.yml"
-  push:
-    branches: [main]
-    paths:
-      - "experiments/egui/**"
-      - ".github/workflows/egui-experiment.yml"
   workflow_dispatch:
+
+# Verify each experiment change before merge; cancel superseded PR runs.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
