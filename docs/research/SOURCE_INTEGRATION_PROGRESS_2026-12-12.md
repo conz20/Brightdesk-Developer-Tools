@@ -70,12 +70,12 @@ This note records the latest evidence for two existing source-import pull reques
 
 ## Decks — DeckCraft
 
-- New integration-plan PR: [Brightdesk-Decks PR #76](https://github.com/conz20/Brightdesk-Decks/pull/76), branch \`research/deckcraft-engine-integration-2026-12-12\`.
-- Upstream source: [Storytold DeckCraft](https://github.com/storytold/deckcraft), version \`0.20.0\`, exact commit \`720c81d951b5e74f4c3d547334a27fc89d952405\`.
+- New integration-plan PR: [Brightdesk-Decks PR #76](https://github.com/conz20/Brightdesk-Decks/pull/76), branch `research/deckcraft-engine-integration-2026-12-12`.
+- Upstream source: [Storytold DeckCraft](https://github.com/storytold/deckcraft), version `0.20.0`, exact commit `720c81d951b5e74f4c3d547334a27fc89d952405`.
 - The source tree is pinned centrally in [Brightdesk Engine PR #24](https://github.com/conz20/Brightdesk-Engine/pull/24), rather than copied as a second full workspace into Decks.
-- Inspected candidate crate manifests: \`deckcraft-model\`, \`deckcraft-geom\`, \`deckcraft-color\` and \`deckcraft-pptx\`. These depend on Craft DrawingML and PresentationML/OPC/XML/CFB packages from \`storytold/craft-libs\` commit \`c7f3ca30aba60683533097983e3a3a18eace6348\`.
+- Inspected candidate crate manifests: `deckcraft-model`, `deckcraft-geom`, `deckcraft-color` and `deckcraft-pptx`. These depend on Craft DrawingML and PresentationML/OPC/XML/CFB packages from `storytold/craft-libs` commit `c7f3ca30aba60683533097983e3a3a18eace6348`.
 - The plan proposes a versioned shared Engine adapter and keeps Decks' Electron UI, local project storage and Brightdesk branding.
-- \`deckcraft-engine\` is excluded initially because it directly depends on \`deckcraft-pdf\`. PDF conversion, upstream egui UI, apps, CLI, MCP/agent automation, updater, nightly services, media codecs and ArtCraft branding/assets are explicitly excluded.
+- `deckcraft-engine` is excluded initially because it directly depends on `deckcraft-pdf`. PDF conversion, upstream egui UI, apps, CLI, MCP/agent automation, updater, nightly services, media codecs and ArtCraft branding/assets are explicitly excluded.
 - This is a documentation-only draft PR. No DeckCraft crate has been added to the Decks production dependency graph; no compile/test or PowerPoint parity is claimed.
 
 ## Current status and boundaries
