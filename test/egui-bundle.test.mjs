@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -116,9 +116,9 @@ test('macOS bundle is a Finder app with the runtime and CLI in Contents/Resource
 
   const contents = path.join(outputDir, 'Contents');
   const resources = path.join(contents, 'Resources');
-  assert.equal(
-    await readFile(path.join(contents, 'MacOS', 'BrightdeskDeveloperTools'), 'utf8'),
-    'native app fixture\n'
+  assert.deepEqual(
+    await readFile(path.join(contents, 'MacOS', 'BrightdeskDeveloperTools')),
+    await readFile(fixture.appExecutable)
   );
   assert.equal(
     await readFile(path.join(resources, 'runtime', 'node')).then(bytes => bytes.length),
@@ -157,7 +157,7 @@ test('bundle verifier runs the copied Node runtime and CLI in the bundle root', 
   const manifest = JSON.parse(await readFile(path.join(layoutRoot, 'bundle-manifest.json'), 'utf8'));
   assert.equal(result.ok, true);
   assert.equal(result.nodeVersion, process.version);
-  assert.equal(result.cliRoot, layoutRoot);
+  assert.equal(await realpath(result.cliRoot), await realpath(layoutRoot));
   assert.equal(result.architecture, process.arch);
   assert.equal(manifest.target.platform, process.platform);
   assert.equal(manifest.target.architecture, process.arch);
