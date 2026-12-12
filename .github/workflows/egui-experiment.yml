@@ -67,3 +67,15 @@ jobs:
 
       - name: Compile the native desktop prototype
         run: cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
+
+      - name: Build the distributable native executable
+        run: cargo +1.100.1 build --release --manifest-path experiments/egui/Cargo.toml --locked
+
+      - name: Verify the native executable exists
+        shell: bash
+        run: |
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test -f target/release/brightdesk-egui-experiment.exe
+          else
+            test -x target/release/brightdesk-egui-experiment
+          fi
