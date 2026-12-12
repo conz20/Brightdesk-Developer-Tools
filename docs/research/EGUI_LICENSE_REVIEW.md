@@ -85,6 +85,12 @@ Official licence references:
 - [SIL Open Font Licence 1.1 — official site](https://openfontlicense.org/)
 - [SIL Open Font Licence FAQ](https://openfontlicense.org/ofl-faq/)
 
+## Additional runtime and package requirements
+
+The current application is a native GUI shell around the existing JavaScript CLI. Any future self-contained downloadable bundle must also include the exact Node.js 26.14.0 runtime and the required Brightdesk CLI source/configuration. Including Node.js adds its own licence and third-party notice obligations to the review. The official GitHub CLI remains an external operator-installed dependency for live GitHub panels; no GitHub credentials may be bundled.
+
+The current EGUI CI workflow only builds the native executable in the temporary runner workspace. It does not yet assemble a complete portable bundle, attach notices, sign/notarise it, create OS installers or publish downloads. These activities must be verified as distinct release steps.
+
 ## Decision and remaining gates
 
 - This inventory does **not** approve inclusion in customer installers or any public binary release.
