@@ -67,6 +67,7 @@ The tests in `experiments/egui/tests/accessibility.rs` use the same `show_access
 
 - the harness can build the component panel with its accessibility checks enabled;
 - the linked filter label exposes the text editor under its accessible name;
+- the filter updates visible sample rows using case-insensitive matches against repository names and descriptions, and shows a no-match message when there are no results;
 - the checkbox, slider, progress indicator and reset button can be found by their names;
 - the checkbox can be operated through the test harness and updates state;
 - the reset button restores the sample controls to their documented defaults.

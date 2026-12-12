@@ -46,7 +46,7 @@ See the integration guide at ../../docs/EGUI_INTEGRATION.md for the command cata
 
 The native eframe application enables AccessKit through the explicit accesskit feature. The filter text field is connected to its visible label with Response::labelled_by. The checkbox, slider, progress indicator and reset button have descriptive visible names.
 
-The shared component panel is rendered by both the application and its egui_kittest tests. The tests query controls by accessible role and name, exercise the checkbox and reset button, and keep the harness's AccessKit accessibility check enabled.
+The shared component panel is rendered by both the application and its egui_kittest tests. Its filter searches six fixed local sample repositories by name or description, case-insensitively, and displays a no-match message when appropriate. The tests query the matching row by accessible name, check the filter rules, query controls by accessible role and name, exercise the checkbox and reset button, and keep the harness's AccessKit accessibility check enabled.
 
 See the Brightdesk egui accessibility guide at ../../docs/research/EGUI_ACCESSIBILITY.md. The upstream egui accessibility documentation is also linked from that guide.
 

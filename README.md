@@ -563,7 +563,7 @@ node bin/brightdesk-dev.mjs gui
 
 The window exposes 12 registered read-only panels. Each panel invokes an existing CLI command using fixed arguments, then displays the result in the native window. It reuses the existing approved 29-repository allowlist and GitHub access path; the Rust application does not contain a second GitHub client or store credentials.
 
-The bridge runs commands in the background and requests a window repaint when a result arrives. This keeps the interface responsive and makes completed output visible without requiring another click. The GUI does not expose the CLI's write-capable history/cache operations, issue or pull-request changes, approvals, merges, releases or repository settings changes.
+The bridge runs commands in the background and requests a window repaint when a result arrives. This keeps the interface responsive and makes completed output visible without requiring another click. The separate Accessibility preview filters six fixed local sample repositories by name or description and shows a clear no-match state; it does not query or filter the live Brightdesk portfolio. The GUI does not expose the CLI's write-capable history/cache operations, issue or pull-request changes, approvals, merges, releases or repository settings changes.
 
 The project remains an internal engineering tool. It is not a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution. It does not add an egui dependency to any of the ten customer products.
 

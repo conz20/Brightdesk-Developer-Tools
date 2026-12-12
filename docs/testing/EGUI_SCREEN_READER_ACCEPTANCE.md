@@ -43,7 +43,8 @@ With the screen reader enabled, complete each check using the keyboard wherever 
 
 4. **Accessibility preview**
    - Open **Accessibility preview**.
-   - Verify the filter field's label, checkbox name and state, slider name and value, progress indicator, and reset button.
+   - Verify the filter field's visible label and that the matching sample repository rows and no-match message are announced meaningfully. It searches six fixed local example records only.
+   - Verify the checkbox name and state, slider name and value, progress indicator, and reset button.
    - Change the checkbox and slider, then activate Reset. Confirm the changed and restored states are announced meaningfully.
 
 5. **Layout and resilience**

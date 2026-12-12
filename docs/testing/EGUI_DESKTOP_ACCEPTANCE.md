@@ -43,7 +43,7 @@ On each operating system, record each check:
 1. The GUI opens as a native desktop window and shows its expected title and Brightdesk styling.
 2. The window can be moved, resized, minimised and closed using normal OS window controls.
 3. Navigation between the available panels works and the current panel is visibly identified.
-4. The filter/search control accepts text, can be cleared and updates the visible local list without freezing the window.
+4. Open **Accessibility preview**. The **Filter sample repositories** field accepts and clears text, then updates the six fixed local sample rows using case-insensitive name or description matching. Confirm that a no-match message appears when nothing matches. This preview uses local example records only; it does not search GitHub or filter the live Brightdesk portfolio.
 5. Selecting a panel does not run a tool automatically. The selected read-only tool runs only after the operator chooses **Run this tool**.
 6. While a tool is running, the window remains responsive and the operator can still move or resize it.
 7. When a background tool completes, its result appears without requiring another click, key press or window event. Confirm this with the background repaint regression scenario.
