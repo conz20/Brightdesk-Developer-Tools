@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createEguiBundle,
+  packageEguiBundleArchive,
   verifyEguiBundle
 } from '../src/egui-bundle.mjs';
 
@@ -39,9 +40,18 @@ const verified = await verifyEguiBundle(created.outputDir, {
   platform: process.platform
 });
 
+const archivePath = path.join(
+  path.dirname(requestedOutput),
+  `brightdesk-developer-tools-${process.platform}-${process.arch}.tar.gz`
+);
+const archive = await packageEguiBundleArchive(created.outputDir, archivePath, {
+  platform: process.platform
+});
+
 process.stdout.write(JSON.stringify({
   ...verified,
   bundleLayout: 'verified',
+  archive,
   distribution: 'blocked',
-  reason: 'CI-only smoke bundle; not for distribution'
+  reason: 'CI-only bundle archive and extraction smoke test; not for distribution'
 }, null, 2) + '\n');
