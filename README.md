@@ -423,7 +423,7 @@ The latest inspected `main` documentation commit is [`c373d1a6`](https://github.
 
 ### Accessibility implementation
 
-The [shared egui controls](experiments/egui/src/lib.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) exercise the same panel used by the native demo. The filter field is connected to its visible label and filters six fixed local sample repositories by name or description, with a no-match message; it does not query GitHub. Tests cover the matching rows, case-insensitive filter behavior, empty results, and accessible names. A Rust bridge test starts Node against a temporary CLI fixture, checks the registered `doctor --json` arguments, and verifies the repository working directory. Read the [accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) for the implementation details and manual acceptance checklist.
+The [shared egui controls](experiments/egui/src/lib.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) exercise the same panel used by the native demo. The filter field is connected to its visible label and filters six fixed local sample repositories by name or description, with a no-match message; it does not query GitHub. Tests cover matching rows, case-insensitive filtering, empty results, and accessible names. Rust bridge tests verify both fixed argument/current-directory hand-off using a temporary fixture and a real invocation of the existing `brightdesk-dev doctor --json` command, whose JSON result is returned to the GUI. Read the [accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) for implementation details and manual acceptance.
 
 AccessKit support and automated widget-tree tests are implementation evidence only. Manual checks with NVDA/Windows Narrator, VoiceOver and Orca have not been recorded, and no WCAG conformance or full platform-accessibility claim is made.
 
@@ -445,6 +445,16 @@ The current native egui integration head is `7c9c2389a04a5258af38c2da357d96d5b2a
 The egui checks include Node.js 26.14.0 setup for the bridge test, committed Cargo.lock verification, Rust 1.100.1 formatting, the full Rust and AccessKit tests, the local sample-filter regression, the Node process bridge test, and native eframe compilation. The bridge test verifies that Rust launches Node with the registered `doctor --json` arguments and runs from the configured repository root.
 
 These automated checks do not replace actual desktop launch/interaction or assistive-technology acceptance. Windows NVDA/Narrator, macOS VoiceOver and Linux Orca remain not run. The dependency/font notice bundle and legal review remain open. No WCAG conformance or customer-distribution approval is claimed.
+
+## Current PR #32 verification — 12 December 2026
+
+The current PR head `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941).
+
+The EGUI jobs verified Node.js 26.14.0, the committed Cargo lockfile, Rust formatting, the full Rust/AccessKit test suite and native eframe compilation on each platform. The test suite covers the local sample filter, the process argument/current-directory hand-off, and a real call to the existing `brightdesk-dev doctor --json` command through the Rust bridge.
+
+The local Accessibility preview filters six fixed sample records only; it does not query GitHub or filter the live portfolio. The bridge test runs the local doctor command from the actual Developer Tools repository root. These checks do not replace manual desktop launch/interaction or assistive-technology acceptance.
+
+**Still outstanding:** manual desktop launch/interaction on Windows, macOS and Linux; NVDA and Narrator on Windows; VoiceOver on macOS; Orca on Linux; and the third-party dependency/font notice and legal review. No WCAG conformance or customer-distribution approval is claimed.
 
 ## Install and verify
 

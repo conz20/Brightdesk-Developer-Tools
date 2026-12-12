@@ -77,7 +77,7 @@ Run Rust formatting and tests:
     cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml --locked
     cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
 
-The Rust test suite includes a bridge test that launches Node against a temporary CLI fixture, verifies the registered `doctor --json` arguments and confirms the process runs from the configured repository root. The shared Accessibility preview tests also check local sample filtering and the no-match state. The GitHub-hosted EGUI workflow installs Node.js 26.14.0 before running these tests on Ubuntu, Windows and macOS.
+The Rust suite covers local sample filtering, a fixture-based Node process invocation with fixed CLI arguments and the repository working directory, and a real `brightdesk-dev doctor --json` invocation through the Rust bridge. The real doctor test runs locally against this checkout and does not contact GitHub or inspect customer projects. The GitHub-hosted EGUI workflow installs Node.js 26.14.0 before running these tests on Ubuntu, Windows and macOS.
 
 The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. A workflow result must be checked against the exact pull-request head before claiming the integration passed.
 

@@ -211,25 +211,26 @@ The validation used short-lived private repository Contents: Read access. Privat
 
 ## Current PR #32 exact-head verification — 12 December 2026
 
-The current native egui integration at commit `7c9c2389a04a5258af38c2da357d96d5b2aa8a4c` passed the GitHub-hosted validation on Ubuntu, macOS and Windows:
+The current native egui integration at commit `004f7bc9269e967bca8e5d442191350601d51914` passed GitHub-hosted validation on Ubuntu, macOS and Windows:
 
-- [EGUI workflow run 48953068393](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068393): all three platform jobs passed.
-- [Developer Tools quality run 48953068414](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068414): all three platform quality jobs and the Python portfolio-audit job passed.
+- [EGUI workflow run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941): all three platform jobs passed.
+- [Developer Tools quality run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943): all platform quality jobs and the Python portfolio-audit job passed.
 
-The EGUI workflow checked Node.js 26.14.0 availability for the bridge test, the committed Cargo.lock with `cargo metadata --locked`, Rust formatting, the full Rust and AccessKit tests, and native `cargo check --locked` compilation on each platform.
+The EGUI workflow checked Node.js 26.14.0 setup, committed Cargo.lock verification, Rust formatting, the complete Rust/AccessKit tests and native eframe compilation on all three platforms.
 
-The updated automated tests cover two additional behaviors:
-
-- **Local Accessibility preview filter:** the preview displays matching rows from six fixed sample repositories, matches names and descriptions case-insensitively, and provides a no-match state. This uses local sample data only; it does not make GitHub requests or filter the live Brightdesk portfolio.
-- **Rust-to-Node bridge hand-off:** a Rust unit test creates a temporary CLI fixture, starts Node through the same bridge used by the GUI, checks the registered `doctor --json` arguments, and verifies that the process runs from the configured repository root. This verifies process launch, arguments and working-directory hand-off without contacting GitHub or reading customer documents.
+The automated tests cover:
+- **Local Accessibility preview filter:** six fixed local example repositories, case-insensitive name and description matching, and a clear no-match message. The preview makes no GitHub requests and does not search the live portfolio.
+- **Bridge argument and working-directory hand-off:** the Rust bridge starts Node against a temporary CLI fixture and verifies the fixed registered `doctor --json` arguments and repository working directory.
+- **Real existing CLI command:** the Rust bridge starts the current `bin/brightdesk-dev.mjs doctor --json` command from the Developer Tools checkout and verifies that its JSON report is returned successfully.
 
 | Check | Ubuntu | macOS | Windows |
 | --- | --- | --- | --- |
-| Node.js 26.14.0 available for bridge test | PASS | PASS | PASS |
+| Node.js 26.14.0 available for bridge tests | PASS | PASS | PASS |
 | Committed Cargo.lock verification | PASS | PASS | PASS |
 | Rust formatting | PASS | PASS | PASS |
-| Full Rust and AccessKit tests, including filter and bridge tests | PASS | PASS | PASS |
+| Rust and AccessKit tests, including sample filter and both bridge tests | PASS | PASS | PASS |
 | Native eframe compilation | PASS | PASS | PASS |
 | Developer Tools Node/Python quality suite | PASS | PASS | PASS |
 
-**Still NOT RUN:** actual GUI launch and interaction on Windows, macOS and Linux; Windows NVDA and Narrator; macOS VoiceOver; Linux Orca. The third-party dependency/font notice bundle and legal review remain incomplete. Automated tests and successful compilation do not establish WCAG conformance or customer-distribution approval.
+**Still NOT RUN:** actual desktop launch and interaction on Windows, macOS and Linux; Windows NVDA and Narrator; macOS VoiceOver; Linux Orca. The third-party dependency/font notice bundle and legal review remain incomplete. Automated tests and successful compilation do not establish WCAG conformance or customer-distribution approval.
+
