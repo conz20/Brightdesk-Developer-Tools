@@ -115,9 +115,15 @@ test('bundle verifier runs the copied Node runtime and CLI in the bundle root', 
   });
 
   const result = await verifyEguiBundle(outputDir, { platform: process.platform });
+  const manifest = JSON.parse(await readFile(path.join(outputDir, 'bundle-manifest.json'), 'utf8'));
   assert.equal(result.ok, true);
   assert.equal(result.nodeVersion, process.version);
   assert.equal(result.cliRoot, outputDir);
+  assert.equal(result.architecture, process.arch);
+  assert.equal(manifest.target.platform, process.platform);
+  assert.equal(manifest.target.architecture, process.arch);
+  assert.match(manifest.nativeExecutable.sha256, /^[a-f0-9]{64}$/);
+  assert.match(manifest.nodeRuntime.sha256, /^[a-f0-9]{64}$/);
 });
 
 test('bundle refuses project dependencies that are not included in the runtime layout', async t => {
@@ -153,5 +159,25 @@ test('bundle refuses an unknown target platform', async t => {
       platform: 'plan9'
     }),
     /platform must be win32, darwin or linux/
+  );
+});
+
+test('bundle verifier rejects a runtime modified after the manifest was written', async t => {
+  const fixture = await createFixture();
+  t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
+  const outputDir = path.join(fixture.temporaryRoot, 'tampered-bundle');
+
+  await createEguiBundle({
+    repositoryRoot: fixture.repositoryRoot,
+    outputDir,
+    appExecutable: fixture.appExecutable,
+    nodeExecutable: process.execPath,
+    platform: process.platform
+  });
+  await writeFile(path.join(outputDir, 'runtime', process.platform === 'win32' ? 'node.exe' : 'node'), 'modified runtime');
+
+  await assert.rejects(
+    verifyEguiBundle(outputDir, { platform: process.platform }),
+    /SHA-256 mismatch/
   );
 });
