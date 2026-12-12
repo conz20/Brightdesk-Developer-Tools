@@ -2,7 +2,7 @@
 
 **Status: technical inventory recorded; distribution review not approved.**
 
-This record covers the exact dependency resolution committed at `experiments/egui/Cargo.lock` for the private EGUI integration in PR #32. The inventory was generated from the locked dependency metadata with Rust/Cargo 1.100.1 in a temporary GitHub-hosted runner. It does not publish the private source, Cargo.lock, raw metadata JSON or build artifacts.
+This record covers the exact dependency resolution committed at `experiments/egui/Cargo.lock` for the internal EGUI integration proposed in PR #32. The inventory was generated from the locked dependency metadata with Rust/Cargo 1.100.1 in a temporary GitHub-hosted runner. It does not attach the raw metadata JSON or build artifacts.
 
 ## Scope and evidence
 
@@ -95,3 +95,12 @@ Official licence references:
 - Obtain the appropriate legal review before distribution; this document is a technical inventory, not legal advice.
 
 The EGUI app remains open and draft in PR #32. Its committed lockfile and build/test checks have passed on GitHub-hosted Ubuntu, Windows and macOS, but actual desktop launch/interaction and manual screen-reader acceptance are separate outstanding checks.
+
+
+## GitHub build artifacts and public repository access
+
+The GitHub repository `conz20/Brightdesk-Developer-Tools` is currently **public**. GitHub documents that people signed in with read access to a repository can download its Actions artifacts; public repository readers therefore cannot be treated as a private audience for an uploaded executable ([GitHub: Downloading workflow artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)). A short retention period does not make an artifact private: public repositories can set artifact retention from 1 to 90 days ([GitHub: Actions repository settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository)).
+
+For that reason, the EGUI workflow does **not** upload executables as Actions artifacts and does not create a release. The new CI build step compiles and verifies the platform-native release executable on the hosted runner, then leaves it in the temporary runner workspace to be discarded. This proves that the executable can be built without making it publicly downloadable.
+
+Before any public binary release, complete the exact third-party notice bundle and appropriate legal review, then review signing, checksums, provenance and update/rollback handling. Do not describe temporary CI build output as a downloadable application.
