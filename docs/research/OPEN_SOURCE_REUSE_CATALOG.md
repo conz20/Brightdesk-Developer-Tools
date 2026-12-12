@@ -28,7 +28,9 @@ The supplied [Microsoft GitHub organisation repository directory](https://github
 | [Monaco Editor](https://github.com/microsoft/monaco-editor) | MIT | SQL, formula/expression and code editor surface — Database, Sheets, Workspace | Candidate editor, not a database or spreadsheet engine. Test Electron worker packaging and offline loading. |
 | [Office Add-in samples](https://github.com/OfficeDev/Office-Add-in-samples) | MIT | Ribbon commands, task panes, document interaction and host patterns — Pages, Sheets, Decks | Samples/reference only. Brightdesk must not require an installed Office host or Office runtime. |
 | [Advanced Formula Environment](https://github.com/microsoft/advanced-formula-environment) | MIT | Formula editor, named functions, ranges and LAMBDA workflow — Sheets | Excel add-in, not a standalone calculation engine. Check host dependencies before selecting code. |
+| [Power Fx](https://github.com/microsoft/Power-Fx) | MIT | Spreadsheet-like formula language, compiler/interpreter, table and record formulas — Sheets, Forms, Lists, Database | Strong formula/logic engine candidate. The compiler is C#/.NET, so it needs a deliberate local bridge; it is not a drop-in JavaScript package. Retain Microsoft copyright notice. |
 | [Office Online test tools and documentation](https://github.com/microsoft/Office-Online-Test-Tools-and-Documentation) | Public Microsoft repository; check file-level licences | Office web integration and test ideas — Developer Tools research | Reference first; not every document or test asset is necessarily reusable code. |
+| [Power Apps samples](https://github.com/microsoft/PowerApps-Samples) | MIT | Form/component examples and data-entry patterns — Forms, Lists, Workspace | Sample code, not the Power Apps product. Many examples assume Dataverse or Power Platform services; use only isolated, locally adaptable samples. |
 
 Key Microsoft technical references:
 - [Word, Excel and PowerPoint standards](https://learn.microsoft.com/openspecs/office_standards): ODF and Open XML standards documentation, including ECMA-376 / ISO/IEC-29500.
@@ -43,7 +45,7 @@ Key Microsoft technical references:
 | [DeckCraft](https://github.com/storytold/deckcraft) | MIT OR Apache-2.0 for covered code | Decks | Strong Rust presentation/PPTX, DrawingML, rendering, theme, animation and media candidate. Multi-crate workspace with pinned shared libraries. Exclude ArtCraft brand assets. |
 | [Grist Core](https://github.com/gristlabs/grist-core) | Apache-2.0 Community Edition | Database, Lists, Sheets | Relational spreadsheet/database with formulas and views. Large Python/TypeScript codebase with server-oriented architecture; inspect desktop/local mode and remove hosted-service assumptions. |
 | [AFFiNE](https://github.com/toeverything/AFFiNE) | MIT for currently available Community Edition; Enterprise Edition is separate | Workspace, Notes, Planner | Workspace pages, block documents, notes and boards. Audit the CE tree, dependencies, network/sync/backend assumptions; do not use unpublished Enterprise code. |
-| [Noteriv](https://www.noteriv.com/) | MIT, per project licence statement | Notes, Workspace | Local Markdown, wiki-links, graph, canvas and filesystem notes. Rust + Tauri, so adapt to Electron and inspect current repository/assets. |
+| [Noteriv](https://github.com/thejacedev/Noteriv) | MIT; Jace copyright notice must be retained | Notes, Workspace | Local Markdown, wiki-links, graph, canvas and filesystem notes. Rust + Tauri with a Next.js desktop shell. Upstream also has GitHub/WebDAV sync, token storage and web services; only local editing/storage modules are candidates for Brightdesk. |
 | [Super Productivity](https://github.com/super-productivity/super-productivity) | MIT | To Do, Planner | Offline-first personal tasks, due dates, timeboxing, timers and daily planning. Upstream describes itself as personal focused work, not team project management. |
 | [TanStack Table](https://github.com/TanStack/table) | MIT | Lists, Database, Sheets | Headless table state, sorting, filtering, grouping, pagination and selection. Check React/framework fit; it is not a complete visual grid. |
 | [Form.io JavaScript](https://github.com/formio/formio.js) | MIT for formio.js; separate [Form.io API core](https://github.com/formio/formio) is OSL-3.0 | Forms | Consider only the MIT front-end renderer/SDK after dependency review. Do not mistake the OSL-3.0 API engine for MIT or add Form.io hosting. Store responses in Brightdesk's local data layer. |
@@ -81,7 +83,7 @@ Therefore:
 - Their build graphs depend on shared craft-libs revisions; copying just the app repository may not be enough to build it.
 - Prefer evaluating document/workbook/presentation engine crates separately from upstream UI and branding. A full Rust UI replacement would be a major architecture change.
 - Open XML SDK is C#/.NET and needs an intentional integration design.
-- JavaScript editor/table libraries must be tested in Electron with workers, file loading, keyboard support, accessibility and offline packaging.
+- JavaScript editor/table libraries must be tested in Electron with workers, file loading, keyboard support, accessibility and offline packaging. Monaco documents a worker limitation for pages loaded from file://, so the Electron integration must explicitly solve worker loading without weakening security.
 - Do not introduce remote services, accounts, cloud databases, telemetry or hosted AI into customer apps.
 
 ## Required import process
@@ -123,6 +125,8 @@ The first implementation PR must record the source commit and file list, licence
 - [Monaco Editor](https://github.com/microsoft/monaco-editor)
 - [Office Add-in samples](https://github.com/OfficeDev/Office-Add-in-samples)
 - [Advanced Formula Environment](https://github.com/microsoft/advanced-formula-environment)
+- [Microsoft Power Fx](https://github.com/microsoft/Power-Fx)
+- [Microsoft Power Apps samples](https://github.com/microsoft/PowerApps-Samples)
 - [WordCraft](https://github.com/storytold/wordcraft)
 - [GridCraft](https://github.com/storytold/gridcraft)
 - [DeckCraft](https://github.com/storytold/deckcraft)
