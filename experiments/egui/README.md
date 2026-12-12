@@ -16,6 +16,8 @@ For an optimised build:
 
 The launcher uses the Rust toolchain pinned in this folder and starts the native app. It passes the running Node.js executable, CLI entry point and repository root to the application, so the GUI and terminal use the same Developer Tools implementation.
 
+**Local prerequisite:** this launcher builds the native executable with Cargo on the computer that opens the window. It requires Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and the platform's native build prerequisites. GitHub Actions checks the code on hosted runners but does not currently publish a prebuilt desktop app. A computer without Cargo cannot launch the GUI yet. Prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
+
 You can also run the Rust app directly from the repository root:
 
     cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml
@@ -61,7 +63,7 @@ Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narra
 - Accessibility test dependency: egui_kittest 0.38.0, development-only.
 - The egui workflow checks formatting, tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners.
 - `Cargo.lock` is committed and generated with Cargo 1.100.1. CI validates the committed dependency resolution with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`; ordinary CI does not regenerate the lockfile.
-- The committed lockfile and native application passed all three GitHub-hosted operating-system checks in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708).
+- The current PR #32 head passed the native egui workflow on all three GitHub-hosted operating systems in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). The Developer Tools quality and portfolio-audit jobs also passed on the current PR head in [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786).
 - The locked dependency and bundled-font licence inventory is recorded in [the EGUI licence review](../../docs/research/EGUI_LICENSE_REVIEW.md). It is a technical inventory, not distribution approval; third-party notices and legal review remain required before any binary distribution.
 - Native OS build prerequisites vary. Consult the upstream egui README and eframe documentation before installing platform libraries.
 
