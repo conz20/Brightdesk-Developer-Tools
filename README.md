@@ -1,6 +1,6 @@
 # Brightdesk Developer Tools
 
-Local developer diagnostics and utilities for Brightdesk repositories.
+Cross-repository developer diagnostics, pull-request review and portfolio audit tools for Brightdesk.
 
 
 ## Start here
@@ -11,7 +11,7 @@ Use this page as the starting point. The README explains what the tools do, how 
 
 ### What this toolkit helps you do
 
-- **Check a project:** inspect a local repository's setup and report missing or inconsistent development files with `brightdesk-dev doctor`.
+- **Check a project:** inspect a local repository's setup and report missing or inconsistent development files with `node bin/brightdesk-dev.mjs doctor`.
 - **Review pull requests:** collect approved Brightdesk pull-request information, evaluate current-head evidence, rank items for human review and create a local HTML overview.
 - **Review issues:** list and prioritise issues and suggest possible duplicates for a person to check.
 - **Audit the Brightdesk portfolio:** inspect approved repository inventories, package declarations, lockfiles, toolchain pins, language coverage, licence/provenance records and selected release evidence.
@@ -56,10 +56,10 @@ These commands install the locked development dependencies, check the required N
 
 Most inspection commands are read-only. They do not change the Brightdesk repositories being inspected, install their dependencies, run their project scripts, approve or merge pull requests, or publish releases.
 
-There are two deliberate exceptions to understand:
+There are three deliberate exceptions to understand:
 
-- `prs --cache` and `prs --clear-cache` create or remove the disposable cache on the computer where the command is run.
-- `prs --refresh-history` explicitly writes validated, limited review metadata to the `dashboard-history` path in this repository. It does not write to the monitored repositories. **GitHub currently reports this repository as public**, so anything stored here must be treated as publicly visible. Do not put credentials, private source, customer information or confidential review content in that history.
+- `node bin/brightdesk-dev.mjs prs --cache` and `--clear-cache` create or remove the disposable cache on the computer where the command is run.
+- `node bin/brightdesk-dev.mjs prs --refresh-history` explicitly writes validated, limited review metadata to the `dashboard-history` path in this repository. It does not write to the monitored repositories. **GitHub currently reports this repository as public**, so anything stored here must be treated as publicly visible. Do not put credentials, private source, customer information or confidential review content in that history.
 
 The tool reports evidence; it does not turn an audit result into approval. Missing, inaccessible, stale or unverified information must remain visibly incomplete.
 
@@ -246,7 +246,7 @@ The JSON doctor report includes the inspected path, operating system, actual and
 
 **Status: partial foundation implemented; dashboard integration remains in development.** Use the pull-request review concepts in Storytold's Craft PR Review as a reference, but build a Brightdesk-owned implementation. This belongs in Brightdesk-Developer-Tools. Do not create a separate repository, customer product, runtime dependency or duplicate AI control plane for it.
 
-The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer, shared rate-limit circuit breaker and disposable local queue cache are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from private GitHub storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect current PR evidence and write validated metadata snapshots to the private `dashboard-history` branch. The deterministic priority command (`--rank`) and self-contained local HTML dashboard (`--dashboard`) are also implemented. Ranking keeps known PRs visible as `not-inspected` when a portfolio refresh is incomplete and identifies repositories that could not be checked. The HTML output is a local review aid, not the full interactive detail interface. The private `dashboard-history` branch currently contains metadata snapshots for Developer Tools PRs #18, #19, #20 and #21. A local owner-authenticated `gh` CLI run of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` has not yet been accepted end to end. Remaining work includes the accessible interactive portfolio/repository/detail interface, keyboard and screen-reader acceptance, and local authenticated cross-platform acceptance.
+The open-PR queue, detailed PR evidence reader, GraphQL thread counter, deterministic evaluator, safe refresh coordinator, GitHub history read/write store, history viewer, shared rate-limit circuit breaker and disposable local queue cache are implemented. `brightdesk-dev prs` remains read-only; `brightdesk-dev prs --history` reads saved snapshots from GitHub history storage; `brightdesk-dev prs --refresh-history` is the separate explicit command to inspect current PR evidence and write validated metadata snapshots to the `dashboard-history` branch. GitHub currently reports this repository as public, so those saved records are publicly visible. The deterministic priority command (`--rank`) and self-contained local HTML dashboard (`--dashboard`) are also implemented. Ranking keeps known PRs visible as `not-inspected` when a portfolio refresh is incomplete and identifies repositories that could not be checked. The HTML output is a local review aid, not the full interactive detail interface. The `dashboard-history` branch contains metadata snapshots for Developer Tools PRs #18, #19, #20 and #21. Because this repository is public, those records are publicly visible. A local owner-authenticated `gh` CLI run of `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history` has not yet been accepted end to end. Remaining work includes the accessible interactive portfolio/repository/detail interface, keyboard and screen-reader acceptance, and local authenticated cross-platform acceptance.
 
 The dashboard is a local, operator-only engineering tool for reviewing Brightdesk pull requests across the current owner-approved repository inventory. It must support the Suite, exactly ten customer-product repositories, Brightdesk-AI and the approved shared engineering repositories. Read the current allowlisted inventory rather than hard-coding a permanent repository count. Do not inspect unrelated repositories unless the owner explicitly adds them.
 
@@ -352,7 +352,7 @@ The latest Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39
 
 The number **27** is the count of repositories with mismatches, not the inventory size. The full approved audit scope remains **29 repositories**.
 
-The private Developer Tools repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing private Actions run.
+The repository's own Actions matrix still fails before source steps are recorded. This is separate from the passing public-hosted validation; it is not counted as a source-test failure or as a passing Actions run.
 
 As of 8 December 2026, PR #19 is open, marked ready for review and unmerged; PR #18 remains open and draft. Neither status is owner approval to merge. The authenticated owner-local `brightdesk-dev prs` / `--refresh-history` acceptance and real screen-reader acceptance remain outstanding. Saved history records for PR #18–#21 are historical observations, not current approval of the latest heads.
 
