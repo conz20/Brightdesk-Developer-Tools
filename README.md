@@ -8,7 +8,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
   <a href="#documentation">Documentation</a> ·
   <a href="#repository-purpose-and-scope">Repository purpose</a> ·
   <a href="#supported-platforms">Platforms</a> ·
-  <a href="#approved-toolchain-alignment--7-december-2026">Toolchain</a> ·
+  <a href="#toolchain-alignment">Toolchain</a> ·
   <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
   <a href="#commands">Commands</a> ·
   <a href="#pull-request-review-dashboard">PR review</a> ·
@@ -73,6 +73,8 @@ Develop changes on a feature branch and review them through a pull request. Keep
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Earlier historical quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2. It is retained as historical evidence only and does not verify the current toolchain. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
 The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
+
+<a id="toolchain-alignment"></a>
 
 ## Approved toolchain alignment — 7 December 2026
 
