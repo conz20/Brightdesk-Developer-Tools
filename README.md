@@ -3,6 +3,25 @@
 Local developer diagnostics and utilities for Brightdesk repositories.
 
 
+<p align="center">
+  <a href="#start-here">Start here</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#repository-purpose-and-scope">Repository purpose</a> ·
+  <a href="#supported-platforms">Platforms</a> ·
+  <a href="#toolchain-alignment">Toolchain</a> ·
+  <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#pull-request-review-dashboard">PR review</a> ·
+  <a href="#read-only-github-issue-triage">Issue triage</a> ·
+  <a href="#egui-evaluation">egui</a> ·
+  <a href="#install-and-verify">Install</a> ·
+  <a href="#command-guide">Command guide</a> ·
+  <a href="#package-audit">Package audit</a> ·
+  <a href="#toolchain-audit">Toolchain audit</a> ·
+  <a href="#policies-and-project-boundaries">Policies</a> ·
+  <a href="#more">More</a>
+</p>
+
 ## Start here
 
 Brightdesk Developer Tools is the internal engineering toolkit for inspecting and supporting Brightdesk repositories. This README is the main guide: use the section headings in GitHub's README outline to move between topics, then open the linked guide when you need the complete procedure.
@@ -25,10 +44,10 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) | Portfolio toolchain checks, result meanings and known limits |
 | [Issue triage](docs/ISSUE_TRIAGE.md) | Ranking, duplicate suggestions and read-only boundaries |
 | [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries |
-| [egui experiment](experiments/egui/README.md) | Prototype scope, local run steps, privacy and release status |
+| [egui experiment](experiments/egui/README.md) | Native CLI-connected interface, launch instructions and privacy boundaries |
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
-| [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) | Locked dependency licence metadata, bundled font inputs and distribution notice gates |
-| [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch/interaction record |
+| [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) | Locked dependency expressions, embedded-font notices and distribution gates |
+| [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch and interaction record |
 | [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
 | [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
@@ -56,6 +75,8 @@ Develop changes on a feature branch and review them through a pull request. Keep
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Earlier historical quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2. It is retained as historical evidence only and does not verify the current toolchain. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
 The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
+
+<a id="toolchain-alignment"></a>
 
 ## Approved toolchain alignment — 7 December 2026
 
@@ -323,43 +344,31 @@ The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade6
 
 ## egui evaluation
 
-The original [EGUI evaluation](docs/research/EGUI_EVALUATION.md) records the architecture decision, compatibility and licensing considerations. The implementation is now a native interface connected to the existing Brightdesk Developer Tools CLI; it is not a sample-data-only or customer-facing integration.
+The [EGUI evaluation](docs/research/EGUI_EVALUATION.md) records the technical suitability, architecture and licensing decision. The experiment is now a native egui 0.38.0 interface connected to the existing Brightdesk Developer Tools CLI, rather than a sample-data-only proof of concept.
 
-See [egui and native Developer Tools](#egui-and-native-developer-tools) for the current 12-panel interface, local and read-only GitHub boundaries, committed-lock cross-platform verification and remaining acceptance gates. The detailed engineering references are:
+The native GUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in the Suite or any customer installer. See [egui and native Developer Tools](#egui-and-native-developer-tools) for the current interface, privacy boundaries, exact cross-platform verification and remaining manual acceptance checks.
 
-- [Native EGUI application guide](experiments/egui/README.md)
-- [EGUI integration guide](docs/EGUI_INTEGRATION.md)
-- [EGUI accessibility and manual screen-reader guide](docs/research/EGUI_ACCESSIBILITY.md)
-- [Screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md)
-- [Native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md)
 
-EGUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in any customer installer.
+## Latest repository checkpoint (12 December 2026)
 
-## egui and native Developer Tools
+The latest inspected `main` commit is [`36e8deff`](https://github.com/conz20/Brightdesk-Developer-Tools/commit/36e8deffedf081aa8170e8cf8262babdd045d4e2), which corrects the egui experiment's eframe feature selection. The unsupported `winit/default` feature request was removed. The current [experiment manifest](experiments/egui/Cargo.toml) pins `eframe` to `0.38.0` and `egui_kittest` to `0.38.0`, and explicitly selects `accesskit`, `clipboard`, `default_fonts`, `links`, `wayland`, `wgpu` and `x11`.
 
-Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+### Accessibility implementation
 
-Launch it from this repository checkout with:
+The [shared egui controls](experiments/egui/src/lib.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) now exercise the same panel used by the native demo. The filter field is connected to its visible label; the checkbox, slider, progress indicator and reset button have descriptive names; and the test harness checks accessible widget names and basic interactions through AccessKit. Read the [accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) for the implementation details and manual acceptance checklist.
 
-```sh
-node bin/brightdesk-dev.mjs gui
-```
+AccessKit support and automated widget-tree tests are implementation evidence only. Manual checks with NVDA/Windows Narrator, VoiceOver and Orca have not been recorded, and no WCAG conformance or full platform-accessibility claim is made.
 
-The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
+### Latest GitHub Actions status
 
-The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
+The latest inspected runs for the `main` head above are:
 
-The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
+- [Developer Tools quality run 48908102608](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102608): all four jobs are marked failed.
+- [egui experiment run 48908102560](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48908102560): the Ubuntu, Windows and macOS jobs are marked failed.
 
-**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
+GitHub returned **no recorded steps** for any of these seven jobs, and the job-log requests returned no log files. The workflows therefore did not provide evidence that the CLI checks, Rust formatting, Rust tests or native compilation started. The result must be treated as **unverified**, not as proof that the source code failed or passed. The available run data does not identify the underlying runner or account cause, so no cause is assumed.
 
-A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
-
-- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
-- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
-- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
-- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
-- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
+The egui workflow still generates a temporary Cargo lock during a run. A reviewed `experiments/egui/Cargo.lock` is not yet committed, so reproducible locked builds remain an outstanding gate. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
 
 ## Install and verify
 
@@ -476,17 +485,34 @@ Other languages should be introduced only for a concrete requirement, with an ow
 
 See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy and inventory commands.
 
-## egui experiment and accessibility
+## egui and native Developer Tools
 
-The egui application is an isolated local proof of concept for possible internal developer utilities. It is not a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
 
-The prototype uses fixed sample data. It makes no network requests, does not connect to GitHub, does not read customer files, does not collect telemetry and does not invoke Brightdesk-AI or a model provider.
+Launch it from this repository checkout with:
 
-The experiment enables AccessKit through eframe and has automated tests for accessible widget names and basic interactions. Those tests do not replace manual screen-reader checks. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux still require platform acceptance; no WCAG conformance claim is made.
+```sh
+node bin/brightdesk-dev.mjs gui
+```
 
-- [Experiment guide](experiments/egui/README.md): build/run instructions, privacy boundaries and dependency/release status.
-- [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): accessible labels, custom-widget metadata, automated tests and manual acceptance requirements.
-- [Evaluation](docs/research/EGUI_EVALUATION.md): suitability, scope decision, licensing and repository placement.
+The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
+
+The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
+
+The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
+
+**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
+
+A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
+
+- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
+- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
+- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
+- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
+- [Native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md): manual launch and interaction checks for Windows, macOS and Linux.
+- [Screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md): NVDA, Narrator, VoiceOver and Orca checks.
+
 
 ## Accessibility statement
 
@@ -500,6 +526,136 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - [Code of Conduct](CODE_OF_CONDUCT.md): expected behaviour and how to report a concern.
 - [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
+
+
+
+## More
+
+The links below open the additional repository resources directly. Use the category links to jump to a group, or choose an individual **OPEN** link.
+
+| | |
+| --- | --- |
+| [<kbd>Policies & licence</kbd>](#licensing-policies-and-community) | [<kbd>Docs & getting started</kbd>](#documentation-and-getting-started) |
+| [<kbd>Portfolio & audits</kbd>](#portfolio-toolchain-and-language-audits) | [<kbd>PR & issue tools</kbd>](#pull-request-review-and-issue-tools) |
+| [<kbd>egui & accessibility</kbd>](#egui-experiment-and-accessibility) | [<kbd>Workflows & tests</kbd>](#workflows-tests-and-code) |
+| [<kbd>GitHub project pages</kbd>](#github-project-pages) | [<kbd>Upstream references</kbd>](#official-upstream-reference-index) |
+
+<a id="licensing-policies-and-community"></a>
+
+#### Licensing, policies and community
+
+- [<kbd>Open</kbd>](LICENSE) [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
+- [<kbd>Open</kbd>](package.json) [Package licence metadata](package.json) — package is marked `UNLICENSED`.
+- [<kbd>Open</kbd>](SECURITY.md) [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
+- [<kbd>Open</kbd>](CODE_OF_CONDUCT.md) [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
+- [<kbd>Open</kbd>](CONTRIBUTING.md) [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
+- [<kbd>Open</kbd>](SUPPORT.md) [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
+- [<kbd>Open</kbd>](AGENTS.md) [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
+
+<a id="documentation-and-getting-started"></a>
+
+#### Documentation and getting started
+
+- [<kbd>Open</kbd>](docs/README.md) [Documentation home](docs/README.md) — map of developer guides, references and source areas.
+- [<kbd>Open</kbd>](docs/COMMAND_REFERENCE.md) [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
+- [<kbd>Open</kbd>](README.md#commands) [Commands in this README](README.md#commands) — quick command examples and CLI usage.
+- [<kbd>Open</kbd>](bin/brightdesk-dev.mjs) [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
+- [<kbd>Open</kbd>](package.json) [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
+- [<kbd>Open</kbd>](.github/PULL_REQUEST_TEMPLATE.md) [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/) [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/bug_report.yml) [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/feature_request.yml) [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
+
+<a id="portfolio-toolchain-and-language-audits"></a>
+
+#### Portfolio, toolchain and language audits
+
+- [<kbd>Open</kbd>](config/repository-allowlist.json) [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
+- [<kbd>Open</kbd>](config/toolchain-standards.json) [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
+- [<kbd>Open</kbd>](docs/TOOLCHAIN_AUDIT.md) [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
+- [<kbd>Open</kbd>](docs/PACKAGE_AUDIT.md) [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
+- [<kbd>Open</kbd>](docs/language-strategy.md) [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
+- [<kbd>Open</kbd>](docs/ISSUE_TRIAGE.md) [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
+- [<kbd>Open</kbd>](src/portfolio-integrity.mjs) [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
+- [<kbd>Open</kbd>](src/github-toolchain-audit.mjs) [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
+- [<kbd>Open</kbd>](src/github-package-audit.mjs) [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
+- [<kbd>Open</kbd>](tools/portfolio_audit.py) [Portfolio audit script](tools/portfolio_audit.py) and [<kbd>Open</kbd>](tools/language_inventory.py) [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
+
+<a id="pull-request-review-and-issue-tools"></a>
+
+#### Pull-request review and issue tools
+
+- [<kbd>Open</kbd>](src/pull-request-status.mjs) [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
+- [<kbd>Open</kbd>](src/pull-request-evidence.mjs) [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
+- [<kbd>Open</kbd>](src/pull-request-priority.mjs) [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
+- [<kbd>Open</kbd>](src/pull-request-dashboard.mjs) [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
+- [<kbd>Open</kbd>](src/pull-request-queue-view.mjs) [PR queue view](src/pull-request-queue-view.mjs) and [<kbd>Open</kbd>](src/issue-queue-view.mjs) [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
+- [<kbd>Open</kbd>](src/dashboard-history.mjs) [Dashboard history store](src/dashboard-history.mjs) and [<kbd>Open</kbd>](src/dashboard-refresh.mjs) [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
+- [<kbd>Open</kbd>](src/github-review-threads.mjs) [GitHub review-thread reader](src/github-review-threads.mjs) and [<kbd>Open</kbd>](src/github-review-rest.mjs) [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
+- [<kbd>Open</kbd>](src/issue-triage.mjs) [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
+
+<a id="egui-experiment-and-accessibility"></a>
+
+#### egui and native Developer Tools
+
+- [<kbd>Open</kbd>](docs/research/EGUI_EVALUATION.md) [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture decision, compatibility, internal-only scope and acceptance gates.
+- [<kbd>Open</kbd>](experiments/egui/README.md) [native egui application guide](experiments/egui/README.md) — launch instructions, connected CLI panels and data boundaries.
+- [<kbd>Open</kbd>](docs/EGUI_INTEGRATION.md) [native egui integration guide](docs/EGUI_INTEGRATION.md) — bridge architecture, 12 read-only panels and extension rules.
+- [<kbd>Open</kbd>](experiments/egui/Cargo.toml) [egui Cargo manifest](experiments/egui/Cargo.toml), [<kbd>Open</kbd>](experiments/egui/Cargo.lock) [committed Cargo.lock](experiments/egui/Cargo.lock) and [<kbd>Open</kbd>](experiments/egui/rust-toolchain.toml) [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — pinned dependency and compiler selection.
+- [<kbd>Open</kbd>](experiments/egui/src/app.rs) [native application](experiments/egui/src/app.rs), [<kbd>Open</kbd>](experiments/egui/src/catalog.rs) [read-only tool catalogue](experiments/egui/src/catalog.rs), [<kbd>Open</kbd>](experiments/egui/src/bridge.rs) [CLI bridge](experiments/egui/src/bridge.rs) and [<kbd>Open</kbd>](experiments/egui/src/runner.rs) [background task runner](experiments/egui/src/runner.rs).
+- [<kbd>Open</kbd>](experiments/egui/tests/background_runner.rs) [repaint regression test](experiments/egui/tests/background_runner.rs), [<kbd>Open</kbd>](experiments/egui/tests/tool_catalog.rs) [tool catalogue tests](experiments/egui/tests/tool_catalog.rs) and [<kbd>Open</kbd>](experiments/egui/tests/accessibility.rs) [AccessKit UI tests](experiments/egui/tests/accessibility.rs).
+- [<kbd>Open</kbd>](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual acceptance.
+- [<kbd>Open</kbd>](docs/research/EGUI_LICENSE_REVIEW.md) [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) — exact locked dependency expressions, bundled font inputs and distribution notice gates.
+- [<kbd>Open</kbd>](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) [native desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) — manual Windows, macOS and Linux launch and interaction checklist.
+- [<kbd>Open</kbd>](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) [screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) — Windows NVDA/Narrator, macOS VoiceOver and Linux Orca.
+
+<a id="workflows-tests-and-code"></a>
+
+#### Workflows, tests and code
+
+- [<kbd>Open</kbd>](.github/workflows/quality.yml) [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
+- [<kbd>Open</kbd>](.github/workflows/egui-experiment.yml) [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
+- [<kbd>Open</kbd>](test/) [Regression tests](test/) — Node.js and Python test coverage.
+- [<kbd>Open</kbd>](src/) [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
+- [<kbd>Open</kbd>](scripts/) [Developer scripts](scripts/) and [<kbd>Open</kbd>](tools/) [audit tools](tools/) — repository-maintenance and inventory utilities.
+- [<kbd>Open</kbd>](config/) [Configuration](config/) — approved allowlist and toolchain standards.
+- [<kbd>Open</kbd>](docs/research/) [Research documents](docs/research/) — design, evaluation and accessibility notes.
+
+<a id="github-project-pages"></a>
+
+#### GitHub project pages
+
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues) [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/actions) [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/branches) [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
+
+<a id="official-upstream-reference-index"></a>
+
+#### Official upstream reference index
+
+- [<kbd>Open</kbd>](#official-upstream-references) [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
+
+
+<a id="official-upstream-references"></a>
+
+#### Official upstream references
+
+These links point to the upstream documentation for the technologies used by this repository. Check version-specific notes before changing pinned dependencies.
+
+| Area | Official reference |
+| --- | --- |
+| Node.js | [Node.js documentation](https://nodejs.org/docs/latest/api/) · [Node.js releases](https://nodejs.org/en/about/previous-releases) |
+| npm | [npm CLI documentation](https://docs.npmjs.com/cli/v11) |
+| Rust | [The Rust book](https://doc.rust-lang.org/book/) · [Rust release notes](https://doc.rust-lang.org/releases.html) |
+| Cargo and rustup | [Cargo book](https://doc.rust-lang.org/cargo/) · [rustup documentation](https://rust-lang.github.io/rustup/) |
+| Python | [Python documentation](https://docs.python.org/3/) |
+| Git and GitHub | [Git documentation](https://git-scm.com/doc) · [GitHub Actions](https://docs.github.com/actions) · [GitHub REST API](https://docs.github.com/rest) · [GitHub GraphQL API](https://docs.github.com/graphql) |
+| egui and eframe | [egui 0.38.0 release](https://github.com/emilk/egui/releases/tag/0.38.0) · [egui docs](https://docs.rs/egui/0.38.0) · [eframe docs](https://docs.rs/eframe/0.38.0) |
+| Accessibility | [AccessKit](https://accesskit.dev/) · [egui accessibility guide](https://github.com/emilk/egui/blob/0.38.0/docs/accessibility.md) · [egui_kittest 0.38.0](https://docs.rs/egui_kittest/0.38.0/egui_kittest/) |
+
+---
 
 ## README maintenance
 
