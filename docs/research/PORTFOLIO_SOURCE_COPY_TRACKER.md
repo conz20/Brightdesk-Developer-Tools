@@ -1,0 +1,108 @@
+# Brightdesk 29-repository source-copy tracker
+
+**Snapshot:** 12 December 2026  
+**Portfolio size:** 29 repositories  
+**Purpose:** track source reuse and integration across the whole Brightdesk portfolio without creating duplicate copies or confusing customer products with supporting infrastructure.
+
+## 1. Scope and protected boundary
+
+The portfolio contains exactly 29 repositories. The customer product count remains exactly ten. Brightdesk-AI is internal engineering only; Brightdesk-Archives is archive/backup/restore infrastructure; Brightdesk-Resource-Delivery is private shared infrastructure; Brightdesk-Services is optional owner-operated infrastructure; Wiki is documentation, not a product.
+
+**Workspace protection:** the Brightdesk-Workspace repository is not accessed, inspected, modified or used as a source/destination in this work. No Google Gemini-related files or features are touched. The portfolio inventory records its existence only so the 29-repository count remains accurate.
+
+## 2. Full 29-repository inventory
+
+| # | Repository | Portfolio role | Current source-copy focus |
+|---:|---|---|---|
+| 1 | Brightdesk-suite | Suite shell / customer entry point | Shared shell and design-system consumers; preserve suite-only navigation |
+| 2 | Brightdesk-Pages | Customer product | Microsoft Fluent UI + Open XML sources; WordCraft |
+| 3 | Brightdesk-Sheets | Customer product | Microsoft Fluent UI + Open XML + Power Fx; GridCraft |
+| 4 | Brightdesk-Decks | Customer product | Microsoft Fluent UI + Open XML; DeckCraft |
+| 5 | Brightdesk-Notes | Customer product | Microsoft Fluent UI; local notes/workspace alternatives |
+| 6 | Brightdesk-Database | Customer product | Microsoft Fluent UI + Power Fx; local database alternatives |
+| 7 | Brightdesk-Forms | Customer product | Microsoft Fluent UI + Power Fx; MIT form-builder libraries |
+| 8 | Brightdesk-AI | Private internal engineering only | Not a customer product; no customer runtime dependency |
+| 9 | Brightdesk-Lists | Customer product | Microsoft Fluent UI + Power Fx; Common-Libs shared storage |
+| 10 | Brightdesk-Planner | Customer product | Microsoft Fluent UI; offline planning and timeline sources |
+| 11 | Brightdesk-To-Do | Customer product | Microsoft Fluent UI; offline task-management sources |
+| 12 | Brightdesk-Workspace | Customer product; protected from access in this work | **Not accessed or modified** |
+| 13 | Brightdesk-Fonts | Shared infrastructure | Font source provenance, licences and offline font packs |
+| 14 | Brightdesk-Localization | Shared infrastructure | Translation/dictionary catalogues and language-pack provenance |
+| 15 | Brightdesk-Engine | Shared native infrastructure | WordCraft, GridCraft and DeckCraft engine-source qualification |
+| 16 | Brightdesk-Design-System | Shared UI infrastructure | Canonical tokens, shell, reusable controls and shared component intake |
+| 17 | Brightdesk-Common-Libs | Shared code infrastructure | JSON storage and other neutral reusable contracts |
+| 18 | Brightdesk-Common-Actions | Shared CI infrastructure | Reusable repository quality and validation actions |
+| 19 | Brightdesk-Developer-Tools | Portfolio engineering/audit infrastructure | Source-copy tracker, exact-head evidence and compliance checks |
+| 20 | Brightdesk-Extensions | Shared extension infrastructure | Permission-first extension contracts; no unreviewed runtime |
+| 21 | Brightdesk-Wiki | Help/documentation | Product and developer documentation, not a customer product |
+| 22 | Brightdesk-Release-Tools | Shared release infrastructure | Release manifest and artifact-integrity checks |
+| 23 | Brightdesk-Services | Optional owner-operated infrastructure | Never a customer runtime dependency |
+| 24 | Brightdesk-Type-Preview | Shared typography infrastructure | Local system-font discovery and face preview |
+| 25 | Brightdesk-Assets | Shared original asset repository | Brightdesk-owned artwork, icons and verified screenshot evidence |
+| 26 | Brightdesk-Printing | Shared printing infrastructure | Local OS print discovery/submission contracts |
+| 27 | Brightdesk-Voice | Shared speech infrastructure | Local voice capture/recognition foundations |
+| 28 | Brightdesk-Archives | Backup/restore infrastructure | Archive scope excludes backing itself up |
+| 29 | Brightdesk-Resource-Delivery | Private resource-delivery infrastructure | Signed official Brightdesk language/font/model resource packs |
+
+## 3. Existing Microsoft source-copy pull requests
+
+The following nine customer-product repositories already have open source-import PRs for the same pinned Microsoft Fluent UI Web Components source revision:
+
+| Product repository | PR | Microsoft Fluent UI version | Upstream commit | Current state |
+|---|---:|---:|---|---|
+| Pages | [#286](https://github.com/conz20/Brightdesk-Pages/pull/286) | 3.2.6 | `e94c027c56db4f2b5596fdcec57a2f7486c27ef0` | Open draft |
+| Sheets | [#77](https://github.com/conz20/Brightdesk-Sheets/pull/77) | 3.2.6 | same pinned commit | Open draft |
+| Decks | [#74](https://github.com/conz20/Brightdesk-Decks/pull/74) | 3.2.6 | same pinned commit | Open draft |
+| Notes | [#64](https://github.com/conz20/Brightdesk-Notes/pull/64) | 3.2.6 | same pinned commit | Open draft |
+| Database | [#66](https://github.com/conz20/Brightdesk-Database/pull/66) | 3.2.6 | same pinned commit | Open draft |
+| Forms | [#65](https://github.com/conz20/Brightdesk-Forms/pull/65) | 3.2.6 | same pinned commit | Open draft |
+| Lists | [#42](https://github.com/conz20/Brightdesk-Lists/pull/42) | 3.2.6 | same pinned commit | Open draft |
+| Planner | [#52](https://github.com/conz20/Brightdesk-Planner/pull/52) | 3.2.6 | same pinned commit | Open draft |
+| To Do | [#47](https://github.com/conz20/Brightdesk-To-Do/pull/47) | 3.2.6 | same pinned commit | Open draft |
+
+These PRs preserve source snapshots and Microsoft MIT notices. They do **not** yet prove that the Fluent UI components are wired into each product's runtime. FAST dependency closure, local bundling, Brightdesk token/theme adaptation, keyboard/accessibility checks and product-level tests remain required. Microsoft fonts and icons with separate terms are not included.
+
+No Workspace source-import PR is created or inspected.
+
+## 4. Other identified Microsoft source imports
+
+- **Open XML SDK / Open XML PowerTools:** Pages PR #286, Sheets PR #77 and Decks PR #74.
+- **Power Fx:** Sheets PR #77, Database PR #66, Forms PR #65 and Lists PR #42.
+- These are preserved source snapshots. The .NET/C# Power Fx and Open XML code is not a drop-in Electron/Node module; dependency closure and a supported local integration boundary are required.
+- Microsoft does not publish the complete proprietary Word, Excel, PowerPoint, Access, OneNote, Forms, Lists, Planner or To Do desktop application source. Do not claim those applications have been copied.
+
+## 5. Existing non-Microsoft engine source intake
+
+- **Pages / WordCraft:** [Brightdesk-Pages PR #285](https://github.com/conz20/Brightdesk-Pages/pull/285) imports a curated Rust source snapshot. It is open and not merged.
+- **Sheets / GridCraft:** [Brightdesk-Sheets PR #79](https://github.com/conz20/Brightdesk-Sheets/pull/79) imports a source snapshot. It is open and draft.
+- **Decks / DeckCraft:** [Brightdesk-Engine PR #24](https://github.com/conz20/Brightdesk-Engine/pull/24) pins the upstream DeckCraft repository alongside WordCraft and GridCraft for source qualification. No separate Decks product source-copy PR was found in the open-PR review.
+- DeckCraft is a large Rust workspace with 856 tracked tree entries at the reviewed revision, numerous craft-libs git dependencies, and workspace Rust version 1.95. It must be curated to model/PPTX/rendering crates rather than copied wholesale with upstream app identity, web app, release workflows or brand assets.
+
+## 6. Shared-code duplication control
+
+- Common-Libs already has source-consumer integrations in multiple products. Lists has older open PRs [#14](https://github.com/conz20/Brightdesk-Lists/pull/14) and [#15](https://github.com/conz20/Brightdesk-Lists/pull/15) for the same JSON-storage integration. Do not create a second Lists import; review and reconcile the existing PRs.
+- A temporary duplicate Lists PR #44 was created during this review and closed after the existing PRs were discovered. It is not a source of truth and must not be merged.
+- The Design System remains the canonical source for shared tokens, CSS, placeholder components and typography controls. Products use checked-in local copies for offline packaging; consumer copies must pin exact upstream commit and Git blob hashes.
+- The same shared component should be imported only where the product needs it. Keep one canonical source and record every local consumer copy.
+- Before creating any new source-import PR, search existing open and recently closed PRs, branches and vendored source records for the same upstream project/component/revision.
+
+## 7. Verification status
+
+- The nine Microsoft Fluent UI product PRs were checked for their upstream provenance and open-PR status.
+- At the time of this snapshot, Planner PR #52 and To Do PR #47 had successful quality, README and installer workflow results. Other PRs had mixed or failed/queued checks; a failed workflow is not proof that source code is invalid when no runner step actually ran.
+- Lists PR #42 has an existing README-freshness failure and failed installer/quality runs. It remains unmerged and requires a corrected, runnable verification.
+- Product source imports are not marked integrated/release-qualified until exact-head checks run successfully and product behaviour is demonstrated.
+- The 29-repository inventory is a scope register, not a claim that every repository has already had a complete source audit. Workspace is deliberately not accessed.
+
+## 8. Next source-copy sequence
+
+1. Reconcile and validate the existing Microsoft source-import PRs; do not create duplicates.
+2. Complete the Microsoft Open XML / Power Fx dependency and integration assessment for the products that need them.
+3. Qualify WordCraft and GridCraft source imports; select the DeckCraft model/PPTX/rendering crates for Decks.
+4. Copy shared Brightdesk Design-System and Common-Libs components only into verified consumers with exact provenance and tests.
+5. Continue through Printing, Fonts, Type-Preview, Voice, Localization, Resource Delivery, Assets, Extensions, Common Actions, Release Tools and the other supporting repositories.
+6. Keep the 29-repository inventory current, and never access or modify the protected Workspace repository in this work.
+
+## 9. Release truth
+
+A source snapshot is not a working feature. A source import is not runtime integration. A passing unit test is not cross-platform release qualification. Track each stage separately and do not mark any product complete until its actual first-release workflows work offline in packaged Windows, macOS and Linux builds.
