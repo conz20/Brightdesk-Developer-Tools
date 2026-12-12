@@ -448,7 +448,7 @@ These automated checks do not replace actual desktop launch/interaction or assis
 
 ## Current PR #32 verification — 12 December 2026
 
-The latest tested implementation commit `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941). The current PR head `4e757cd64cb720856b48e1d4f06d16d27ef7a2aa` adds only these documentation updates; application code, tests, workflow, manifest and lockfile are unchanged.
+The latest tested implementation commit `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941). The PR commits after that tested implementation change documentation only; the application code, tests, workflow, manifest and lockfile are unchanged.
 
 The EGUI jobs verified Node.js 26.14.0, the committed Cargo lockfile, Rust formatting, the full Rust/AccessKit test suite and native eframe compilation on each platform. The test suite covers the local sample filter, the process argument/current-directory hand-off, and a real call to the existing `brightdesk-dev doctor --json` command through the Rust bridge.
 
