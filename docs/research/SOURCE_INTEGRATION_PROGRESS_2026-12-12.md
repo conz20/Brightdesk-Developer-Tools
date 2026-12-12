@@ -112,6 +112,30 @@ This note records the latest evidence for two existing source-import pull reques
 - [Brightdesk Design System](https://github.com/conz20/Brightdesk-Design-System): all nine eligible product repositories carry an identical `src/motion.css` copy (blob `c10b65eb8cf09ddaea8a874e45f88dcff6f4bc58`). The Design System's smaller motion-primitives file is different, and product-specific `design-system.css` files intentionally vary. Do not overwrite product motion files; split common primitives from suite/product animation rules in a reviewed pilot first.
 - Full details: [Shared runtime component reconciliation](SHARED_RUNTIME_COMPONENT_RECONCILIATION_2026-12-12.md).
 
+
+## Microsoft Fluent UI — nine-product source batch
+
+This is the latest cross-product refresh and supersedes the older workflow snapshots above.
+
+The same 19 additional files were copied byte-for-byte from Microsoft Fluent UI Web Components 3.2.6 at commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0` into the existing Microsoft import PRs for all nine in-scope products:
+
+| Product | Existing PR | Latest source batch / lockfile state | Latest observed checks |
+| --- | --- | --- | --- |
+| Pages | [#286](https://github.com/conz20/Brightdesk-Pages/pull/286) | 19-file button/checkbox closure, source test, `unzipper@0.12.5` override and lock | Source test passed on the previous code head (583 passed, 2 skipped, 0 failed); latest lockfile verification, README and archive checks passed; latest app/installer validation was still running at refresh |
+| Sheets | [#77](https://github.com/conz20/Brightdesk-Sheets/pull/77) | 19-file closure, source test, `unzipper@0.12.5` override and lock | 382 tests: 380 passed, 2 skipped, 0 failed; `npm ci`, licence verification and `npm audit --audit-level=high` passed; the audit still reports moderate dependency findings; platform build/publish skipped |
+| Decks | [#74](https://github.com/conz20/Brightdesk-Decks/pull/74) | 19-file closure, source test, `unzipper@0.12.5` override and lock | 203 tests: 201 passed, 2 skipped, 0 failed; source test, `npm ci`, licence verification and high-severity audit passed; platform build/publish skipped |
+| Notes | [#64](https://github.com/conz20/Brightdesk-Notes/pull/64) | 19-file closure, source test, `unzipper@0.12.5` override and lock | Latest README and installer checks queued; no completed test result for this refreshed head |
+| Database | [#66](https://github.com/conz20/Brightdesk-Database/pull/66) | 19-file closure and source test; targeted `unzipper@0.12.5` override/lock already present | 194 tests: 192 passed, 2 skipped, 0 failed; `npm ci`, licences and high-severity audit passed; platform build/publish skipped |
+| Forms | [#65](https://github.com/conz20/Brightdesk-Forms/pull/65) | 19-file closure and source test; targeted `unzipper@0.12.5` override/lock already present | 195 tests: 193 passed, 2 skipped, 0 failed; `npm ci`, licences and high-severity audit passed; platform build/publish skipped |
+| Lists | [#42](https://github.com/conz20/Brightdesk-Lists/pull/42) | 19-file closure and source test; lock already uses `unzipper@0.12.5` | App-quality, README and installer checks failed; GitHub did not provide job logs, so the cause and source-test result are unverified |
+| Planner | [#52](https://github.com/conz20/Brightdesk-Planner/pull/52) | 19-file closure and source test; lock already uses `unzipper@0.12.5` | 243 tests: 225 passed, 18 skipped, 0 failed; source test, README, app-quality and installer validation passed; platform build/publish skipped |
+| To Do | [#47](https://github.com/conz20/Brightdesk-To-Do/pull/47) | 19-file closure and source test; lock already uses `unzipper@0.12.5` | 243 tests: 225 passed, 18 skipped, 0 failed; source test, README, app-quality and installer validation passed; platform build/publish skipped |
+
+Across all nine products, ExcelJS remains pinned at 4.4.0 and its nested `unzipper` dependency is now locked to 0.12.5. This replaces the older nested 0.10.14 copy found in Pages, Notes, Sheets and Decks; Sheets and Decks' high-severity audit checks then passed, with moderate findings remaining in Sheets. The change follows the `unzipper` path-traversal advisory [GHSA-2756-j7rr-9464](https://github.com/advisories/GHSA-2756-j7rr-9464), which identifies affected releases through 0.12.3 and a 0.12.4 fix. The products use 0.12.5.
+
+The source-closure test checks that the selected button/checkbox files exist, the upstream MIT notice remains present, and each relative TypeScript import resolves locally. It does **not** compile TypeScript or establish runtime use. The selected source graph's only external import is `@microsoft/fast-element`; that package is not yet pinned/locked in these products. No Fluent UI renderer integration, Brightdesk token adapter, local bundle or offline packaged-app launch has been completed. Other Fluent UI control families still need their own dependency-closure audits.
+
+All nine PRs remain draft/open and unmerged. Successful installer-validation jobs must not be confused with produced installers: platform build and publishing jobs were skipped in the runs described above.
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
