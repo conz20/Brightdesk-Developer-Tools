@@ -74,7 +74,9 @@ test('bundle includes native app, Node runtime, CLI source and a working launche
   assert.match(launcher, /brightdesk-egui-experiment/);
   assert.match(launcher, /exec /);
   assert.match(await readFile(path.join(outputDir, 'DISTRIBUTION_STATUS.txt'), 'utf8'), /NOT FOR DISTRIBUTION/);
-  assert.equal((await stat(path.join(outputDir, 'launch-brightdesk-dev.sh'))).mode & 0o111, 0o111);
+  if (process.platform !== 'win32') {
+    assert.equal((await stat(path.join(outputDir, 'launch-brightdesk-dev.sh'))).mode & 0o111, 0o111);
+  }
 });
 
 test('bundle generates the Windows launcher and executable names', async t => {
