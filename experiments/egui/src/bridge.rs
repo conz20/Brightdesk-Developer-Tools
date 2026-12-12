@@ -146,3 +146,58 @@ fn truncate_output(output: &mut String) {
     output.truncate(end);
     output.push_str("\n\n[Output shortened to keep the application responsive.]");
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::CliBridge;
+    use crate::catalog::find_tool;
+    use std::fs;
+    use std::path::PathBuf;
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    struct TemporaryRepository(PathBuf);
+
+    impl Drop for TemporaryRepository {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn bridge_runs_registered_cli_command_with_node_in_repository_root() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock should be after the Unix epoch")
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "brightdesk-egui-cli-bridge-{}-{unique}",
+            std::process::id()
+        ));
+        fs::create_dir_all(root.join("bin")).expect("temporary CLI folder should be created");
+        let _temporary_repository = TemporaryRepository(root.clone());
+
+        let cli_entry = root.join("bin").join("brightdesk-dev.mjs");
+        fs::write(
+            &cli_entry,
+            "console.log(process.argv.slice(2).join('|'));\nconsole.log(process.cwd());\n",
+        )
+        .expect("temporary CLI script should be written");
+
+        let bridge = CliBridge {
+            node_executable: PathBuf::from("node"),
+            cli_entry,
+            repository_root: root.clone(),
+        };
+        let tool = find_tool("doctor").expect("project doctor should be registered");
+        let result = bridge.run(tool);
+
+        assert!(result.success, "Node CLI should complete: {}", result.output);
+        assert!(result.output.contains("doctor|--json"));
+        assert!(
+            result.output.contains(&root.to_string_lossy().to_string()),
+            "CLI should run from the repository root: {}",
+            result.output
+        );
+    }
+}
