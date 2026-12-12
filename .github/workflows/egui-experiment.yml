@@ -50,8 +50,9 @@ jobs:
       - name: Install the approved Rust toolchain
         run: rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt
 
-      - name: Generate a temporary dependency lock for this verification run
-        run: cargo +1.100.1 generate-lockfile --manifest-path experiments/egui/Cargo.toml
+      - name: Verify the committed dependency lockfile
+        shell: bash
+        run: cargo +1.100.1 metadata --manifest-path experiments/egui/Cargo.toml --format-version 1 --locked > "$RUNNER_TEMP/egui-metadata.json"
 
       - name: Check Rust formatting
         run: cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
