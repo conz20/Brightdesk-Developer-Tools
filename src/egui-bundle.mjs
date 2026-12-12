@@ -419,7 +419,19 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
     throw new Error('Bundled CLI doctor returned invalid JSON: ' + error.message);
   }
   if (report.tool !== 'brightdesk-dev' || report.ok !== true || report.root !== root) {
-    throw new Error('Bundled CLI doctor did not verify the staged runtime root.');
+    const failedChecks = (report.checks ?? [])
+      .filter(check => check.status === 'fail')
+      .map(check => ({ id: check.id, message: check.message }));
+    throw new Error(
+      'Bundled CLI doctor did not verify the staged runtime root: '
+      + JSON.stringify({
+        tool: report.tool,
+        ok: report.ok,
+        reportedRoot: report.root,
+        expectedRoot: root,
+        failedChecks
+      })
+    );
   }
   if (report.runtime?.actual !== nodeVersion || report.runtime?.required !== packageJson.engines.node) {
     throw new Error('Bundled CLI doctor reported an unexpected Node.js version.');
