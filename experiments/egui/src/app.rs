@@ -250,7 +250,8 @@ impl DeveloperToolsApp {
         ui.separator();
         ui.label(
             RichText::new(
-                "The window calls the existing local Node.js CLI. GitHub data is read through its existing approved, read-only access path.",
+                "The window calls the existing local Node.js CLI. GitHub data is read through its existing approved, \
+                 read-only access path.",
             )
             .small()
             .color(Color32::from_rgb(166, 183, 207)),
