@@ -15,11 +15,15 @@ implementation area you need.
 | Licensing approach and third-party notices | [Licensing guide](../LICENSING.md) |
 | Security reporting and safe handling | [Security policy](../SECURITY.md) |
 | Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
+| Common questions | [Frequently asked questions](FAQ.md) |
+| Fixing common problems | [Troubleshooting guide](TROUBLESHOOTING.md) |
 | Support and common questions | [Support guide](../SUPPORT.md) |
 
 ## Developer tools
 
 | Guide | What it covers |
+| [Frequently asked questions](FAQ.md) | Plain-language answers about purpose, setup, access, safety and limitations. |
+| [Troubleshooting](TROUBLESHOOTING.md) | Steps to resolve common setup and command problems. |
 | --- | --- |
 | [Portfolio package audit](PACKAGE_AUDIT.md) | Dependency manifests, lockfiles, package inventory and audit limits. |
 | [Live toolchain audit](TOOLCHAIN_AUDIT.md) | Approved toolchain standards, read-only checks and result meanings. |
