@@ -5,9 +5,9 @@ use std::thread;
 
 use eframe::egui::{self, Color32, RichText};
 
+use crate::{AccessibilityDemoState, show_accessibility_controls};
 use crate::bridge::{CliBridge, ToolRunResult};
-use crate::catalog::{find_tool, ToolAccess, TOOL_CATALOG, TOOL_CATEGORIES};
-use crate::{show_accessibility_controls, AccessibilityDemoState};
+use crate::catalog::{TOOL_CATALOG, TOOL_CATEGORIES, ToolAccess, find_tool};
 
 pub fn run() -> eframe::Result {
     let options = eframe::NativeOptions {
