@@ -14,7 +14,6 @@ eframe = { version = "=0.38.0", default-features = false, features = [
     "links",
     "wayland",
     "wgpu",
-    "winit/default",
     "x11",
 ] }
 
