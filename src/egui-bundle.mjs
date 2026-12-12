@@ -27,6 +27,36 @@ function assertPlatform(platform) {
   }
 }
 
+function resolveBundleLayout(outputDir, platform) {
+  const output = path.resolve(outputDir);
+  if (platform === 'darwin') {
+    const contents = path.join(output, 'Contents');
+    return {
+      output,
+      root: path.join(contents, 'Resources'),
+      appDirectory: path.join(contents, 'MacOS'),
+      appFile: 'BrightdeskDeveloperTools',
+      nodeFile: 'node',
+      appRelativeFile: '../MacOS/BrightdeskDeveloperTools',
+      launcherFile: null
+    };
+  }
+
+  const windows = platform === 'win32';
+  return {
+    output,
+    root: output,
+    appDirectory: path.join(output, 'app'),
+    appFile: windows ? 'brightdesk-egui-experiment.exe' : 'brightdesk-egui-experiment',
+    nodeFile: windows ? 'node.exe' : 'node',
+    appRelativeFile: path.posix.join(
+      'app',
+      windows ? 'brightdesk-egui-experiment.exe' : 'brightdesk-egui-experiment'
+    ),
+    launcherFile: windows ? 'launch-brightdesk-dev.cmd' : 'launch-brightdesk-dev.sh'
+  };
+}
+
 async function copyFileWithMode(source, destination, { executable = false, platform } = {}) {
   const sourceStat = await stat(source);
   if (!sourceStat.isFile()) {
@@ -91,6 +121,32 @@ function makeWindowsLauncher() {
   ].join('\r\n');
 }
 
+function makeMacInfoPlist() {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+    '<plist version="1.0">',
+    '<dict>',
+    '  <key>CFBundleName</key>',
+    '  <string>Brightdesk Developer Tools</string>',
+    '  <key>CFBundleDisplayName</key>',
+    '  <string>Brightdesk Developer Tools</string>',
+    '  <key>CFBundleIdentifier</key>',
+    '  <string>com.brightdesk.developer-tools</string>',
+    '  <key>CFBundleExecutable</key>',
+    '  <string>BrightdeskDeveloperTools</string>',
+    '  <key>CFBundlePackageType</key>',
+    '  <string>APPL</string>',
+    '  <key>CFBundleShortVersionString</key>',
+    '  <string>0.1.0</string>',
+    '  <key>CFBundleVersion</key>',
+    '  <string>0.1.0</string>',
+    '</dict>',
+    '</plist>',
+    ''
+  ].join('\n');
+}
+
 function distributionStatus() {
   return [
     'BRIGHTDESK EGUI — CI BUNDLE LAYOUT CHECK',
@@ -149,28 +205,31 @@ export async function createEguiBundle({
     throw new TypeError('nodeExecutable must be a non-empty path.');
   }
 
-  const root = path.resolve(repositoryRoot);
-  const output = path.resolve(outputDir);
+  const sourceRoot = path.resolve(repositoryRoot);
+  const layout = resolveBundleLayout(outputDir, platform);
+  const output = layout.output;
+  const root = layout.root;
   const nodePath = path.resolve(nodeExecutable);
-  const executableName = platform === 'win32'
+  const cargoExecutableName = platform === 'win32'
     ? 'brightdesk-egui-experiment.exe'
     : 'brightdesk-egui-experiment';
-  const appPath = path.resolve(appExecutable ?? path.join(
-    root, 'experiments', 'egui', 'target', 'release', executableName
+  const appSourcePath = path.resolve(appExecutable ?? path.join(
+    sourceRoot, 'experiments', 'egui', 'target', 'release', cargoExecutableName
   ));
+  const appPath = path.join(layout.appDirectory, layout.appFile);
 
-  if (isWithin(root, output)) {
+  if (isWithin(sourceRoot, output)) {
     throw new Error('Bundle output must be outside the source repository.');
   }
 
-  const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+  const packageJson = JSON.parse(await readFile(path.join(sourceRoot, 'package.json'), 'utf8'));
   if (packageJson.engines?.node !== REQUIRED_NODE_VERSION) {
     throw new Error('Bundle requires the repository Node.js pin ' + REQUIRED_NODE_VERSION + '.');
   }
   assertNoRuntimeDependencies(packageJson);
 
   for (const relativePath of ['bin/brightdesk-dev.mjs', 'src', 'config', ...RUNTIME_FILES]) {
-    const source = path.join(root, relativePath);
+    const source = path.join(sourceRoot, relativePath);
     const metadata = await stat(source);
     if (relativePath === 'src' || relativePath === 'config') {
       if (!metadata.isDirectory()) throw new Error('Expected a source directory at ' + source);
@@ -178,7 +237,7 @@ export async function createEguiBundle({
       throw new Error('Required bundle file is missing: ' + source);
     }
   }
-  await stat(appPath);
+  await stat(appSourcePath);
   await stat(nodePath);
 
   await mkdir(output, { recursive: true });
@@ -186,39 +245,49 @@ export async function createEguiBundle({
     throw new Error('Bundle output directory must be empty: ' + output);
   }
 
-  await mkdir(path.join(output, 'app'), { recursive: true });
-  await mkdir(path.join(output, 'runtime'), { recursive: true });
-  await copyFileWithMode(appPath, path.join(output, 'app', executableName), {
+  await mkdir(layout.appDirectory, { recursive: true });
+  await mkdir(root, { recursive: true });
+  await copyFileWithMode(appSourcePath, appPath, {
     executable: true,
     platform
   });
-  await copyFileWithMode(nodePath, path.join(output, 'runtime', platform === 'win32' ? 'node.exe' : 'node'), {
+  await copyFileWithMode(nodePath, path.join(root, 'runtime', layout.nodeFile), {
     executable: true,
     platform
   });
 
   for (const directory of ['src', 'config']) {
-    await copyDirectory(path.join(root, directory), path.join(output, directory), platform);
+    await copyDirectory(path.join(sourceRoot, directory), path.join(root, directory), platform);
   }
-  await mkdir(path.join(output, 'bin'), { recursive: true });
+  await mkdir(path.join(root, 'bin'), { recursive: true });
   await copyFileWithMode(
+    path.join(sourceRoot, 'bin', 'brightdesk-dev.mjs'),
     path.join(root, 'bin', 'brightdesk-dev.mjs'),
-    path.join(output, 'bin', 'brightdesk-dev.mjs'),
     { platform }
   );
   for (const file of RUNTIME_FILES) {
-    await copyFileWithMode(path.join(root, file), path.join(output, file), { platform });
+    await copyFileWithMode(path.join(sourceRoot, file), path.join(root, file), { platform });
   }
 
-  await writeFile(
-    path.join(output, 'launch-brightdesk-dev.' + (platform === 'win32' ? 'cmd' : 'sh')),
-    platform === 'win32' ? makeWindowsLauncher() : makeUnixLauncher(),
-    { mode: 0o755 }
-  );
-  if (platform !== 'win32') {
-    await chmod(path.join(output, 'launch-brightdesk-dev.sh'), 0o755);
+  if (layout.launcherFile) {
+    const launcherPath = path.join(output, layout.launcherFile);
+    await writeFile(
+      launcherPath,
+      platform === 'win32' ? makeWindowsLauncher() : makeUnixLauncher(),
+      { mode: 0o755 }
+    );
+    if (platform !== 'win32') {
+      await chmod(launcherPath, 0o755);
+    }
   }
-  await writeFile(path.join(output, 'DISTRIBUTION_STATUS.txt'), distributionStatus());
+
+  if (platform === 'darwin') {
+    const contents = path.join(output, 'Contents');
+    await writeFile(path.join(contents, 'Info.plist'), makeMacInfoPlist());
+    await writeFile(path.join(contents, 'PkgInfo'), 'APPL????');
+  }
+
+  await writeFile(path.join(root, 'DISTRIBUTION_STATUS.txt'), distributionStatus());
 
   const manifest = {
     schemaVersion: 1,
@@ -227,50 +296,49 @@ export async function createEguiBundle({
       architecture: process.arch
     },
     nativeExecutable: {
-      file: path.posix.join('app', executableName),
-      sha256: await sha256(path.join(output, 'app', executableName))
+      file: layout.appRelativeFile,
+      sha256: await sha256(appPath)
     },
     nodeRuntime: {
-      file: path.posix.join('runtime', platform === 'win32' ? 'node.exe' : 'node'),
+      file: path.posix.join('runtime', layout.nodeFile),
       version: process.version,
-      sha256: await sha256(path.join(output, 'runtime', platform === 'win32' ? 'node.exe' : 'node'))
+      sha256: await sha256(path.join(root, 'runtime', layout.nodeFile))
     },
     sourceCommit: process.env.GITHUB_SHA ?? null,
     distribution: 'not-approved-ci-smoke-bundle'
   };
-  await writeFile(path.join(output, 'bundle-manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+  await writeFile(path.join(root, 'bundle-manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
   return {
     platform,
     outputDir: output,
-    appPath: path.join(output, 'app', executableName),
-    nodePath: path.join(output, 'runtime', platform === 'win32' ? 'node.exe' : 'node'),
-    cliPath: path.join(output, 'bin', 'brightdesk-dev.mjs'),
-    launcherPath: path.join(output, 'launch-brightdesk-dev.' + (platform === 'win32' ? 'cmd' : 'sh'))
+    layoutRoot: root,
+    appPath,
+    nodePath: path.join(root, 'runtime', layout.nodeFile),
+    cliPath: path.join(root, 'bin', 'brightdesk-dev.mjs'),
+    launcherPath: layout.launcherFile ? path.join(output, layout.launcherFile) : null
   };
 }
 
 export async function verifyEguiBundle(outputDir, { platform = process.platform } = {}) {
   assertPlatform(platform);
-  const root = path.resolve(outputDir);
+  const layout = resolveBundleLayout(outputDir, platform);
+  const bundlePath = layout.output;
+  const root = layout.root;
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
   const manifest = JSON.parse(await readFile(path.join(root, 'bundle-manifest.json'), 'utf8'));
   if (manifest.schemaVersion !== 1 || manifest.target?.platform !== platform
       || manifest.target?.architecture !== process.arch) {
     throw new Error('Bundle target platform or architecture does not match this runner.');
   }
-  const executableName = platform === 'win32'
-    ? 'brightdesk-egui-experiment.exe'
-    : 'brightdesk-egui-experiment';
-  const nodePath = path.join(root, 'runtime', platform === 'win32' ? 'node.exe' : 'node');
-  const appPath = path.join(root, 'app', executableName);
-  const cliPath = path.join(root, 'bin', 'brightdesk-dev.mjs');
-  const launcherPath = path.join(root, 'launch-brightdesk-dev.' + (platform === 'win32' ? 'cmd' : 'sh'));
 
-  const expectedAppFile = path.posix.join('app', executableName);
-  const expectedNodeFile = path.posix.join('runtime', platform === 'win32' ? 'node.exe' : 'node');
-  if (manifest.nativeExecutable?.file !== expectedAppFile
-      || manifest.nodeRuntime?.file !== expectedNodeFile
+  const appPath = path.join(layout.appDirectory, layout.appFile);
+  const nodePath = path.join(root, 'runtime', layout.nodeFile);
+  const cliPath = path.join(root, 'bin', 'brightdesk-dev.mjs');
+  const launcherPath = layout.launcherFile ? path.join(bundlePath, layout.launcherFile) : null;
+
+  if (manifest.nativeExecutable?.file !== layout.appRelativeFile
+      || manifest.nodeRuntime?.file !== path.posix.join('runtime', layout.nodeFile)
       || manifest.nodeRuntime?.version !== 'v' + packageJson.engines?.node
       || manifest.distribution !== 'not-approved-ci-smoke-bundle') {
     throw new Error('Bundle manifest metadata is incomplete or inconsistent.');
@@ -280,18 +348,34 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
     throw new Error('Bundle SHA-256 mismatch: a staged executable was changed after packaging.');
   }
 
-  for (const file of [nodePath, appPath, cliPath, launcherPath]) {
+  const requiredFiles = [nodePath, appPath, cliPath];
+  if (launcherPath) requiredFiles.push(launcherPath);
+  for (const file of requiredFiles) {
     const metadata = await stat(file);
     if (!metadata.isFile()) throw new Error('Bundle file is missing: ' + file);
-    if (process.platform !== 'win32' && platform !== 'win32' && (metadata.mode & 0o111) === 0 && (file === nodePath || file === appPath || file === launcherPath)) {
+    if (process.platform !== 'win32' && platform !== 'win32' && (metadata.mode & 0o111) === 0
+        && (file === nodePath || file === appPath || file === launcherPath)) {
       throw new Error('Bundle executable does not have execute permission: ' + file);
     }
   }
 
-  const launcher = await readFile(launcherPath, 'utf8');
-  for (const variable of ['BRIGHTDESK_DEV_NODE', 'BRIGHTDESK_DEV_ENTRY', 'BRIGHTDESK_DEV_ROOT']) {
-    if (!launcher.includes(variable)) {
-      throw new Error('Bundle launcher does not set ' + variable + '.');
+  if (platform === 'darwin') {
+    const plist = await readFile(path.join(bundlePath, 'Contents', 'Info.plist'), 'utf8');
+    if (!plist.includes('<key>CFBundlePackageType</key>')
+        || !plist.includes('<string>APPL</string>')
+        || !plist.includes('<string>BrightdeskDeveloperTools</string>')) {
+      throw new Error('macOS app bundle Info.plist is incomplete.');
+    }
+    const pkgInfo = await readFile(path.join(bundlePath, 'Contents', 'PkgInfo'), 'utf8');
+    if (pkgInfo !== 'APPL????') {
+      throw new Error('macOS app bundle PkgInfo is incomplete.');
+    }
+  } else {
+    const launcher = await readFile(launcherPath, 'utf8');
+    for (const variable of ['BRIGHTDESK_DEV_NODE', 'BRIGHTDESK_DEV_ENTRY', 'BRIGHTDESK_DEV_ROOT']) {
+      if (!launcher.includes(variable)) {
+        throw new Error('Bundle launcher does not set ' + variable + '.');
+      }
     }
   }
 
@@ -351,6 +435,7 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
     platform,
     architecture: manifest.target.architecture,
     nodeVersion,
+    bundlePath,
     cliRoot: report.root,
     appExecutable: appPath
   };
