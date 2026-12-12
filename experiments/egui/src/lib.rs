@@ -83,8 +83,7 @@ pub fn show_accessibility_controls(ui: &mut egui::Ui, state: &mut AccessibilityD
         )
         .labelled_by(filter_label.id);
 
-        let matching_repositories =
-            filter_sample_repositories(&SAMPLE_REPOSITORIES, &state.filter);
+        let matching_repositories = filter_sample_repositories(&SAMPLE_REPOSITORIES, &state.filter);
         ui.add_space(6.0);
         ui.label(format!(
             "{} sample repositories",
