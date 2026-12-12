@@ -4,4 +4,4 @@ The full More resource index is available directly in the repository's document 
 
 [**Open the More resource index**](ACCESSIBILITY.md)
 
-The page contains all eight resource categories, the 61 individual OPEN links, official upstream references, and the accessibility statement link.
+The page contains all eight resource categories, 69 individual OPEN links, official upstream references, and the repository's accessibility statement.
