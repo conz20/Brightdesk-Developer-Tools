@@ -14,7 +14,7 @@ Brightdesk should reuse suitable public source code rather than recreate every c
 - A repository-level licence may not cover fonts, icons, images, templates, sample files, datasets, trademarks or dependencies. Check each relevant file and asset rule.
 - Do not copy Microsoft, ArtCraft or other third-party logos, product icons, brand artwork, fonts, screenshots, templates or proprietary interface assets. Brightdesk product names, marks, icons and visual system stay original.
 - Do not add telemetry, ads, accounts, subscriptions, hosted collaboration, remote customer-document processing, cloud storage or cloud sync. Customer apps must continue to work locally and offline.
-- Keep product code in its product repository. Brightdesk Common Libraries is for small neutral shared primitives, not entire third-party apps. Keep the portfolio inventory here in Developer Tools.
+- Keep product-specific UI and behaviour in each product repository. Evaluate shared native document, spreadsheet and presentation engines in Brightdesk Engine through its versioned Node-API boundary; do not put entire third-party app workspaces in Common Libraries. Common Libraries remains for small neutral shared primitives. Keep the portfolio inventory here in Developer Tools.
 - Keep exactly ten customer products. Brightdesk-AI remains internal engineering tooling; Brightdesk-Wiki remains help/documentation.
 
 ## Microsoft-published repositories and references
@@ -59,9 +59,9 @@ Formbricks and OpnForm have AGPL core code and separate enterprise boundaries; d
 
 | Brightdesk app | Main source candidates | Microsoft references | Key checks |
 |---|---|---|---|
-| Pages | WordCraft, Open XML SDK | Fluent UI, Office Add-in samples, OOXML specs | Rust integration, document model, DOCX round-trip, layout/rendering, notices |
-| Sheets | GridCraft, Grist, TanStack Table | Advanced Formula Environment, Open XML SDK | Formula engine, workbook model, XLSX, charts, Rust bridge, dependency graph |
-| Decks | DeckCraft, Open XML SDK | Fluent UI, Office Add-in samples, PresentationML specs | PPTX fidelity, rendering, media, animation, Rust bridge |
+| Pages | WordCraft engine crates via Brightdesk Engine; Open XML SDK | Fluent UI, Office Add-in samples, OOXML specs | Rust integration, document model, DOCX round-trip, layout/rendering, notices |
+| Sheets | GridCraft calculation/model crates via Brightdesk Engine; Grist; TanStack Table; Power Fx | Advanced Formula Environment, Open XML SDK | Formula engine, workbook model, XLSX, charts, Rust bridge, dependency graph |
+| Decks | DeckCraft model/PPTX crates via Brightdesk Engine; Open XML SDK | Fluent UI, Office Add-in samples, PresentationML specs | PPTX fidelity, rendering, media, animation, Rust bridge |
 | Notes | Noteriv, AFFiNE CE | Fluent UI patterns | Local file model, pages/sections, search, backlinks, attachments, offline |
 | Database | Grist, DBO Studio, Monaco, TanStack Table | Fluent UI | Local engine, SQL, schema editor, import/export, sandboxing, backups |
 | Forms | Form.io JavaScript (MIT part only) | Fluent UI, Office Add-in samples | Builder/renderer, local response store, validation, accessibility, OSL boundary |
@@ -77,6 +77,8 @@ No public Storytold/ArtCraft NoteCraft repository was found in the organisation 
 The inspected product manifests show Electron/JavaScript shells. Existing common dependencies already include packages such as docx, exceljs, pptxgenjs, jszip, mammoth and fast-xml-parser; compare current coverage before adding duplicate format libraries.
 
 Lists, Planner, To Do and Workspace already contain Rust source and native build/test scripts. The inspected Pages, Sheets, Decks, Notes, Database and Forms products are primarily Electron/JavaScript today.
+
+Brightdesk Engine is the existing shared native-engine destination: its current repository contains Rust core/language crates and a Node-API adapter for Electron/Node consumers. Its README currently marks production approval as not granted for the present language-engine integration. Treat it as the proposed integration boundary for future cross-product Rust engines, not as a production-approved document or spreadsheet service.
 
 Therefore:
 - WordCraft, GridCraft and DeckCraft are not drop-in npm packages. They are Rust workspaces with many internal crates and pinned Git dependencies.
@@ -132,7 +134,7 @@ The first implementation PR must record the source commit and file list, licence
 - [DeckCraft](https://github.com/storytold/deckcraft)
 - [Grist Core](https://github.com/gristlabs/grist-core)
 - [AFFiNE](https://github.com/toeverything/AFFiNE)
-- [Noteriv](https://www.noteriv.com/)
+- [Noteriv source repository](https://github.com/thejacedev/Noteriv)
 - [Super Productivity](https://github.com/super-productivity/super-productivity)
 - [TanStack Table](https://github.com/TanStack/table)
 - [Form.io JavaScript](https://github.com/formio/formio.js)
