@@ -62,7 +62,8 @@ impl CliBridge {
             .map(PathBuf::from)
             .or_else(|| {
                 packaged_root.map(|root| {
-                    root.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" })
+                    root.join("runtime")
+                        .join(if cfg!(windows) { "node.exe" } else { "node" })
                 })
             })
             .unwrap_or_else(|| PathBuf::from("node"));
@@ -207,15 +208,18 @@ mod tests {
         fs::create_dir_all(root.join("runtime")).expect("runtime folder should be created");
         fs::write(&executable, "native executable fixture")
             .expect("native executable fixture should be written");
-        fs::write(root.join("bin").join("brightdesk-dev.mjs"), "console.log('fixture');")
-            .expect("CLI entry fixture should be written");
-        fs::write(root.join("runtime").join(runtime_name), "node runtime fixture")
-            .expect("Node runtime fixture should be written");
+        fs::write(
+            root.join("bin").join("brightdesk-dev.mjs"),
+            "console.log('fixture');",
+        )
+        .expect("CLI entry fixture should be written");
+        fs::write(
+            root.join("runtime").join(runtime_name),
+            "node runtime fixture",
+        )
+        .expect("Node runtime fixture should be written");
 
-        assert_eq!(
-            super::find_bundled_root(&executable),
-            Some(root)
-        );
+        assert_eq!(super::find_bundled_root(&executable), Some(root));
     }
 
     #[test]
@@ -234,18 +238,20 @@ mod tests {
         fs::create_dir_all(resources.join("runtime")).expect("Resources/runtime should be created");
         fs::write(&executable, "native executable fixture")
             .expect("native executable fixture should be written");
-        fs::write(resources.join("bin").join("brightdesk-dev.mjs"), "console.log('fixture');")
-            .expect("CLI entry fixture should be written");
         fs::write(
-            resources.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" }),
-            "node runtime fixture"
+            resources.join("bin").join("brightdesk-dev.mjs"),
+            "console.log('fixture');",
+        )
+        .expect("CLI entry fixture should be written");
+        fs::write(
+            resources
+                .join("runtime")
+                .join(if cfg!(windows) { "node.exe" } else { "node" }),
+            "node runtime fixture",
         )
         .expect("Node runtime fixture should be written");
 
-        assert_eq!(
-            super::find_bundled_root(&executable),
-            Some(resources)
-        );
+        assert_eq!(super::find_bundled_root(&executable), Some(resources));
     }
 
     #[test]
@@ -261,8 +267,9 @@ mod tests {
         fs::write(&executable, "native executable fixture")
             .expect("native executable fixture should be written");
         fs::write(
-            root.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" }),
-            "node runtime fixture"
+            root.join("runtime")
+                .join(if cfg!(windows) { "node.exe" } else { "node" }),
+            "node runtime fixture",
         )
         .expect("Node runtime fixture should be written");
 
