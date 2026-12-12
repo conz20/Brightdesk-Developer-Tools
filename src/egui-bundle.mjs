@@ -5,6 +5,7 @@ import {
   copyFile,
   mkdir,
   readFile,
+  realpath,
   readdir,
   stat,
   writeFile
@@ -418,7 +419,9 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   } catch (error) {
     throw new Error('Bundled CLI doctor returned invalid JSON: ' + error.message);
   }
-  if (report.tool !== 'brightdesk-dev' || report.ok !== true || report.root !== root) {
+  const reportedRoot = typeof report.root === 'string' ? await realpath(report.root) : null;
+  const expectedRoot = await realpath(root);
+  if (report.tool !== 'brightdesk-dev' || report.ok !== true || reportedRoot !== expectedRoot) {
     const failedChecks = (report.checks ?? [])
       .filter(check => check.status === 'fail')
       .map(check => ({ id: check.id, message: check.message }));
