@@ -99,11 +99,12 @@ test('bundle generates the Windows launcher and executable names', async t => {
   assert.match(launcher, /BRIGHTDESK_DEV_ENTRY/);
   assert.match(launcher, /BRIGHTDESK_DEV_ROOT/);
   assert.match(launcher, /brightdesk-egui-experiment\.exe/);
-});
-
-test('macOS bundle is a Finder app with the runtime and CLI in Contents/Resources', async t => {
-  const fixture = await createFixture();
-  t.after(() => rm(fixture.temporaryRoot, { recursive: true, force: true }));
+  const hiddenLauncher = await readFile(path.join(outputDir, 'launch-brightdesk-dev.vbs'), 'utf8');
+  assert.match(hiddenLauncher, /WScript\\.Shell/);
+  assert.match(hiddenLauncher, /BRIGHTDESK_DEV_NODE/);
+  assert.match(hiddenLauncher, /BRIGHTDESK_DEV_ENTRY/);
+  assert.match(hiddenLauncher, /BRIGHTDESK_DEV_ROOT/);
+  assert.match(hiddenLauncher, /shell\\.Run command, 0, False/);
   const outputDir = path.join(fixture.temporaryRoot, 'Brightdesk Developer Tools.app');
 
   await createEguiBundle({
