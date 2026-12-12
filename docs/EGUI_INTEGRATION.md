@@ -87,4 +87,5 @@ The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS ru
 - No tokens or credentials are included in the UI result by design.
 - The prototype remains internal engineering tooling and does not change the ten customer products or their runtime.
 - AccessKit is enabled and the shared accessibility preview remains covered by egui_kittest. Real NVDA/Narrator, VoiceOver and Orca acceptance is still a separate manual requirement.
+- Use [the screen-reader acceptance record](testing/EGUI_SCREEN_READER_ACCEPTANCE.md) to test and record Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca separately. The initial status for each is NOT RUN.
 - The repository's current egui workflow generates a temporary Cargo.lock for CI. A reviewed, committed Cargo.lock remains a reproducibility follow-up; do not treat temporary generation as a committed lockfile.
