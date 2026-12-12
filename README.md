@@ -14,8 +14,9 @@ Local developer diagnostics and utilities for Brightdesk repositories.
       <details>
         <summary><strong>More</strong></summary>
 
-        <p><strong>Find information in this README</strong></p>
-        <p>Use <kbd>⌘</kbd>+<kbd>F</kbd> on Mac or <kbd>Ctrl</kbd>+<kbd>F</kbd> on Windows/Linux, then type a word or phrase. This searches the text of this README, not the whole repository.</p>
+        <p><strong>Search this README</strong></p>
+        <p>For a quick search, use <kbd>⌘</kbd>+<kbd>F</kbd> on Mac or <kbd>Ctrl</kbd>+<kbd>F</kbd> on Windows/Linux, then type a word or phrase. This searches the text of this README only.</p>
+        <p><a href="https://github.com/conz20/Brightdesk-Developer-Tools/search?q=path%3AREADME.md&amp;type=code">Open README-only GitHub search</a> to search for a term in README.md without searching the other repository files.</p>
 
         <p><strong>README sections</strong></p>
         <ul>
