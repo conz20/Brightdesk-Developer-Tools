@@ -13,6 +13,7 @@ implementation area you need.
 | Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
 | MIT licence terms | [MIT License](../LICENSE) |
 | Licensing approach and third-party notices | [Licensing guide](../LICENSING.md) |
+| Accessibility statement | [Accessibility](../ACCESSIBILITY.md) |
 | Security reporting and safe handling | [Security policy](../SECURITY.md) |
 | Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
 | Support and common questions | [Support guide](../SUPPORT.md) |
