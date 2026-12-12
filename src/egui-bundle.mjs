@@ -5,7 +5,6 @@ import {
   copyFile,
   mkdir,
   readFile,
-  realpath,
   readdir,
   stat,
   writeFile
@@ -419,9 +418,22 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   } catch (error) {
     throw new Error('Bundled CLI doctor returned invalid JSON: ' + error.message);
   }
-  const reportedRoot = typeof report.root === 'string' ? await realpath(report.root) : null;
-  const expectedRoot = await realpath(root);
-  if (report.tool !== 'brightdesk-dev' || report.ok !== true || reportedRoot !== expectedRoot) {
+  let sameRoot = typeof report.root === 'string'
+    && path.resolve(report.root) === path.resolve(root);
+  if (!sameRoot && typeof report.root === 'string') {
+    try {
+      const [reportedRootStats, expectedRootStats] = await Promise.all([
+        stat(report.root),
+        stat(root)
+      ]);
+      sameRoot = reportedRootStats.dev === expectedRootStats.dev
+        && reportedRootStats.ino !== 0
+        && reportedRootStats.ino === expectedRootStats.ino;
+    } catch {
+      sameRoot = false;
+    }
+  }
+  if (report.tool !== 'brightdesk-dev' || report.ok !== true || !sameRoot) {
     const failedChecks = (report.checks ?? [])
       .filter(check => check.status === 'fail')
       .map(check => ({ id: check.id, message: check.message }));
@@ -432,6 +444,7 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
         ok: report.ok,
         reportedRoot: report.root,
         expectedRoot: root,
+        sameRoot,
         failedChecks
       })
     );
