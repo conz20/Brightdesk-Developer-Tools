@@ -241,6 +241,6 @@ The exact generated lockfile is committed at `experiments/egui/Cargo.lock` in PR
 
 - Record actual desktop launch and basic interaction checks on Windows, macOS and Linux.
 - Complete manual Windows NVDA and Narrator, macOS VoiceOver and Linux Orca testing using the screen-reader acceptance record.
-- Complete the transitive dependency, bundled-font and third-party-notice review before any binary distribution.
+- Complete the package-by-package notice and legal review before any binary distribution. The technical metadata and font inventory is recorded in [EGUI dependency and font licence review](EGUI_LICENSE_REVIEW.md); it is not legal sign-off or distribution approval.
 
 Automated AccessKit tests and successful compilation do not replace manual assistive-technology acceptance. No WCAG conformance claim is made. Keep PR #32 open and draft until the remaining gates are complete.
