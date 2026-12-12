@@ -27,6 +27,8 @@ implementation area you need.
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated checks and manual screen-reader gates. |
 | [Native egui integration](EGUI_INTEGRATION.md) | Architecture, reusable tool catalogue, launch instructions and safe extension points. |
 | [egui application](../experiments/egui/README.md) | Native Developer Tools interface, connected CLI panels and data/accessibility boundaries. |
+| [egui dependency and font licence review](research/EGUI_LICENSE_REVIEW.md) | Locked dependency licence metadata, embedded font inputs and distribution notice gates. |
+| [egui desktop acceptance](testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch/interaction record. |
 
 ## Source map
 
