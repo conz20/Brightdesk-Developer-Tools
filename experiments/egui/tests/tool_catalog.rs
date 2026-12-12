@@ -40,7 +40,10 @@ fn every_gui_command_is_an_explicit_read_only_cli_mode() {
         );
 
         assert!(
-            matches!(tool.access, ToolAccess::LocalOnly | ToolAccess::GitHubReadOnly),
+            matches!(
+                tool.access,
+                ToolAccess::LocalOnly | ToolAccess::GitHubReadOnly
+            ),
             "{} has an unsupported access mode",
             tool.id
         );
