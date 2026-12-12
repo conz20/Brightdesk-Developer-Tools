@@ -31,6 +31,7 @@ implementation area you need.
 | [Supporting repository integration map](research/SUPPORTING_REPOSITORY_INTEGRATION_MAP.md) | Roles, current evidence, relationships and first-release integration requirements for 14 supporting Brightdesk repositories. |
 | [29-repository source-copy tracker](research/PORTFOLIO_SOURCE_COPY_TRACKER.md) | Full 29-repository scope, existing Microsoft source-import PRs, shared-code duplication control and next import sequence. |
 | [Source integration progress (12 Dec 2026)](research/SOURCE_INTEGRATION_PROGRESS_2026-12-12.md) | Current evidence and remaining runtime blockers for the To Do Fluent UI and Planner timeline imports. |
+| [Shared runtime component reconciliation](research/SHARED_RUNTIME_COMPONENT_RECONCILIATION_2026-12-12.md) | Verifies exact Common-Libs consumers and the distinction between Design System motion primitives and product motion stylesheets. |
 | [egui evaluation](research/EGUI_EVALUATION.md) | Suitability, architecture, compatibility, licensing and placement decision. |
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated tests and manual screen-reader gates. |
 | [egui experiment](../experiments/egui/README.md) | Local-only prototype, build instructions and data boundaries. |
