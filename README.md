@@ -5,47 +5,18 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 <table>
 <tr>
 <td>
-<a href="#brightdesk-developer-tools">README</a>
-&nbsp; | &nbsp;
-<a href="CONTRIBUTING.md">Contributing</a>
-&nbsp; | &nbsp;
-<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
-&nbsp; | &nbsp;
-<a href="SECURITY.md">Security</a>
-&nbsp; | &nbsp;
-<a href="LICENSING.md">Licensing</a>
+<p align="left">
+<a href="README.md"><kbd>README</kbd></a> &nbsp; <a href="docs/README.md"><kbd>Documentation</kbd></a> &nbsp; <a href="docs/COMMAND_REFERENCE.md"><kbd>Command reference</kbd></a> &nbsp; <a href="SUPPORT.md"><kbd>Support</kbd></a> &nbsp; <a href="CONTRIBUTING.md"><kbd>Contributing</kbd></a> &nbsp; <a href="SECURITY.md"><kbd>Security</kbd></a> &nbsp; <a href="LICENSING.md"><kbd>Licensing</kbd></a> &nbsp; <a href="CODE_OF_CONDUCT.md"><kbd>Code of Conduct</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml"><kbd>Report a bug</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml"><kbd>Suggest an improvement</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues"><kbd>Issues</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/pulls"><kbd>Open pull requests</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/actions"><kbd>Actions & workflow runs</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/commits/main"><kbd>Commit history</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/branches"><kbd>Branches</kbd></a> &nbsp; <a href="#commands"><kbd>README commands</kbd></a>
+</p>
 </td>
 <td align="right">
-<details>
-<summary><strong>More</strong></summary>
-
-- <a href="docs/policies/ACCESSIBILITY.md">Accessibility</a>
-- <a href="SUPPORT.md">Support</a>
-- <a href="docs/README.md">Documentation</a>
-- <a href="docs/COMMAND_REFERENCE.md">Command reference</a>
-- <a href="docs/PACKAGE_AUDIT.md">Package audit</a>
-- <a href="docs/TOOLCHAIN_AUDIT.md">Toolchain audit</a>
-- <a href="docs/ISSUE_TRIAGE.md">Issue triage</a>
-- <a href="docs/language-strategy.md">Language strategy</a>
-- <a href="experiments/egui/README.md">egui experiment</a>
-- <a href="docs/research/EGUI_ACCESSIBILITY.md">egui accessibility details</a>
-
-</details>
+<a href="MORE.md"><kbd>More</kbd></a>
 </td>
 </tr>
 </table>
 
-## Repository document navigation
+> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) and [Licensing guide](LICENSING.md) for the usage restrictions and third-party licence exception.
 
-The README navigation is arranged as follows:
-
-**Main links, in this exact order:** README → Contributing → Code of Conduct → Security → Licensing.
-
-**More:** positioned at the far right. Its dropdown contains Accessibility, Support, Documentation, Command reference, Package audit, Toolchain audit, Issue triage, Language strategy, the egui experiment and the egui accessibility details.
-
-Selecting a document opens that document in the same browser tab. This lets the reader view one document at a time and move to another by selecting its link.
-
-**Important GitHub limitation:** this navigation is part of the rendered README. It does not change GitHub's built-in repository header tabs, and GitHub does not let repository owners add a custom dropdown to that header. GitHub also opens each Markdown document as its own page; the README cannot use a custom script to swap document contents inside the same page.
 
 ## Start here
 
