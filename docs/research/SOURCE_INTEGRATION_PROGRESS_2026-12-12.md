@@ -100,11 +100,17 @@ This note records the latest evidence for two existing source-import pull reques
 
 ## Common-Libs — shared local JSON storage
 
-- Canonical source: [Brightdesk-Common-Libs](https://github.com/conz20/Brightdesk-Common-Libs), \`src/browser/json-storage.js\`, exact Git blob \`c32eed522d283bcf24aeda25729c79f655b37497\`.
+- Canonical source: [Brightdesk-Common-Libs](https://github.com/conz20/Brightdesk-Common-Libs), `src/browser/json-storage.js`, exact Git blob `c32eed522d283bcf24aeda25729c79f655b37497`.
 - Verified exact matching product-local copies in Brightdesk Pages, Sheets, Decks, Notes, Database, Forms, Planner and To Do: **8/8 copies match the current Common-Libs main source hash**.
-- Each of those eight products loads \`vendor/brightdesk-common-libs/json-storage.js\` before \`app.js\`, and its app code calls the \`BrightdeskCommonLibs\` API. This is local vendoring; no package-registry or network load is used by customers.
+- Each of those eight products loads `vendor/brightdesk-common-libs/json-storage.js` before `app.js`, and its app code calls the `BrightdeskCommonLibs` API. This is local vendoring; no package-registry or network load is used by customers.
 - Lists has existing [PR #14](https://github.com/conz20/Brightdesk-Lists/pull/14) and [PR #15](https://github.com/conz20/Brightdesk-Lists/pull/15) for the same storage integration. Do not create another source-copy PR. The earlier duplicate PR #44 remains closed and is not used.
 - The Common-Libs source consumer check is now reconciled. Product schemas, migration rules and user-facing data logic remain product-owned.
+
+## Shared repository source reconciliation
+
+- [Brightdesk Common-Libs](https://github.com/conz20/Brightdesk-Common-Libs): eight current product `main` branches (Pages, Sheets, Decks, Notes, Database, Forms, Planner and To Do) contain the exact canonical `json-storage.js` source blob `c32eed522d283bcf24aeda25729c79f655b37497`. Each app loads it locally before its app script and calls the shared API. Lists adoption remains in existing PRs #14/#15; no duplicate was created.
+- [Brightdesk Design System](https://github.com/conz20/Brightdesk-Design-System): all nine eligible product repositories carry an identical `src/motion.css` copy (blob `c10b65eb8cf09ddaea8a874e45f88dcff6f4bc58`). The Design System's smaller motion-primitives file is different, and product-specific `design-system.css` files intentionally vary. Do not overwrite product motion files; split common primitives from suite/product animation rules in a reviewed pilot first.
+- Full details: [Shared runtime component reconciliation](SHARED_RUNTIME_COMPONENT_RECONCILIATION_2026-12-12.md).
 
 ## Current status and boundaries
 
@@ -120,6 +126,7 @@ This note records the latest evidence for two existing source-import pull reques
 | Power Fx/Fluent UI in Forms | Microsoft source in existing PR #65 | Local form-rule plan; response flow unchanged | No | 193/195 tests passed, 0 failed; npm ci, licences, release preflight and high-severity audit passed; installers skipped |
 | Power Fx/Fluent UI in Lists | Microsoft source in existing PR #42 | Calculated-column plan; list schema unchanged | No | Current quality, README and installer checks failed; log details unavailable, cause unverified |
 | Common-Libs JSON storage | Exact canonical helper in 8 product repos | Lists adoption in existing PRs #14/#15 | Yes, in 8 products | All 8 helper blobs match current Common-Libs main SHA; each local script loads before app.js |
+| Design System motion CSS | Identical local copy in 9 eligible products | Base primitives and product/suite animations still need separation | Yes, local CSS in all 9 | Product motion files match each other; not byte-identical to the smaller Design System primitive file |
 
 These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
