@@ -215,30 +215,32 @@ impl DeveloperToolsApp {
             }
         }
 
-        if let Some(result) = self.last_result.as_mut() {
-            if result.tool_id == tool.id {
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    let status_color = if result.success {
-                        Color32::from_rgb(116, 205, 151)
-                    } else {
-                        Color32::from_rgb(245, 151, 133)
-                    };
-                    ui.label(RichText::new(&result.status).strong().color(status_color));
-                    ui.label(RichText::new("Latest result").small());
+        if let Some(result) = self
+            .last_result
+            .as_mut()
+            .filter(|result| result.tool_id == tool.id)
+        {
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                let status_color = if result.success {
+                    Color32::from_rgb(116, 205, 151)
+                } else {
+                    Color32::from_rgb(245, 151, 133)
+                };
+                ui.label(RichText::new(&result.status).strong().color(status_color));
+                ui.label(RichText::new("Latest result").small());
+            });
+            egui::ScrollArea::both()
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.add(
+                        egui::TextEdit::multiline(&mut result.output)
+                            .font(egui::TextStyle::Monospace)
+                            .desired_width(f32::INFINITY)
+                            .desired_rows(24)
+                            .interactive(false),
+                    );
                 });
-                egui::ScrollArea::both()
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        ui.add(
-                            egui::TextEdit::multiline(&mut result.output)
-                                .font(egui::TextStyle::Monospace)
-                                .desired_width(f32::INFINITY)
-                                .desired_rows(24)
-                                .interactive(false),
-                        );
-                    });
-            }
         } else {
             ui.add_space(10.0);
             ui.weak("Run this tool to see its current result here.");

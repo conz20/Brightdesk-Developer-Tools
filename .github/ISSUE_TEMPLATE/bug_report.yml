@@ -1,0 +1,59 @@
+name: Bug report
+description: Report a reproducible problem in Brightdesk Developer Tools.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include credentials, customer data, private repository content,
+        raw security findings or confidential logs. Use synthetic examples.
+        For vulnerabilities, follow SECURITY.md instead of opening an issue.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem and the feature or command involved.
+      placeholder: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest safe steps that reproduce the problem.
+      placeholder: |
+        1. Run ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      placeholder: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      placeholder: What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Node.js/Rust version and other relevant versions.
+      placeholder: e.g. Windows 11, Node.js 26.14.0
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Checks already run
+      description: Include commands and their exact results. Do not paste secrets or private logs.
+      render: text
+    validations:
+      required: false
