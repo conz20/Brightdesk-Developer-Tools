@@ -80,13 +80,21 @@ This note records the latest evidence for two existing source-import pull reques
 
 ## Notes — Noteriv portable utilities
 
-- New source-intake PR: [Brightdesk-Notes PR #66](https://github.com/conz20/Brightdesk-Notes/pull/66), branch \`research/noteriv-portable-notes-source-2026-12-12\`.
-- Upstream: [Noteriv](https://github.com/thejacedev/Noteriv), version \`3.0.7\`, exact commit \`e91aa2b16cd8020434b1375469e443de137f1429\`, MIT licence.
+- New source-intake PR: [Brightdesk-Notes PR #66](https://github.com/conz20/Brightdesk-Notes/pull/66), branch `research/noteriv-portable-notes-source-2026-12-12`.
+- Upstream: [Noteriv](https://github.com/thejacedev/Noteriv), version `3.0.7`, exact commit `e91aa2b16cd8020434b1375469e443de137f1429`, MIT licence.
 - Copied five portable TypeScript helper modules for frontmatter, Markdown path/link resolution, wiki links/anchors, headings/TOC, backlinks and mention detection, plus two original reference tests and one shared JSON fixture. The licence is retained. All **9/9 source, test, fixture and licence blobs** match their pinned upstream Git hashes.
 - Added [the Brightdesk Notes integration plan](https://github.com/conz20/Brightdesk-Notes/blob/research/noteriv-portable-notes-source-2026-12-12/docs/NOTERIV_LOCAL_NOTES_INTEGRATION_PLAN.md), linked from root README and vendor README.
 - The current Notes product is an Electron quick-note editor with Brightdesk-owned local JSON storage. These TypeScript helpers are source-only and not yet loaded by the renderer; no new production dependency or storage migration is added.
 - Noteriv's React/Next.js app and Tauri backend, sync, collaboration, publishing, GitHub API/clipper, PDF, AI/network features, updater and assets are excluded. PR #66 remains draft; no notebook/wiki-link/backlink feature is claimed complete.
 - Latest branch head [5fb752e](https://github.com/conz20/Brightdesk-Notes/commit/5fb752e9a136b75de493e07ba1d8768698272777); GitHub Actions results pending verification.
+
+## Database, Forms and Lists — Microsoft/Power Fx follow-up
+
+- **Database:** Existing Microsoft source import remains [Brightdesk-Database PR #66](https://github.com/conz20/Brightdesk-Database/pull/66). Added [POWER_FX_LOCAL_EXPRESSION_INTEGRATION_PLAN.md](https://github.com/conz20/Brightdesk-Database/blob/import/microsoft-fluentui-web-components-3.2.6/docs/POWER_FX_LOCAL_EXPRESSION_INTEGRATION_PLAN.md). The current local table/field/row schema is preserved; a calculated-field feature is only a proposal.
+- **Forms:** Existing source import remains [Brightdesk-Forms PR #65](https://github.com/conz20/Brightdesk-Forms/pull/65). Added [POWER_FX_FORM_LOGIC_INTEGRATION_PLAN.md](https://github.com/conz20/Brightdesk-Forms/blob/import/microsoft-fluentui-web-components-3.2.6/docs/POWER_FX_FORM_LOGIC_INTEGRATION_PLAN.md). The existing local question and response workflow is unchanged; conditional visibility, validation rules and calculated answers are future proposals.
+- **Lists:** Existing source import remains [Brightdesk-Lists PR #42](https://github.com/conz20/Brightdesk-Lists/pull/42). Added [POWER_FX_CALCULATED_COLUMNS_INTEGRATION_PLAN.md](https://github.com/conz20/Brightdesk-Lists/blob/import/microsoft-fluentui-web-components-3.2.6/docs/POWER_FX_CALCULATED_COLUMNS_INTEGRATION_PLAN.md). The current local list and column schema is preserved; calculated columns are only a proposal.
+- Power Fx source is C#/.NET, not directly callable from the Electron/Node renderer. All three plans require dependency/licence review, a self-contained offline packaging proof and a versioned Brightdesk Engine adapter before any runtime use. If the .NET runtime footprint or NativeAOT compatibility is unsuitable, keep Power Fx as reference and consider a smaller Brightdesk-owned deterministic evaluator.
+- Fluent UI remains source-only until its complete FAST/token/utility dependency closure is pinned, bundled locally and tested. These PRs are still existing Microsoft-source intake PRs, not separate duplicate imports.
 
 ## Current status and boundaries
 
@@ -98,6 +106,9 @@ This note records the latest evidence for two existing source-import pull reques
 | WordCraft source in Pages | Yes, open PR #285; 489/489 selected source files | Integration plan; shared-engine boundary and no-PDF scope documented | No | Curated snapshot only; no Pages runtime build or parity claim |
 | DeckCraft source for Decks | Yes, pinned centrally in Engine PR #24 | Product-specific selective-reuse plan in Decks PR #76 | No | Plan only; no Decks runtime build or PPTX parity claim |
 | Noteriv portable note utilities in Notes | Yes, open PR #66; 9/9 source/test/fixture/licence hashes match | Integration plan; current quick-note data preserved | No | Source-only import; Notes CI pending |
+| Power Fx/Fluent UI in Database | Microsoft source in existing PR #66 | Calculated-field plan; schema unchanged | No | Documentation added to existing source PR; CI pending |
+| Power Fx/Fluent UI in Forms | Microsoft source in existing PR #65 | Local form-rule plan; response flow unchanged | No | Documentation added to existing source PR; CI pending |
+| Power Fx/Fluent UI in Lists | Microsoft source in existing PR #42 | Calculated-column plan; list schema unchanged | No | Documentation added to existing source PR; CI pending |
 
 These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
