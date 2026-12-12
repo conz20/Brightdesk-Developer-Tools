@@ -60,7 +60,7 @@ Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narra
 - The egui workflow checks formatting, tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners.
 - `Cargo.lock` is committed and generated with Cargo 1.100.1. CI validates the committed dependency resolution with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`; ordinary CI does not regenerate the lockfile.
 - The committed lockfile and native application passed all three GitHub-hosted operating-system checks in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708).
-- Default fonts and all transitive dependencies still require an exact licence review before this experiment is used in any distributed Brightdesk binary.
+- The locked dependency and bundled-font licence inventory is recorded in [the EGUI licence review](../../docs/research/EGUI_LICENSE_REVIEW.md). It is a technical inventory, not distribution approval; third-party notices and legal review remain required before any binary distribution.
 - Native OS build prerequisites vary. Consult the upstream egui README and eframe documentation before installing platform libraries.
 
 This is internal engineering software, not an installer or customer-product integration. Each platform must pass its own build and launch checks, and real screen-reader acceptance must be recorded before making stronger platform-accessibility claims.
