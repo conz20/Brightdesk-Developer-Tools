@@ -2,7 +2,7 @@
 
 **Current status: NOT RUN on all three desktop operating systems.**
 
-This record is for actual native application launch and basic interaction. A successful Cargo compile, automated widget test or CI runner job does not satisfy these manual checks.
+This record is for actual native application launch and basic interaction. A successful Cargo compile, automated widget test or temporary CI runtime-bundle smoke test does not satisfy these manual desktop checks.
 
 ## Test matrix
 
