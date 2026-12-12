@@ -177,6 +177,8 @@ function distributionStatus() {
     'This folder is assembled only inside a temporary GitHub Actions runner to test',
     'that the native executable, Node.js runtime and Brightdesk CLI fit together.',
     'The workflow does not upload this folder or publish a GitHub Release.',
+    'The native GUI process is not launched by this smoke test; actual desktop',
+    'interaction remains unverified and must be recorded separately.',
     '',
     'The complete third-party notices bundle and legal review are not complete.',
     'Platform signing, macOS notarisation, OS packaging and update/rollback checks',
