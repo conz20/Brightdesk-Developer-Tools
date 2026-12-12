@@ -231,7 +231,7 @@ test('bundle archive extracts to a verified, runnable folder and records its has
     platform: process.platform
   });
   const distributionStatus = await readFile(path.join(layoutRoot, 'DISTRIBUTION_STATUS.txt'), 'utf8');
-  assert.match(distributionStatus, /native GUI process is not launched by this smoke test/i);
+  assert.match(distributionStatus, /bundle\/archive CLI smoke test does not launch the native GUI process/i);
 
   assert.equal(archived.ok, true);
   assert.equal(archived.platform, process.platform);
