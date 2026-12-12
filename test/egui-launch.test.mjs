@@ -8,11 +8,12 @@ import {
 } from '../src/egui-launch.mjs';
 
 test('GUI launcher uses the pinned Rust toolchain and repository manifest', () => {
+  const rootDir = path.resolve('workspace', 'brightdesk');
   const launch = buildEguiLaunchOptions({
     platform: 'linux',
     nodeExecutable: '/tools/node',
     env: { PATH: '/tools', GH_TOKEN: 'inherited-for-local-cli' },
-    rootDir: '/workspace/brightdesk'
+    rootDir
   });
 
   assert.equal(launch.command, 'cargo');
@@ -20,16 +21,16 @@ test('GUI launcher uses the pinned Rust toolchain and repository manifest', () =
     '+1.100.1',
     'run',
     '--manifest-path',
-    path.join('/workspace/brightdesk', 'experiments', 'egui', 'Cargo.toml')
+    path.join(rootDir, 'experiments', 'egui', 'Cargo.toml')
   ]);
-  assert.equal(launch.options.cwd, '/workspace/brightdesk');
+  assert.equal(launch.options.cwd, rootDir);
   assert.equal(launch.options.stdio, 'inherit');
   assert.equal(launch.options.env.BRIGHTDESK_DEV_NODE, '/tools/node');
   assert.equal(
     launch.options.env.BRIGHTDESK_DEV_ENTRY,
-    path.join('/workspace/brightdesk', 'bin', 'brightdesk-dev.mjs')
+    path.join(rootDir, 'bin', 'brightdesk-dev.mjs')
   );
-  assert.equal(launch.options.env.BRIGHTDESK_DEV_ROOT, '/workspace/brightdesk');
+  assert.equal(launch.options.env.BRIGHTDESK_DEV_ROOT, rootDir);
   assert.equal(launch.options.env.GH_TOKEN, 'inherited-for-local-cli');
 });
 
@@ -37,7 +38,7 @@ test('GUI launcher selects the Windows Cargo executable and optional release bui
   const launch = buildEguiLaunchOptions({
     platform: 'win32',
     release: true,
-    rootDir: '/workspace/brightdesk'
+    rootDir
   });
 
   assert.equal(launch.command, 'cargo.exe');
@@ -51,7 +52,7 @@ test('GUI launcher returns the Cargo process exit code', async () => {
 
   const exitCode = await launchEguiDeveloperTools({
     platform: 'linux',
-    rootDir: '/workspace/brightdesk',
+    rootDir,
     nodeExecutable: '/tools/node',
     env: {},
     spawnProcess(command, args, options) {
@@ -63,7 +64,7 @@ test('GUI launcher returns the Cargo process exit code', async () => {
 
   assert.equal(exitCode, 7);
   assert.equal(invocation.command, 'cargo');
-  assert.equal(invocation.options.cwd, '/workspace/brightdesk');
+  assert.equal(invocation.options.cwd, rootDir);
 });
 
 test('GUI launcher rejects when Cargo cannot be started', async () => {
@@ -71,7 +72,7 @@ test('GUI launcher rejects when Cargo cannot be started', async () => {
 
   const running = launchEguiDeveloperTools({
     platform: 'linux',
-    rootDir: '/workspace/brightdesk',
+    rootDir,
     nodeExecutable: '/tools/node',
     env: {},
     spawnProcess() {
