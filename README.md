@@ -2,21 +2,6 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-<table>
-<tr>
-<td>
-<p align="left">
-<a href="README.md"><kbd>README</kbd></a> &nbsp; <a href="docs/README.md"><kbd>Documentation</kbd></a> &nbsp; <a href="docs/COMMAND_REFERENCE.md"><kbd>Command reference</kbd></a> &nbsp; <a href="SUPPORT.md"><kbd>Support</kbd></a> &nbsp; <a href="CONTRIBUTING.md"><kbd>Contributing</kbd></a> &nbsp; <a href="SECURITY.md"><kbd>Security</kbd></a> &nbsp; <a href="LICENSING.md"><kbd>Licensing</kbd></a> &nbsp; <a href="CODE_OF_CONDUCT.md"><kbd>Code of Conduct</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml"><kbd>Report a bug</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml"><kbd>Suggest an improvement</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues"><kbd>Issues</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/pulls"><kbd>Open pull requests</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/actions"><kbd>Actions & workflow runs</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/commits/main"><kbd>Commit history</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/branches"><kbd>Branches</kbd></a> &nbsp; <a href="#commands"><kbd>README commands</kbd></a>
-</p>
-</td>
-<td align="right">
-<a href="MORE.md"><kbd>More</kbd></a>
-</td>
-</tr>
-</table>
-
-> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) and [Licensing guide](LICENSING.md) for the usage restrictions and third-party licence exception.
-
 
 ## Start here
 
