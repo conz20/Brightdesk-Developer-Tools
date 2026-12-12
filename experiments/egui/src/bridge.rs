@@ -189,7 +189,7 @@ mod tests {
             repository_root: root.clone(),
         };
         let tool = find_tool("doctor").expect("project doctor should be registered");
-        let result = bridge.run(tool);
+        let result = bridge.run(*tool);
 
         assert!(
             result.success,
