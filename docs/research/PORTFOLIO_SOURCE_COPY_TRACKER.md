@@ -25,7 +25,7 @@ The portfolio contains exactly 29 repositories. The customer product count remai
 | 9 | Brightdesk-Lists | Customer product | Microsoft Fluent UI + Power Fx; Common-Libs shared storage |
 | 10 | Brightdesk-Planner | Customer product | Microsoft Fluent UI; offline planning and timeline sources |
 | 11 | Brightdesk-To-Do | Customer product | Microsoft Fluent UI; offline task-management sources |
-| 12 | Brightdesk-Workspace | Customer product; protected from access in this work | **Not accessed or modified** |
+| 12 | Brightdesk-Workspace | Customer product; excluded from this source-copy scope | **No files copied or modified** |
 | 13 | Brightdesk-Fonts | Shared infrastructure | Font source provenance, licences and offline font packs |
 | 14 | Brightdesk-Localization | Shared infrastructure | Translation/dictionary catalogues and language-pack provenance |
 | 15 | Brightdesk-Engine | Shared native infrastructure | WordCraft, GridCraft and DeckCraft engine-source qualification |
@@ -62,7 +62,7 @@ The following nine customer-product repositories already have open source-import
 
 These PRs preserve source snapshots and Microsoft MIT notices. They do **not** yet prove that the Fluent UI components are wired into each product's runtime. FAST dependency closure, local bundling, Brightdesk token/theme adaptation, keyboard/accessibility checks and product-level tests remain required. Microsoft fonts and icons with separate terms are not included.
 
-No Workspace source-import PR is created or inspected.
+No Workspace source-import PR is created, updated or used in this work.
 
 ## 4. Other identified Microsoft source imports
 
@@ -92,7 +92,7 @@ No Workspace source-import PR is created or inspected.
 - At the time of this snapshot, Planner PR #52 and To Do PR #47 had successful quality, README and installer workflow results. Other PRs had mixed or failed/queued checks; a failed workflow is not proof that source code is invalid when no runner step actually ran.
 - Lists PR #42 has an existing README-freshness failure and failed installer/quality runs. It remains unmerged and requires a corrected, runnable verification.
 - Product source imports are not marked integrated/release-qualified until exact-head checks run successfully and product behaviour is demonstrated.
-- The 29-repository inventory is a scope register, not a claim that every repository has already had a complete source audit. Workspace is deliberately not accessed.
+- The 29-repository inventory is a scope register, not a claim that every repository has already had a complete source audit. Workspace is deliberately excluded from source-copy changes.
 
 ## 8. Next source-copy sequence
 
@@ -101,7 +101,7 @@ No Workspace source-import PR is created or inspected.
 3. Qualify WordCraft and GridCraft source imports; select the DeckCraft model/PPTX/rendering crates for Decks.
 4. Copy shared Brightdesk Design-System and Common-Libs components only into verified consumers with exact provenance and tests.
 5. Continue through Printing, Fonts, Type-Preview, Voice, Localization, Resource Delivery, Assets, Extensions, Common Actions, Release Tools and the other supporting repositories.
-6. Keep the 29-repository inventory current, and never access or modify the protected Workspace repository in this work.
+6. Keep the 29-repository inventory current, and keep the protected Workspace repository outside this source-copy scope.
 
 ## 9. Release truth
 
