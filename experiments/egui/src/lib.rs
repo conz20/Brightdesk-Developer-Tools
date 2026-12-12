@@ -3,6 +3,7 @@
 pub mod app;
 pub mod bridge;
 pub mod catalog;
+pub mod runner;
 
 use eframe::egui;
 

@@ -26,7 +26,7 @@ Direct Cargo launch uses Node.js from PATH if no launcher environment is provide
 
 The GUI registers the existing CLI commands in src/catalog.rs. Panels are available for local diagnostics, pull requests and issues, dependency inventory, toolchain inventory, GitHub access and portfolio integrity.
 
-The native application calls the existing bin/brightdesk-dev.mjs entry point with fixed arguments and displays its JSON result. Commands run only when the user selects Run this tool. They run on background threads so the window remains responsive.
+The native application calls the existing bin/brightdesk-dev.mjs entry point with fixed arguments and displays its JSON result. Commands run only when the user selects Run this tool. They run on background threads so the window remains responsive. When a command completes, the worker requests an egui repaint so its result appears without another click or window event.
 
 The GUI reuses the CLI's established repository allowlist and read-only GitHub access. It does not implement a separate GitHub API client or hold another set of credentials.
 

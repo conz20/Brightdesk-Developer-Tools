@@ -1,12 +1,12 @@
 //! Native desktop interface for the Brightdesk Developer Tools CLI.
 
-use std::sync::mpsc::{self, Receiver, TryRecvError};
-use std::thread;
+use std::sync::mpsc::{Receiver, TryRecvError};
 
 use eframe::egui::{self, Color32, RichText};
 
 use crate::bridge::{CliBridge, ToolRunResult};
 use crate::catalog::{TOOL_CATALOG, TOOL_CATEGORIES, ToolAccess, find_tool};
+use crate::runner::spawn_tool_run;
 use crate::{AccessibilityDemoState, show_accessibility_controls};
 
 pub fn run() -> eframe::Result {
@@ -86,7 +86,7 @@ impl DeveloperToolsApp {
         }
     }
 
-    fn start_selected_tool(&mut self) {
+    fn start_selected_tool(&mut self, context: egui::Context) {
         if self.pending.is_some() {
             return;
         }
@@ -96,14 +96,8 @@ impl DeveloperToolsApp {
         };
 
         let bridge = self.bridge.clone();
-        let (sender, receiver) = mpsc::channel();
-        let thread_name = format!("brightdesk-tool-{}", tool.id);
-
-        match thread::Builder::new().name(thread_name).spawn(move || {
-            let result = bridge.run(tool);
-            let _ = sender.send(result);
-        }) {
-            Ok(_) => {
+        match spawn_tool_run(context, tool.id, move || bridge.run(tool)) {
+            Ok(receiver) => {
                 self.pending = Some(receiver);
                 self.running_tool_id = Some(tool.id);
                 self.last_result = None;
@@ -203,7 +197,7 @@ impl DeveloperToolsApp {
             .add_enabled(!is_running, egui::Button::new("Run this tool"))
             .clicked()
         {
-            self.start_selected_tool();
+            self.start_selected_tool(ui.ctx().clone());
         }
 
         if let Some(running_tool_id) = self.running_tool_id {
