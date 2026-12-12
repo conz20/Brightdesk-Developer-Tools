@@ -83,7 +83,13 @@ The repository's community and legal documents remain in their own files at the 
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance. |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations. |
 
-> **Licensing:** This repository's original materials are released under the [MIT License](LICENSE). The separate [Licensing guide](LICENSING.md) explains how third-party components and their required notices are handled. The MIT terms do not replace third-party licence terms.
+## Licensing
+
+The [Licensing guide](LICENSING.md) explains the licensing approach for this repository and how separately licensed third-party materials are handled. The complete legal terms for the repository's original materials are in the [MIT License](LICENSE). These are separate documents: the guide explains the approach, while LICENSE contains the legal licence text.
+
+## More
+
+Open the [More documentation index](MORE.md) for Accessibility, supporting guides, research, development resources and the wider repository documentation.
 
 ## Repository purpose and scope
 
