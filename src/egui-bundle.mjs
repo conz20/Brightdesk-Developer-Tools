@@ -4,11 +4,14 @@ import {
   chmod,
   copyFile,
   mkdir,
+  mkdtemp,
   readFile,
   readdir,
+  rm,
   stat,
   writeFile
 } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 
 const REQUIRED_NODE_VERSION = '26.14.0';
@@ -506,5 +509,107 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
     bundlePath,
     cliRoot: report.root,
     appExecutable: appPath
+  };
+}
+
+
+function runTar(args, { cwd } = {}) {
+  const result = spawnSync('tar', args, {
+    cwd,
+    encoding: 'utf8',
+    windowsHide: true,
+    maxBuffer: 8 * 1024 * 1024
+  });
+  if (result.error) throw result.error;
+  if (result.status !== 0) {
+    throw new Error('tar ' + args[0] + ' failed: ' + (result.stderr || result.stdout || 'unknown error'));
+  }
+  return result.stdout ?? '';
+}
+
+export async function packageEguiBundleArchive(
+  bundleDir,
+  archivePath,
+  { platform = process.platform } = {}
+) {
+  assertPlatform(platform);
+  if (platform !== process.platform) {
+    throw new Error('The archive must be created on a runner matching its target platform.');
+  }
+  if (typeof bundleDir !== 'string' || bundleDir.trim() === '') {
+    throw new TypeError('bundleDir must be a non-empty path.');
+  }
+  if (typeof archivePath !== 'string' || archivePath.trim() === '') {
+    throw new TypeError('archivePath must be a non-empty path.');
+  }
+
+  const bundlePath = path.resolve(bundleDir);
+  const archive = path.resolve(archivePath);
+  const layout = resolveBundleLayout(bundlePath, platform);
+  if (!isWithin(path.dirname(bundlePath), bundlePath) || isWithin(bundlePath, archive)) {
+    throw new Error('The archive must be outside the bundle directory.');
+  }
+  const existingArchive = await stat(archive).catch(error => {
+    if (error?.code === 'ENOENT') return null;
+    throw error;
+  });
+  if (existingArchive) {
+    throw new Error('Archive output already exists: ' + archive);
+  }
+
+  await verifyEguiBundle(bundlePath, { platform });
+  await mkdir(path.dirname(archive), { recursive: true });
+  runTar([
+    '-czf',
+    archive,
+    '-C',
+    path.dirname(bundlePath),
+    path.basename(bundlePath)
+  ]);
+
+  const listing = runTar(['-tzf', archive]);
+  const entries = listing
+    .split(/\r?\n/)
+    .map(entry => entry.replace(/\\/g, '/'))
+    .filter(Boolean);
+  const rootName = path.posix.basename(bundlePath);
+  for (const entry of entries) {
+    if (entry.startsWith('/') || entry.split('/').includes('..')) {
+      throw new Error('Archive contains an unsafe path: ' + entry);
+    }
+  }
+  const requiredEntries = [
+    path.posix.join(rootName, 'bundle-manifest.json'),
+    path.posix.join(rootName, 'DISTRIBUTION_STATUS.txt'),
+    path.posix.join(rootName, 'bin', 'brightdesk-dev.mjs'),
+    path.posix.join(rootName, 'runtime', layout.nodeFile),
+    path.posix.join(rootName, layout.appRelativeFile)
+  ];
+  for (const requiredEntry of requiredEntries) {
+    if (!entries.includes(requiredEntry)) {
+      throw new Error('Archive is missing a required bundle entry: ' + requiredEntry);
+    }
+  }
+
+  const temporaryExtraction = await mkdtemp(path.join(os.tmpdir(), 'brightdesk-egui-archive-'));
+  let smokeTest;
+  try {
+    runTar(['-xzf', archive, '-C', temporaryExtraction]);
+    const extractedBundle = path.join(temporaryExtraction, rootName);
+    smokeTest = await verifyEguiBundle(extractedBundle, { platform });
+  } finally {
+    await rm(temporaryExtraction, { recursive: true, force: true });
+  }
+
+  const archiveMetadata = await stat(archive);
+  return {
+    ok: true,
+    platform,
+    architecture: process.arch,
+    archivePath: archive,
+    sizeBytes: archiveMetadata.size,
+    sha256: await sha256(archive),
+    entryCount: entries.length,
+    smokeTest
   };
 }
