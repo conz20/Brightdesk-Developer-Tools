@@ -235,11 +235,10 @@ The hosted validation checked the exact private commit. The private source, raw 
 
 A genuine Cargo-generated `experiments/egui/Cargo.lock` was generated from the exact PR #32 manifest with Rust 1.100.1 and validated with `cargo metadata --locked`. It resolves 412 packages. The encrypted export was downloaded, and both its HMAC and plaintext SHA-256 were verified. The plaintext lockfile SHA-256 is `ddd7d50abea68935485d43bd4409bd7c8f8bf9bcfdeeeb106d705304e9589dfd`.
 
-The exact generated lockfile is now committed at `experiments/egui/Cargo.lock` in PR #32. Its Git blob SHA is `e0ae9faf13c314c93a855eddcbac63f922c2f096`; the file resolves 412 packages. The follow-up cross-platform validation is running with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` against that committed file.
+The exact generated lockfile is committed at `experiments/egui/Cargo.lock` in PR #32. Its Git blob SHA is `e0ae9faf13c314c93a855eddcbac63f922c2f096`; it resolves 412 packages. Locked validation passed with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on GitHub-hosted Ubuntu, Windows and macOS in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708).
 
 ### Remaining acceptance gates
 
-- Complete the exact-head cross-platform verification of the committed Cargo.lock using `--locked`.
 - Record actual desktop launch and basic interaction checks on Windows, macOS and Linux.
 - Complete manual Windows NVDA and Narrator, macOS VoiceOver and Linux Orca testing using the screen-reader acceptance record.
 - Complete the transitive dependency, bundled-font and third-party-notice review before any binary distribution.
