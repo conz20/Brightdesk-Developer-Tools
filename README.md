@@ -9,11 +9,11 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 &nbsp; | &nbsp;
 <a href="CONTRIBUTING.md">Contributing</a>
 &nbsp; | &nbsp;
+<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
+&nbsp; | &nbsp;
 <a href="SECURITY.md">Security</a>
 &nbsp; | &nbsp;
 <a href="LICENSING.md">Licensing</a>
-&nbsp; | &nbsp;
-<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </td>
 <td align="right">
 <details>
