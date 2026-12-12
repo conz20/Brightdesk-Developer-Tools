@@ -64,6 +64,17 @@ fn reset_button_is_exposed_with_its_accessible_name() {
 }
 
 #[test]
+fn accessibility_preview_displays_matching_sample_repository_rows() {
+    let mut initial = AccessibilityDemoState::default();
+    initial.filter = "fonts".to_owned();
+
+    let harness = Harness::new_ui_state(show_accessibility_controls, initial);
+
+    let _matching_repository =
+        harness.get_by_role_and_label(Role::Label, "Brightdesk-Fonts");
+}
+
+#[test]
 fn checkbox_can_be_found_and_toggled_by_its_accessible_name() {
     let mut harness = Harness::new_ui_state(
         show_accessibility_controls,
