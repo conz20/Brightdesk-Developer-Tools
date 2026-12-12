@@ -227,6 +227,8 @@ test('bundle archive extracts to a verified, runnable folder and records its has
   const archived = await packageEguiBundleArchive(outputDir, archivePath, {
     platform: process.platform
   });
+  const distributionStatus = await readFile(path.join(layoutRoot, 'DISTRIBUTION_STATUS.txt'), 'utf8');
+  assert.match(distributionStatus, /native GUI process is not launched by this smoke test/i);
 
   assert.equal(archived.ok, true);
   assert.equal(archived.platform, process.platform);
