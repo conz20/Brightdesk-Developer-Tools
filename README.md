@@ -486,6 +486,7 @@ A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed
 - [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
 - [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
 - [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
+- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
 
 ## Accessibility statement
 
