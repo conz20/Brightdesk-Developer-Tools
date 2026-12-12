@@ -26,7 +26,7 @@ implementation area you need.
 | [Live toolchain audit](TOOLCHAIN_AUDIT.md) | Approved toolchain standards, read-only checks and result meanings. |
 | [Issue triage](ISSUE_TRIAGE.md) | Read-only issue listing, ranking and duplicate suggestions. |
 | [Language strategy](language-strategy.md) | Language inventory and guidance across the portfolio. |
-| [Open-source source-reuse catalogue](research/OPEN_SOURCE_REUSE_CATALOG.md) | Microsoft-published code, other reusable open-source projects, licence boundaries and source destinations for all ten Brightdesk products. |
+| [Open-source source-reuse catalogue](research/OPEN_SOURCE_REUSE_CATALOG.md) | Microsoft-published code, other reusable open-source projects, licence boundaries and source destinations for all ten Brightdesk products. |\n| [Microsoft-style interface parity baseline](research/MICROSOFT_INTERFACE_PARITY_BASELINE.md) | Product-by-product Microsoft desktop reference layouts, command structures, core workflows and first-release acceptance gates for all ten Brightdesk products. |
 | [egui evaluation](research/EGUI_EVALUATION.md) | Suitability, architecture, compatibility, licensing and placement decision. |
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated tests and manual screen-reader gates. |
 | [egui experiment](../experiments/egui/README.md) | Local-only prototype, build instructions and data boundaries. |
