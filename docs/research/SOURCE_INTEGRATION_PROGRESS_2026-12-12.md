@@ -56,6 +56,16 @@ This note records the latest evidence for two existing source-import pull reques
 - The upstream PDF-dependent `engine` crate is retained only as reference source and excluded from the curated workspace. No PDF conversion is added. OFL reference fonts and proofing packs remain isolated pending individual licensing/product-use review.
 - No WordCraft runtime feature is integrated and no Pages parity is claimed. PR #285 remains open and unmerged.
 
+## Decks — DeckCraft
+
+- New integration-plan PR: [Brightdesk-Decks PR #76](https://github.com/conz20/Brightdesk-Decks/pull/76), branch \`research/deckcraft-engine-integration-2026-12-12\`.
+- Upstream source: [Storytold DeckCraft](https://github.com/storytold/deckcraft), version \`0.20.0\`, exact commit \`720c81d951b5e74f4c3d547334a27fc89d952405\`.
+- The source tree is pinned centrally in [Brightdesk Engine PR #24](https://github.com/conz20/Brightdesk-Engine/pull/24), rather than copied as a second full workspace into Decks.
+- Inspected candidate crate manifests: \`deckcraft-model\`, \`deckcraft-geom\`, \`deckcraft-color\` and \`deckcraft-pptx\`. These depend on Craft DrawingML and PresentationML/OPC/XML/CFB packages from \`storytold/craft-libs\` commit \`c7f3ca30aba60683533097983e3a3a18eace6348\`.
+- The plan proposes a versioned shared Engine adapter and keeps Decks' Electron UI, local project storage and Brightdesk branding.
+- \`deckcraft-engine\` is excluded initially because it directly depends on \`deckcraft-pdf\`. PDF conversion, upstream egui UI, apps, CLI, MCP/agent automation, updater, nightly services, media codecs and ArtCraft branding/assets are explicitly excluded.
+- This is a documentation-only draft PR. No DeckCraft crate has been added to the Decks production dependency graph; no compile/test or PowerPoint parity is claimed.
+
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
@@ -64,6 +74,7 @@ This note records the latest evidence for two existing source-import pull reques
 | Frappe Gantt in Planner | Yes, open PR #54; 10/10 source hashes match | Schedule model, adapter and date editor | Local UMD timeline wired in PR | 231 passed, 18 skipped, 0 failed; Rust/native, release, dependency-audit and 371-package licence checks passed; installer builds skipped |
 | GridCraft spreadsheet source in Sheets | Yes, open PR #79; 964 source files plus MIT/Apache-2.0/NOTICE | Integration plan and seven-crate calculation pilot identified | No | 381 tests, 379 passed, 0 failed; npm ci, licences, release preflight and high-severity audit passed; 14 moderate findings remain; installer builds skipped |
 | WordCraft source in Pages | Yes, open PR #285; 489/489 selected source files | Integration plan; shared-engine boundary and no-PDF scope documented | No | Curated snapshot only; no Pages runtime build or parity claim |
+| DeckCraft source for Decks | Yes, pinned centrally in Engine PR #24 | Product-specific selective-reuse plan in Decks PR #76 | No | Plan only; no Decks runtime build or PPTX parity claim |
 
 These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
