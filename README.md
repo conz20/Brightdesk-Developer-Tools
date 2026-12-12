@@ -11,6 +11,7 @@ Choose a destination below. These links open separate pages or focused areas of 
 | [📘 **Overview / README**](README.md) | [📚 **Documentation home**](docs/README.md) | [⌨️ **Command reference**](docs/COMMAND_REFERENCE.md) |
 | [🤝 **Contributing guide**](CONTRIBUTING.md) | [🧭 **Support and help**](SUPPORT.md) | [🛡️ **Security policy**](SECURITY.md) |
 | [⚖️ **Licence notice**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) | [📝 **Issue and PR templates**](.github/ISSUE_TEMPLATE/) |
+| [🐞 **Report a bug**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [✨ **Suggest an improvement**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) | [🔀 **Open pull requests**](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
 
 ### More technical destinations
 
