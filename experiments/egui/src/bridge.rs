@@ -166,6 +166,7 @@ fn child_process_path() -> OsString {
 
 fn append_existing_paths(current: Option<OsString>, candidates: &[PathBuf]) -> Option<OsString> {
     let mut paths = current
+        .as_deref()
         .map(env::split_paths)
         .map(|paths| paths.collect::<Vec<_>>())
         .unwrap_or_default();
