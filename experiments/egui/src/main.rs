@@ -182,7 +182,8 @@ impl ExperimentApp {
         )
         .labelled_by(filter_label.id);
 
-        let results = filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.accessibility.filter);
+        let results =
+            filter_sample_repositories(&SAMPLE_REPOSITORIES, &self.accessibility.filter);
 
         ui.add_space(8.0);
         ui.label(format!("{} example row(s)", results.len()));
