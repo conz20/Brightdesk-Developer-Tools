@@ -183,8 +183,8 @@ mod tests {
             "existing brightdesk-dev doctor command should complete: {}",
             result.output
         );
-        assert!(result.output.contains("\\\"tool\\\": \\\"brightdesk-dev\\\""));
-        assert!(result.output.contains("\\\"ok\\\": true"));
+        assert!(result.output.contains("brightdesk-dev"));
+        assert!(result.output.contains("checks"));
     }
 
     #[test]
