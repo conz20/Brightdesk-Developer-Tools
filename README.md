@@ -2,6 +2,38 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
+<table>
+<tr>
+<td>
+<a href="#brightdesk-developer-tools">README</a>
+&nbsp; | &nbsp;
+<a href="CONTRIBUTING.md">Contributing</a>
+&nbsp; | &nbsp;
+<a href="SECURITY.md">Security</a>
+&nbsp; | &nbsp;
+<a href="LICENSING.md">Licensing</a>
+</td>
+<td align="right">
+<details>
+<summary><strong>More</strong></summary>
+
+- <a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
+- <a href="docs/policies/ACCESSIBILITY.md">Accessibility</a>
+- <a href="SUPPORT.md">Support</a>
+- <a href="docs/README.md">Documentation</a>
+- <a href="docs/COMMAND_REFERENCE.md">Command reference</a>
+- <a href="docs/PACKAGE_AUDIT.md">Package audit</a>
+- <a href="docs/TOOLCHAIN_AUDIT.md">Toolchain audit</a>
+- <a href="docs/ISSUE_TRIAGE.md">Issue triage</a>
+- <a href="docs/language-strategy.md">Language strategy</a>
+- <a href="experiments/egui/README.md">egui experiment</a>
+- <a href="docs/research/EGUI_ACCESSIBILITY.md">egui accessibility details</a>
+
+</details>
+</td>
+</tr>
+</table>
+
 ## Start here
 
 Brightdesk Developer Tools is the internal engineering toolkit for inspecting and supporting Brightdesk repositories. This README is the main guide: use the section headings in GitHub's README outline to move between topics, then open the linked guide when you need the complete procedure.
@@ -29,8 +61,9 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
 | [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
-| [Accessibility statement](ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
+| [Accessibility statement](docs/policies/ACCESSIBILITY.md) | Accessibility expectations, current evidence and manual verification status |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Expected behaviour and reporting a concern |
+| [Licensing guide](LICENSING.md) | Plain-English summary of Brightdesk's proprietary terms and third-party licence boundaries |
 | [Licence notice](LICENSE) | Brightdesk ownership, rights and permitted third-party licence exceptions |
 
 > **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
@@ -477,7 +510,7 @@ The experiment enables AccessKit through eframe and has automated tests for acce
 
 ## Accessibility statement
 
-This repository has a dedicated [Accessibility page](ACCESSIBILITY.md). GitHub can display it as an **Accessibility** tab alongside the repository's other special-document tabs. It records the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. It does not claim WCAG conformance or certify the customer products.
+This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY.md). GitHub can display it as an **Accessibility** tab alongside the repository's other special-document tabs. It records the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. It does not claim WCAG conformance or certify the customer products.
 
 ## Policies and project boundaries
 
