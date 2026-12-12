@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   chmod,
   copyFile,
@@ -110,6 +111,11 @@ function distributionStatus() {
   ].join('\n');
 }
 
+async function sha256(filePath) {
+  const bytes = await readFile(filePath);
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
 function assertNoRuntimeDependencies(packageJson) {
   const sections = ['dependencies', 'optionalDependencies', 'peerDependencies'];
   const pending = sections.flatMap(section => Object.keys(packageJson[section] ?? {}).map(name => section + ': ' + name));
@@ -214,6 +220,26 @@ export async function createEguiBundle({
   }
   await writeFile(path.join(output, 'DISTRIBUTION_STATUS.txt'), distributionStatus());
 
+  const manifest = {
+    schemaVersion: 1,
+    target: {
+      platform,
+      architecture: process.arch
+    },
+    nativeExecutable: {
+      file: path.posix.join('app', executableName),
+      sha256: await sha256(path.join(output, 'app', executableName))
+    },
+    nodeRuntime: {
+      file: path.posix.join('runtime', platform === 'win32' ? 'node.exe' : 'node'),
+      version: process.version,
+      sha256: await sha256(path.join(output, 'runtime', platform === 'win32' ? 'node.exe' : 'node'))
+    },
+    sourceCommit: process.env.GITHUB_SHA ?? null,
+    distribution: 'not-approved-ci-smoke-bundle'
+  };
+  await writeFile(path.join(output, 'bundle-manifest.json'), JSON.stringify(manifest, null, 2) + '\\n');
+
   return {
     platform,
     outputDir: output,
@@ -228,6 +254,11 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   assertPlatform(platform);
   const root = path.resolve(outputDir);
   const packageJson = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+  const manifest = JSON.parse(await readFile(path.join(root, 'bundle-manifest.json'), 'utf8'));
+  if (manifest.schemaVersion !== 1 || manifest.target?.platform !== platform
+      || manifest.target?.architecture !== process.arch) {
+    throw new Error('Bundle target platform or architecture does not match this runner.');
+  }
   const executableName = platform === 'win32'
     ? 'brightdesk-egui-experiment.exe'
     : 'brightdesk-egui-experiment';
@@ -235,6 +266,19 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   const appPath = path.join(root, 'app', executableName);
   const cliPath = path.join(root, 'bin', 'brightdesk-dev.mjs');
   const launcherPath = path.join(root, 'launch-brightdesk-dev.' + (platform === 'win32' ? 'cmd' : 'sh'));
+
+  const expectedAppFile = path.posix.join('app', executableName);
+  const expectedNodeFile = path.posix.join('runtime', platform === 'win32' ? 'node.exe' : 'node');
+  if (manifest.nativeExecutable?.file !== expectedAppFile
+      || manifest.nodeRuntime?.file !== expectedNodeFile
+      || manifest.nodeRuntime?.version !== 'v' + packageJson.engines?.node
+      || manifest.distribution !== 'not-approved-ci-smoke-bundle') {
+    throw new Error('Bundle manifest metadata is incomplete or inconsistent.');
+  }
+  if (await sha256(appPath) !== manifest.nativeExecutable.sha256
+      || await sha256(nodePath) !== manifest.nodeRuntime.sha256) {
+    throw new Error('Bundle SHA-256 mismatch: a staged executable was changed after packaging.');
+  }
 
   for (const file of [nodePath, appPath, cliPath, launcherPath]) {
     const metadata = await stat(file);
@@ -305,6 +349,7 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   return {
     ok: true,
     platform,
+    architecture: manifest.target.architecture,
     nodeVersion,
     cliRoot: report.root,
     appExecutable: appPath
