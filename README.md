@@ -9,11 +9,11 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 &nbsp; | &nbsp;
 <a href="CONTRIBUTING.md">Contributing</a>
 &nbsp; | &nbsp;
+<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
+&nbsp; | &nbsp;
 <a href="SECURITY.md">Security</a>
 &nbsp; | &nbsp;
 <a href="LICENSING.md">Licensing</a>
-&nbsp; | &nbsp;
-<a href="CODE_OF_CONDUCT.md">Code of Conduct</a>
 </td>
 <td align="right">
 <details>
@@ -34,6 +34,18 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 </td>
 </tr>
 </table>
+
+## Repository document navigation
+
+The README navigation is arranged as follows:
+
+**Main links, in this exact order:** README → Contributing → Code of Conduct → Security → Licensing.
+
+**More:** positioned at the far right. Its dropdown contains Accessibility, Support, Documentation, Command reference, Package audit, Toolchain audit, Issue triage, Language strategy, the egui experiment and the egui accessibility details.
+
+Selecting a document opens that document in the same browser tab. This lets the reader view one document at a time and move to another by selecting its link.
+
+**Important GitHub limitation:** this navigation is part of the rendered README. It does not change GitHub's built-in repository header tabs, and GitHub does not let repository owners add a custom dropdown to that header. GitHub also opens each Markdown document as its own page; the README cannot use a custom script to swap document contents inside the same page.
 
 ## Start here
 
