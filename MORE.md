@@ -89,6 +89,7 @@ Choose a section below. All individual resource names in each section are also c
 - [<kbd>Open</kbd>](experiments/egui/src/main.rs) [egui application](experiments/egui/src/main.rs) and [<kbd>Open</kbd>](experiments/egui/src/lib.rs) [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
 - [<kbd>Open</kbd>](experiments/egui/tests/sample_filter.rs) [egui unit tests](experiments/egui/tests/sample_filter.rs) and [<kbd>Open</kbd>](experiments/egui/tests/accessibility.rs) [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
 - [<kbd>Open</kbd>](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
+- [<kbd>Open</kbd>](docs/research/EGUI_LICENSE_REVIEW.md) [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) — locked dependency expressions, embedded-font notices and distribution gates.
 
 <a id="workflows-tests-and-code"></a>
 
