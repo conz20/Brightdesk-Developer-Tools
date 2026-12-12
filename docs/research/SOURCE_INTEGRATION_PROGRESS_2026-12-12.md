@@ -9,10 +9,11 @@ This note records the latest evidence for two existing source-import pull reques
 - Upstream: `@fluentui/web-components@3.2.6`, source commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0`.
 - Preserved selected Microsoft TypeScript, HTML templates, CSS and the MIT notice.
 - Added [the local integration plan](https://github.com/conz20/Brightdesk-To-Do/blob/import/microsoft-fluentui-web-components-3.2.6/docs/FLUENT_UI_LOCAL_INTEGRATION_PLAN.md) and linked it from the product README.
-- The upstream manifest declares `@fluentui/tokens`, `tslib`, `@microsoft/fast-element` and `@microsoft/focusgroup-polyfill` runtime/peer relationships. The exact dependency lock, all notices and offline browser bundle remain outstanding.
-- The Brightdesk task service and local storage remain Brightdesk-owned. The imported Microsoft source is not loaded by the renderer.
-- Latest documented commit: [e4f7093](https://github.com/conz20/Brightdesk-To-Do/commit/e4f709303c563299531fb933c26cdc66878c4507).
-- App quality, native-engine validation and README freshness checks passed. The platform installer-build and publishing jobs were skipped; no installer artifacts were produced. These checks do not prove Fluent UI runtime integration.
+- The upstream manifest declares `@fluentui/tokens`, `tslib`, `@microsoft/fast-element` and `@microsoft/focusgroup-polyfill` runtime/peer relationships. Exact pins, the dependency lock, all notices and an offline browser bundle remain outstanding.
+- A source-level dependency-closure audit was added to the same PR on 12 December. It found missing shared modules (`fluent-design-system`, `patterns/start-end`, multiple `utils` modules), missing `listbox`/`label` component dependencies, missing TypeScript template/style sources, and missing button/checkbox definition files. The current source snapshot is therefore not self-contained or compile-ready.
+- The Brightdesk task service and local storage remain Brightdesk-owned. The imported Microsoft source is not loaded by the renderer. No dependency or runtime integration changes have been made.
+- Latest documented commit: [9a093ad](https://github.com/conz20/Brightdesk-To-Do/commit/9a093adfe5c3ac7e08a48008224b3b5e6b351ecc), which updates the integration plan only.
+- App quality, native-engine validation and README freshness checks passed on the prior source-import head `e4f7093`. The new documentation commit `9a093ad` has no workflow runs or combined statuses reported at the time of this update, so its checks are unverified. The platform installer-build and publishing jobs were skipped on the prior head; no installer artifacts were produced. None of these checks proves Fluent UI runtime integration.
 
 ## Planner — Frappe Gantt
 
@@ -45,7 +46,7 @@ This note records the latest evidence for two existing source-import pull reques
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
 | --- | --- | --- | --- | --- |
-| Microsoft Fluent UI in To Do | Yes, open PR #47 | Existing task service kept separate | No | Quality, engine validation and README passed; installer builds skipped |
+| Microsoft Fluent UI in To Do | Yes, open PR #47 | Existing task service kept separate; source-closure audit now recorded | No | Prior head: quality/engine/README passed; installer builds skipped. Audit-doc head: checks not yet reported |
 | Frappe Gantt in Planner | Yes, open PR #54; 10/10 source hashes match | Schedule model, adapter and date editor | Local UMD timeline wired in PR | 231 passed, 18 skipped, 0 failed; Rust/native, release, dependency-audit and 371-package licence checks passed; installer builds skipped |
 | GridCraft spreadsheet source in Sheets | Yes, open PR #79; 964 source files plus MIT/Apache-2.0/NOTICE | Integration plan and seven-crate calculation pilot identified | No | Source import only; no GridCraft build or tests claimed |
 
