@@ -334,6 +334,32 @@ A product is not complete just because it resembles a screenshot. Its minimum fi
 - [To Do due dates and reminders](https://support.microsoft.com/en-us/todo/add-due-dates-and-reminders-in-microsoft-to-do) — task detail patterns.
 - [Loop concepts](https://support.microsoft.com/en-au/loop/get-started-with-microsoft-loop) — workspace, page and component concepts.
 
-## 8. Scope exclusions
+
+## 9. Current Brightdesk starting architecture (12 December 2026)
+
+A read-only inspection of all ten root `package.json` files and repository trees found:
+
+| Product | Runtime target | Electron | React dependency | Rust workspace |
+|---|---:|---:|---|---|
+| Pages | Node 26.14.0 | 45.6.0 | No | No root Rust workspace found |
+| Sheets | Node 26.14.0 | 45.6.1 | No | No root Rust workspace found |
+| Decks | Node 26.14.0 | 45.6.1 | No | No root Rust workspace found |
+| Notes | Node 24.22.2 | 45.6.1 | No | No root Rust workspace found |
+| Database | Node 26.14.0 | 45.6.1 | No | No root Rust workspace found |
+| Forms | Node 26.14.0 | 45.6.1 | No | No root Rust workspace found |
+| Lists | Node 26.14.0 | 45.6.1 | No | Yes: `rust/Cargo.toml` |
+| Planner | Node 26.14.0 | 45.6.1 | No | Yes: `rust/Cargo.toml` |
+| To Do | Node 26.14.0 | 45.6.1 | No | Yes: `rust/Cargo.toml` |
+| Workspace | Node 26.14.0 | 45.6.1 | No | Yes: `rust/Cargo.toml` |
+
+All ten manifests use Electron with `src/main.js` as the application entry point. The inspected manifests do not declare React. The ten manifests also already contain a shared baseline set of document/data packages including `docx`, `exceljs`, `fast-xml-parser`, `jszip`, `mammoth`, `nspell` and `pptxgenjs`; review existing capability before adding duplicate dependencies.
+
+**Integration consequence:** Fluent UI React is useful as a design and interaction reference, but its React components cannot simply be pasted into the current non-React renderer shells. Do not introduce a framework migration just to obtain the look. First assess whether to build compatible Brightdesk-owned HTML/CSS/JavaScript components from the Fluent 2 design patterns, or whether a targeted framework adoption has a clear product benefit and a safe migration/test plan.
+
+**Release alignment finding:** Notes currently declares Node 24.22.2, while the other nine declare Node 26.14.0. Pages currently pins Electron 45.6.0, while the other nine declare 45.6.1. Treat these as separate toolchain-alignment work; do not silently change runtimes as part of a visual redesign. Check compatibility, lockfiles, CI and release workflows before adopting approved versions.
+
+This is a manifest/tree inspection, not a verification that any product's complete UI or tests are currently passing.
+
+## 10. Scope exclusions
 
 This baseline does not authorise proprietary Microsoft source acquisition, copying protected branding/assets, or bypassing access controls. It does not approve cloud services, paid Microsoft integrations, accounts, subscriptions, telemetry or remote processing for Brightdesk. It does not claim that any product currently meets these parity requirements. It is the target design and workflow baseline against which implementation and release evidence must be measured.
