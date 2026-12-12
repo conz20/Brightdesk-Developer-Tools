@@ -15,6 +15,7 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 
 ### Help and contribution resources
 
+- [Documentation home](docs/README.md) — all technical guides, references and project areas.
 - [Support and help](SUPPORT.md)
 - [Command reference](docs/COMMAND_REFERENCE.md)
 - [Pull request template](.github/PULL_REQUEST_TEMPLATE.md)
