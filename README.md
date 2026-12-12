@@ -392,7 +392,7 @@ The latest inspected runs for the `main` head above are:
 
 GitHub returned **no recorded steps** for any of these seven jobs, and the job-log requests returned no log files. The workflows therefore did not provide evidence that the CLI checks, Rust formatting, Rust tests or native compilation started. The result must be treated as **unverified**, not as proof that the source code failed or passed. The available run data does not identify the underlying runner or account cause, so no cause is assumed.
 
-The egui workflow still generates a temporary Cargo lock during a run. A reviewed `experiments/egui/Cargo.lock` is not yet committed, so reproducible locked builds remain an outstanding gate. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
+The EGUI experiment now commits `experiments/egui/Cargo.lock`. Its workflow verifies the committed resolution with `--locked` rather than generating a replacement lockfile. See the [egui workflow](.github/workflows/egui-experiment.yml), [quality workflow](.github/workflows/quality.yml) and [accessibility verification record](docs/research/EGUI_ACCESSIBILITY.md).
 
 ## Install and verify
 
@@ -511,7 +511,7 @@ See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy
 
 ## egui and native Developer Tools
 
-Brightdesk now has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
 
 Launch it from this repository checkout with:
 
@@ -525,9 +525,9 @@ The native Rust app does not implement a second GitHub client, store credentials
 
 The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
 
-**Exact-head verification:** private source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression test), temporary Cargo.lock generation and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131). This is build/test evidence; actual desktop launch and interaction still need a recorded manual check on each platform.
+**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
 
-A real Cargo-generated lockfile has been created from the same exact source and validated with `cargo metadata --locked`. Its encrypted transfer package was integrity-checked, but `experiments/egui/Cargo.lock` has **not yet been committed** to this branch. Manual NVDA, Windows Narrator, macOS VoiceOver and Linux Orca testing also remains outstanding. No WCAG conformance or full platform-accessibility claim is made.
+A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The current locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) is checking this committed file with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
 
 - [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
 - [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
