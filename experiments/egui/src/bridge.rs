@@ -227,8 +227,7 @@ mod tests {
     fn child_path_preserves_every_inherited_path_entry() {
         let inherited = std::env::var_os("PATH").unwrap_or_default();
         let inherited_entries = std::env::split_paths(&inherited).collect::<Vec<_>>();
-        let child_entries =
-            std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
+        let child_entries = std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
 
         for entry in inherited_entries {
             assert!(
