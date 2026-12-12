@@ -3,42 +3,36 @@
 Local developer diagnostics and utilities for Brightdesk repositories.
 
 
-<table>
-  <tr>
-    <td width="92%" valign="middle">
-      <p align="center">
-        <a href="#start-here">Start here</a> ·
-        <a href="#documentation">Documentation</a> ·
-        <a href="#repository-purpose-and-scope">Repository purpose</a> ·
-        <a href="#supported-platforms">Platforms</a> ·
-        <a href="#toolchain-alignment">Toolchain</a> ·
-        <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
-        <a href="#commands">Commands</a> ·
-        <a href="#pull-request-review-dashboard">PR review</a> ·
-        <a href="#read-only-github-issue-triage">Issue triage</a> ·
-        <a href="#egui-evaluation">egui</a> ·
-        <a href="#install-and-verify">Install</a> ·
-        <a href="#command-guide">Command guide</a> ·
-        <a href="#package-audit">Package audit</a> ·
-        <a href="#toolchain-audit">Toolchain audit</a> ·
-        <a href="#policies-and-project-boundaries">Policies</a>
-      </p>
-    </td>
-    <td width="8%" align="right" valign="middle">
-      <details>
-        <summary><strong>More</strong></summary>
-        <ul>
-          <li><a href="README.md"><strong>README</strong></a></li>
-          <li><a href="CODE_OF_CONDUCT.md">Code of conduct</a></li>
-          <li><a href="CONTRIBUTING.md">Contributing</a></li>
-          <li><a href="LICENSE">License</a></li>
-          <li><a href="SECURITY.md">Security</a></li>
-          <li><a href="ACCESSIBILITY.md">Accessibility</a></li>
-        </ul>
-      </details>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="#start-here">Start here</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#repository-purpose-and-scope">Repository purpose</a> ·
+  <a href="#supported-platforms">Platforms</a> ·
+  <a href="#toolchain-alignment">Toolchain</a> ·
+  <a href="#portfolio-inventory-tools">Portfolio tools</a> ·
+  <a href="#commands">Commands</a> ·
+  <a href="#pull-request-review-dashboard">PR review</a> ·
+  <a href="#read-only-github-issue-triage">Issue triage</a> ·
+  <a href="#egui-evaluation">egui</a> ·
+  <a href="#install-and-verify">Install</a> ·
+  <a href="#command-guide">Command guide</a> ·
+  <a href="#package-audit">Package audit</a> ·
+  <a href="#toolchain-audit">Toolchain audit</a> ·
+  <a href="#policies-and-project-boundaries">Policies</a>
+</p>
+
+<div align="right">
+  <details>
+    <summary><strong>More</strong></summary>
+
+    - [**README**](README.md)
+    - [Code of conduct](CODE_OF_CONDUCT.md)
+    - [Contributing](CONTRIBUTING.md)
+    - [License](LICENSE)
+    - [Security](SECURITY.md)
+    - [Accessibility](ACCESSIBILITY.md)
+  </details>
+</div>
 
 ## Start here
 
@@ -529,16 +523,6 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
 
-
-
-## More
-
-- [**README**](README.md)
-- [Code of conduct](CODE_OF_CONDUCT.md)
-- [Contributing](CONTRIBUTING.md)
-- [License](LICENSE)
-- [Security](SECURITY.md)
-- [Accessibility](docs/policies/ACCESSIBILITY.md)
 
 
 ## README maintenance
