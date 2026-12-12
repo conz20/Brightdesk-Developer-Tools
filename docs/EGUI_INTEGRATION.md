@@ -74,8 +74,10 @@ Run Node.js integration tests:
 Run Rust formatting and tests:
 
     cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
-    cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
-    cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml
+    cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml --locked
+    cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
+
+The Rust test suite includes a bridge test that launches Node against a temporary CLI fixture, verifies the registered `doctor --json` arguments and confirms the process runs from the configured repository root. The shared Accessibility preview tests also check local sample filtering and the no-match state. The GitHub-hosted EGUI workflow installs Node.js 26.14.0 before running these tests on Ubuntu, Windows and macOS.
 
 The native experiment workflow covers GitHub-hosted Ubuntu, Windows and macOS runners. A workflow result must be checked against the exact pull-request head before claiming the integration passed.
 

@@ -137,7 +137,7 @@ The UI tests now query the accessible role and name separately for the text inpu
 
 The validation used standard GitHub-hosted public runners with a short-lived GitHub App token restricted to Contents: Read on Brightdesk-Developer-Tools. Private source stayed in temporary runner workspaces; no private code or build artifacts were copied into the public validation repository. The one-off workflow and its branch-only trigger were removed after the successful run. No billing or budget settings were changed.
 
-**Still outstanding:** the generated Cargo.lock existed only in the temporary runner and has not yet been committed and reviewed in this repository. Manual NVDA/Narrator, VoiceOver and Orca testing has not been performed. Automated AccessKit tests do not prove the real platform/screen-reader experience, and no WCAG conformance claim is made.
+**Historical status note:** at the time of this earlier checkpoint, the Cargo lockfile was only generated temporarily. The later committed-lock verification section below supersedes that status. Manual NVDA/Narrator, VoiceOver and Orca testing had not been performed, and no WCAG conformance claim was made.
 
 
 ## Draft native GUI integration verification — 12 December 2026
@@ -166,7 +166,7 @@ After that successful run, PR #32 advanced to merge commit `b79e8b3d88435bf83b56
 
 The private source was accessed with a short-lived GitHub App token restricted to Contents: Read and stayed in temporary runner workspaces. The one-off public validation workflow was not merged into Brightdesk-Assets; temporary PR #79 was closed without merging, and the workflow was removed from the Assets default branch. No private source or build artifacts were published, and no billing or budget settings were changed.
 
-**Still outstanding:** PR #32 remains open, draft and unmerged. The generated Cargo.lock was used only temporarily during validation and still needs to be generated, committed and reviewed in Developer Tools for reproducible builds. Manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
+**Historical status note:** this paragraph describes the position before the Cargo lockfile was committed. The later committed-lock verification below supersedes the lockfile statement. PR #32 remains open, draft and unmerged. Manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
 
 
 ## Latest PR #32 exact-head verification — 12 December 2026
@@ -185,7 +185,7 @@ The current native EGUI integration source commit `124b5a700b0be70a37a396672897c
 
 The repaint regression test verifies that a background command completion invokes egui's repaint callback. It does not replace manual screen-reader checks.
 
-**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction testing, the committed Cargo.lock, and the dependency/font licence review also remain outstanding. The successful build and automated tests do not establish WCAG conformance or certify the platform screen-reader experience.
+**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction testing and the dependency/font licence review also remain outstanding. The successful build and automated tests do not establish WCAG conformance or certify the platform screen-reader experience.
 
 
 ## Committed-lock cross-platform verification — 12 December 2026
@@ -207,3 +207,29 @@ The same committed dependency lock was used for tests and native compilation on 
 The validation used short-lived private repository Contents: Read access. Private source, raw logs, Cargo.lock and build outputs were not uploaded to the public validation repository. The temporary validation PR was closed without merging and its one-off workflow file was removed.
 
 **Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction checks and the transitive dependency, bundled-font and third-party-notice licence review also remain outstanding. Automated AccessKit tests and successful native builds do not establish WCAG conformance or certify the real platform screen-reader experience.
+
+
+## Current PR #32 exact-head verification — 12 December 2026
+
+The current native egui integration at commit `7c9c2389a04a5258af38c2da357d96d5b2aa8a4c` passed the GitHub-hosted validation on Ubuntu, macOS and Windows:
+
+- [EGUI workflow run 48953068393](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068393): all three platform jobs passed.
+- [Developer Tools quality run 48953068414](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953068414): all three platform quality jobs and the Python portfolio-audit job passed.
+
+The EGUI workflow checked Node.js 26.14.0 availability for the bridge test, the committed Cargo.lock with `cargo metadata --locked`, Rust formatting, the full Rust and AccessKit tests, and native `cargo check --locked` compilation on each platform.
+
+The updated automated tests cover two additional behaviors:
+
+- **Local Accessibility preview filter:** the preview displays matching rows from six fixed sample repositories, matches names and descriptions case-insensitively, and provides a no-match state. This uses local sample data only; it does not make GitHub requests or filter the live Brightdesk portfolio.
+- **Rust-to-Node bridge hand-off:** a Rust unit test creates a temporary CLI fixture, starts Node through the same bridge used by the GUI, checks the registered `doctor --json` arguments, and verifies that the process runs from the configured repository root. This verifies process launch, arguments and working-directory hand-off without contacting GitHub or reading customer documents.
+
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Node.js 26.14.0 available for bridge test | PASS | PASS | PASS |
+| Committed Cargo.lock verification | PASS | PASS | PASS |
+| Rust formatting | PASS | PASS | PASS |
+| Full Rust and AccessKit tests, including filter and bridge tests | PASS | PASS | PASS |
+| Native eframe compilation | PASS | PASS | PASS |
+| Developer Tools Node/Python quality suite | PASS | PASS | PASS |
+
+**Still NOT RUN:** actual GUI launch and interaction on Windows, macOS and Linux; Windows NVDA and Narrator; macOS VoiceOver; Linux Orca. The third-party dependency/font notice bundle and legal review remain incomplete. Automated tests and successful compilation do not establish WCAG conformance or customer-distribution approval.
