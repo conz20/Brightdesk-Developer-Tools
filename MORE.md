@@ -6,7 +6,7 @@ This page is the central index for supporting documentation and repository resou
 
 ## Accessibility
 
-- [Accessibility overview](docs/accessibility/ACCESSIBILITY.md) — short introduction and links to the detailed policy.
+- [Accessibility statement](ACCESSIBILITY.md) — the repository's GitHub-recognised accessibility page, including scope, current implementation, known limitations and how to report a barrier.
 - [Accessibility policy and verification status](docs/policies/ACCESSIBILITY.md) — expectations, current evidence, known limitations and manual testing still required.
 - [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated tests and screen-reader acceptance.
 - [egui experiment](experiments/egui/README.md) — current local-only prototype scope and limitations.
@@ -34,7 +34,7 @@ Automated accessibility tests do not replace manual checks with real assistive t
 
 ## Licensing, dependencies and third-party materials
 
-The main navigation keeps the legal documents separate:
+The main documentation links keep the legal documents separate:
 
 - [MIT License](LICENSE) contains the complete MIT licence text for original repository materials.
 - [Licensing guide](LICENSING.md) explains the repository's licensing approach and the treatment of separately licensed third-party materials.
