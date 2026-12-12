@@ -164,6 +164,87 @@ mod tests {
     }
 
     #[test]
+    fn detects_bundled_runtime_next_to_the_native_executable() {
+        let root = std::env::temp_dir().join(format!(
+            "brightdesk-egui-bundle-root-{}",
+            std::process::id()
+        ));
+        let _temporary_repository = TemporaryRepository(root.clone());
+        let runtime_name = if cfg!(windows) { "node.exe" } else { "node" };
+        let executable = root.join("app").join(if cfg!(windows) {
+            "brightdesk-egui-experiment.exe"
+        } else {
+            "brightdesk-egui-experiment"
+        });
+        fs::create_dir_all(executable.parent().expect("app folder should exist"))
+            .expect("app folder should be created");
+        fs::create_dir_all(root.join("bin")).expect("bin folder should be created");
+        fs::create_dir_all(root.join("runtime")).expect("runtime folder should be created");
+        fs::write(&executable, "native executable fixture")
+            .expect("native executable fixture should be written");
+        fs::write(root.join("bin").join("brightdesk-dev.mjs"), "console.log('fixture');")
+            .expect("CLI entry fixture should be written");
+        fs::write(root.join("runtime").join(runtime_name), "node runtime fixture")
+            .expect("Node runtime fixture should be written");
+
+        assert_eq!(
+            super::find_bundled_root(&executable),
+            Some(root)
+        );
+    }
+
+    #[test]
+    fn detects_bundled_runtime_inside_macos_app_resources() {
+        let app_bundle = std::env::temp_dir().join(format!(
+            "Brightdesk Developer Tools-{}.app",
+            std::process::id()
+        ));
+        let _temporary_repository = TemporaryRepository(app_bundle.clone());
+        let contents = app_bundle.join("Contents");
+        let resources = contents.join("Resources");
+        let executable = contents.join("MacOS").join("BrightdeskDeveloperTools");
+        fs::create_dir_all(executable.parent().expect("MacOS folder should exist"))
+            .expect("MacOS folder should be created");
+        fs::create_dir_all(resources.join("bin")).expect("Resources/bin should be created");
+        fs::create_dir_all(resources.join("runtime")).expect("Resources/runtime should be created");
+        fs::write(&executable, "native executable fixture")
+            .expect("native executable fixture should be written");
+        fs::write(resources.join("bin").join("brightdesk-dev.mjs"), "console.log('fixture');")
+            .expect("CLI entry fixture should be written");
+        fs::write(
+            resources.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" }),
+            "node runtime fixture"
+        )
+        .expect("Node runtime fixture should be written");
+
+        assert_eq!(
+            super::find_bundled_root(&executable),
+            Some(resources)
+        );
+    }
+
+    #[test]
+    fn ignores_an_executable_without_a_complete_bundled_runtime() {
+        let root = std::env::temp_dir().join(format!(
+            "brightdesk-egui-incomplete-bundle-{}",
+            std::process::id()
+        ));
+        let _temporary_repository = TemporaryRepository(root.clone());
+        let executable = root.join("app").join("brightdesk-egui-experiment");
+        fs::create_dir_all(root.join("app")).expect("app folder should be created");
+        fs::create_dir_all(root.join("runtime")).expect("runtime folder should be created");
+        fs::write(&executable, "native executable fixture")
+            .expect("native executable fixture should be written");
+        fs::write(
+            root.join("runtime").join(if cfg!(windows) { "node.exe" } else { "node" }),
+            "node runtime fixture"
+        )
+        .expect("Node runtime fixture should be written");
+
+        assert_eq!(super::find_bundled_root(&executable), None);
+    }
+
+    #[test]
     fn bridge_runs_existing_brightdesk_doctor_cli() {
         let repository_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .parent()
