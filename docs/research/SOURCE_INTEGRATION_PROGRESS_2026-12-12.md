@@ -26,18 +26,19 @@ This note records the latest evidence for two existing source-import pull reques
 - The task form has optional date inputs; task cards have a keyboard-operable schedule-edit dialog and scheduled/unscheduled labels.
 - The Planner board's **Show timeline** view loads the classic UMD script and CSS from the installed app's local \`node_modules\`, only when opened. The chart is read-only, uses detached task objects, escapes task titles and lists unscheduled tasks separately. There is no CDN or remote runtime request.
 - Electron security is kept intact: \`BrowserWindow.loadFile()\`, \`sandbox: true\`, \`nodeIntegration: false\`, \`script-src 'self'\` and \`connect-src 'none'\`. Direct ESM imports from the local \`file://\` renderer are not used.
-- Prior schedule/date-entry CI on commit [5eeb311](https://github.com/conz20/Brightdesk-Planner/commit/5eeb31188c19ac36d942ba7e0803374a6d8f98c6) passed 230 tests, skipped 18 and failed 0; all four schedule UI tests passed. Rust/native checks and licence verification for 370 packages passed.
-- Latest UMD integration commit: [efa1a03](https://github.com/conz20/Brightdesk-Planner/commit/efa1a03fa423c9e65d36fd1ff5e832de1896c115). GitHub has installed the new locked dependency successfully; Rust/native checks are in progress, and the latest app test/release verification steps have not yet completed.
-- The installer validation workflow passed in the prior run, but platform installer-build and release-publishing jobs were skipped. No new installer artifacts were produced. Packaged offline runtime testing remains outstanding.
+- The latest UMD integration commit [efa1a03](https://github.com/conz20/Brightdesk-Planner/commit/efa1a03fa423c9e65d36fd1ff5e832de1896c115) passed all current app-quality, installer-validation and README checks.
+- The full Node test run reported **249 tests, 231 passed, 18 skipped, 0 failed**. The new tests for pinned local UMD/CSS loading and read-only CSP policy passed.
+- Rust formatting, lint, unit tests and native build passed. Release configuration passed. The high-severity dependency audit passed. Licence verification passed for **371 installed packages**, including the new Frappe package. The lockfile was verified with 371 entries.
+- Installer validation completed successfully, but actual platform installer-build and release-publishing jobs were skipped. No new installer artifacts were produced. The packaged offline runtime still needs an actual launch test.
 
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
 | --- | --- | --- | --- | --- |
 | Microsoft Fluent UI in To Do | Yes, open PR #47 | Existing task service kept separate | No | Quality, engine validation and README passed; installer builds skipped |
-| Frappe Gantt in Planner | Yes, open PR #54; 10/10 source hashes match | Schedule model, adapter and date editor | Local UMD timeline wired in PR | Prior 230-pass run green; latest locked dependency installed, latest CI still running |
+| Frappe Gantt in Planner | Yes, open PR #54; 10/10 source hashes match | Schedule model, adapter and date editor | Local UMD timeline wired in PR | 231 passed, 18 skipped, 0 failed; Rust/native, release, dependency-audit and 371-package licence checks passed; installer builds skipped |
 
-Neither PR has been merged. The Fluent UI runtime integration is not complete. The Planner timeline is wired in source but is not release-ready until the latest checks and packaged offline launch tests pass.
+Neither PR has been merged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested.
 
 Brightdesk retains its own branding, colours, icons and fonts. Preserve upstream MIT notices. Customer runtime remains local/offline; package registry access is used only in development/build pipelines, never by the installed app.
 
