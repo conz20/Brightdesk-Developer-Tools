@@ -75,7 +75,7 @@ jobs:
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then
-            test -f target/release/brightdesk-egui-experiment.exe
+            test -f experiments/egui/target/release/brightdesk-egui-experiment.exe
           else
-            test -x target/release/brightdesk-egui-experiment
+            test -x experiments/egui/target/release/brightdesk-egui-experiment
           fi
