@@ -42,6 +42,17 @@ This note records the latest evidence for two existing source-import pull reques
 - The broader GridCraft `engine` and `xlsx` crates pull multiple external `craft-libs` Git dependencies. The workspace also pins Storytold egui/winit forks. Those revisions require their own source, licence, security and dependency review before use.
 - No GridCraft crate has been added to Brightdesk's production dependency graph. No compile/test success for the imported code is claimed. The source import and integration plan remain draft.
 
+## Pages — WordCraft
+
+- Existing source import: [Brightdesk-Pages PR #285](https://github.com/conz20/Brightdesk-Pages/pull/285), branch \`import/wordcraft-core-snapshot-2026-12-12\`.
+- Upstream: [Storytold WordCraft](https://github.com/storytold/wordcraft), version \`0.21.0\`, tree \`286aa144262585486645b852ae64dd36ece6478b\`.
+- The curated import preserves 489/489 selected source/test files across document model, geometry, fonts, layout, DOCX, legacy DOC, format conversion, rendering and keyboard control crates.
+- MIT/Apache-2.0 licence texts, NOTICE and attribution inventory are retained. Supporting Craft libraries are pinned to \`823197fcff9ec689f6e09abca9d6976f64f06f84\`; English proofing data is pinned to \`02f5956811881daad9ea25c87501671b1e140a97\`.
+- Added [the Brightdesk Pages integration plan](https://github.com/conz20/Brightdesk-Pages/blob/import/wordcraft-core-snapshot-2026-12-12/docs/WORDCRAFT_BRIGHTDESK_INTEGRATION_PLAN.md), linked from the README and vendor dependency/provenance notes.
+- The plan proposes a separate shared Brightdesk Engine adapter. It keeps Pages' existing Electron/editor/file/recovery path intact and gates DOCX mapping on round-trip tests.
+- The upstream PDF-dependent \`engine\` crate is retained only as reference source and excluded from the curated workspace. No PDF conversion is added. OFL reference fonts and proofing packs remain isolated pending individual licensing/product-use review.
+- No WordCraft runtime feature is integrated and no Pages parity is claimed. PR #285 remains open and unmerged.
+
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
@@ -49,8 +60,9 @@ This note records the latest evidence for two existing source-import pull reques
 | Microsoft Fluent UI in To Do | Yes, open PR #47 | Existing task service kept separate; source-closure audit now recorded | No | Prior head: quality/engine/README passed; installer builds skipped. Audit-doc head: checks not yet reported |
 | Frappe Gantt in Planner | Yes, open PR #54; 10/10 source hashes match | Schedule model, adapter and date editor | Local UMD timeline wired in PR | 231 passed, 18 skipped, 0 failed; Rust/native, release, dependency-audit and 371-package licence checks passed; installer builds skipped |
 | GridCraft spreadsheet source in Sheets | Yes, open PR #79; 964 source files plus MIT/Apache-2.0/NOTICE | Integration plan and seven-crate calculation pilot identified | No | Source import only; no GridCraft build or tests claimed |
+| WordCraft source in Pages | Yes, open PR #285; 489/489 selected source files | Integration plan; shared-engine boundary and no-PDF scope documented | No | Curated snapshot only; no Pages runtime build or parity claim |
 
-These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration.
+These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
 Brightdesk retains its own branding, colours, icons and fonts. Preserve upstream MIT notices. Customer runtime remains local/offline; package registry access is used only in development/build pipelines, never by the installed app.
 
