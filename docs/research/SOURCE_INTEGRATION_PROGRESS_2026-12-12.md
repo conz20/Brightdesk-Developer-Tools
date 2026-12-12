@@ -98,6 +98,14 @@ This note records the latest evidence for two existing source-import pull reques
 - The Database and Forms branches both contained ExcelJS 4.4.0 with vulnerable nested `unzipper@0.10.14`. The same targeted `exceljs.unzipper` override to `0.12.5` was committed to both, retaining ExcelJS 4.4.0. Both updated app-quality workflows passed: Database **192 tests, 190 passed, 0 failed**; Forms **195 tests, 193 passed, 0 failed**. Both passed `npm ci`, licence verification, release preflight and `npm audit --audit-level=high`. Platform installer-build and release jobs were skipped; no installers were produced.
 - Lists PR #42's current app-quality, README and installer checks failed. The workflow log endpoint did not return the job logs, so the specific failure cause has not been verified. Do not assume it is caused by the documentation-only plan or change dependencies without the logs.
 
+## Common-Libs — shared local JSON storage
+
+- Canonical source: [Brightdesk-Common-Libs](https://github.com/conz20/Brightdesk-Common-Libs), \`src/browser/json-storage.js\`, exact Git blob \`c32eed522d283bcf24aeda25729c79f655b37497\`.
+- Verified exact matching product-local copies in Brightdesk Pages, Sheets, Decks, Notes, Database, Forms, Planner and To Do: **8/8 copies match the current Common-Libs main source hash**.
+- Each of those eight products loads \`vendor/brightdesk-common-libs/json-storage.js\` before \`app.js\`, and its app code calls the \`BrightdeskCommonLibs\` API. This is local vendoring; no package-registry or network load is used by customers.
+- Lists has existing [PR #14](https://github.com/conz20/Brightdesk-Lists/pull/14) and [PR #15](https://github.com/conz20/Brightdesk-Lists/pull/15) for the same storage integration. Do not create another source-copy PR. The earlier duplicate PR #44 remains closed and is not used.
+- The Common-Libs source consumer check is now reconciled. Product schemas, migration rules and user-facing data logic remain product-owned.
+
 ## Current status and boundaries
 
 | Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Latest verification |
@@ -111,6 +119,7 @@ This note records the latest evidence for two existing source-import pull reques
 | Power Fx/Fluent UI in Database | Microsoft source in existing PR #66 | Calculated-field plan; schema unchanged | No | 190/192 tests passed, 0 failed; npm ci, licences, release preflight and high-severity audit passed; installers skipped |
 | Power Fx/Fluent UI in Forms | Microsoft source in existing PR #65 | Local form-rule plan; response flow unchanged | No | 193/195 tests passed, 0 failed; npm ci, licences, release preflight and high-severity audit passed; installers skipped |
 | Power Fx/Fluent UI in Lists | Microsoft source in existing PR #42 | Calculated-column plan; list schema unchanged | No | Current quality, README and installer checks failed; log details unavailable, cause unverified |
+| Common-Libs JSON storage | Exact canonical helper in 8 product repos | Lists adoption in existing PRs #14/#15 | Yes, in 8 products | All 8 helper blobs match current Common-Libs main SHA; each local script loads before app.js |
 
 These PRs remain open and unmerged. The Fluent UI runtime integration is not complete. Planner's timeline source and CI checks are complete, but it is not release-ready until a packaged app is launched offline and tested. GridCraft remains an isolated source snapshot with no runtime integration. WordCraft remains a curated source snapshot with no Pages runtime integration; PDF conversion remains excluded.
 
