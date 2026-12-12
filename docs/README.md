@@ -7,13 +7,15 @@ implementation area you need.
 
 | Area | Open |
 | --- | --- |
-| Overview and project status | [Repository README](../README.md) |
-| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
-| Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
-| Security reporting and safe handling | [Security policy](../SECURITY.md) |
-| Support and common questions | [Support guide](../SUPPORT.md) |
-| MIT licence and usage permissions | [MIT License](../LICENSE) |
+| Main document navigation and overview | [Repository README](../README.md) |
+| Additional documents and project resources | [More](../MORE.md) |
 | Collaboration expectations | [Code of Conduct](../CODE_OF_CONDUCT.md) |
+| Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
+| MIT licence terms | [MIT License](../LICENSE) |
+| Licensing approach and third-party notices | [Licensing guide](../LICENSING.md) |
+| Security reporting and safe handling | [Security policy](../SECURITY.md) |
+| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
+| Support and common questions | [Support guide](../SUPPORT.md) |
 
 ## Developer tools
 
