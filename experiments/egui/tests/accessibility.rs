@@ -1,6 +1,4 @@
-use brightdesk_egui_experiment::{
-    show_accessibility_controls, AccessibilityDemoState,
-};
+use brightdesk_egui_experiment::{show_accessibility_controls, AccessibilityDemoState};
 use egui_kittest::{kittest::Queryable, Harness};
 
 #[test]
