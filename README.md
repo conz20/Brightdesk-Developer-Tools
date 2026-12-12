@@ -448,7 +448,7 @@ These automated checks do not replace actual desktop launch/interaction or assis
 
 ## Current PR #32 verification — 12 December 2026
 
-The latest tested implementation commit `004f7bc9269e967bca8e5d442191350601d51914` passed the Developer Tools quality workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48953785943](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785943). The egui workflow also passed on all three platforms in [run 48953785941](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48953785941). The PR commits after that tested implementation change documentation only; the application code, tests, workflow, manifest and lockfile are unchanged.
+The current PR #32 head `abd2f1f4ec892a898775b60b8163b6e0bf1451d4` passed the native egui workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). All three jobs passed Node.js 26.14.0 setup, the approved Rust toolchain setup, committed Cargo.lock verification, Rust formatting, the full Rust/AccessKit test suite and native eframe compilation. The Developer Tools quality workflow also passed on all three platforms, and the Python portfolio audit passed, in [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786).
 
 The EGUI jobs verified Node.js 26.14.0, the committed Cargo lockfile, Rust formatting, the full Rust/AccessKit test suite and native eframe compilation on each platform. The test suite covers the local sample filter, the process argument/current-directory hand-off, and a real call to the existing `brightdesk-dev doctor --json` command through the Rust bridge.
 
@@ -573,7 +573,9 @@ See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy
 
 ## egui experiment and accessibility
 
-The native egui interface is connected to the existing Brightdesk Developer Tools CLI. It is launched from the Developer Tools repository root with:
+The native egui interface is connected to the existing Brightdesk Developer Tools CLI. The current launcher builds the native application with Cargo on the computer that opens the window; Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and platform-native build prerequisites are required. GitHub Actions verifies the code but does not currently publish a prebuilt desktop app. A machine without Cargo cannot launch the GUI yet, and prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
+
+It is launched from the Developer Tools repository root with:
 
 ```sh
 node bin/brightdesk-dev.mjs gui
