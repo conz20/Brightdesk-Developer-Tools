@@ -114,6 +114,8 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 
 <a id="toolchain-alignment"></a>
 
+<a id="approved-toolchain-alignment-7-december-2026"></a>
+
 ## Approved toolchain alignment — 7 December 2026
 
 - The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
@@ -301,6 +303,8 @@ Add focused commands only when repeated developer work is demonstrated across re
 
 AI-specific prompts, orchestration and autonomous development workflows remain in Brightdesk-AI.
 
+<a id="portfolio-and-allowlist-refresh-2-december-2026"></a>
+
 ## Portfolio and allowlist refresh — 2 December 2026
 
 - The repository inventory now contains 29 repositories, with 13 public and 16 private. All 29 are included in the owner-approved allowlist.
@@ -309,6 +313,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - The latest recorded repository commits on 1 December (Sydney local date: 2 December) refreshed the inventory, corrected visibility handling, removed repeated README portfolio wording and updated the engineering-repository test count.
 - The latest commit inspected for this README update was `09c9110e79eaf3182194714319d8818c108b8332`. No pull-request-triggered workflow run was returned for that commit, so this README does not claim that the newest allowlist changes have passed a fresh GitHub Actions run.
 - The previously recorded 186-test quality run and owner-only GitHub CLI smoke run remain historical evidence for their own tested commits. The old smoke result of 27 readable repositories is not the current portfolio count and must not be presented as a current 29-repository smoke test.
+
+<a id="historical-exact-head-verification-14-november-2026"></a>
 
 ## Historical exact-head verification — 14 November 2026
 
@@ -319,6 +325,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - Remaining acceptance: accessible local portfolio/repository/detail dashboard UI, live PR queue and history read/write, and Windows/Linux acceptance. The CLI auth check does not replace those checks.
 - The historical notes above describe the evidence available on 14 November 2026 only. They do not establish the current state of any pull request, branch protection, credentials, repository visibility or release.
 
+<a id="live-portfolio-audit-checkpoint-7-december-2026"></a>
+
 ## Live portfolio audit checkpoint — 7 December 2026
 
 - Public GitHub-hosted validation run [47788477468](https://github.com/conz20/Brightdesk-Assets/actions/runs/47788477468) checked out the exact current Developer Tools PR #19 head `7c999818212267e3c1872d9ba4e3a377aab715a5`. Ubuntu, Windows and macOS all completed successfully for the private Developer Tools validation stage: locked dependency installation, Node.js 26.14.0, Python 3.15.2, syntax checks, Node regression tests and Python portfolio-audit tests. The private source output remained temporary and was not published.
@@ -327,6 +335,8 @@ AI-specific prompts, orchestration and autonomous development workflows remain i
 - This audit inspects `main`, not unmerged PR branches. The mismatch total therefore identifies portfolio upgrade work still to reconcile; it is not a claim that 27 new PRs failed tests. Use the existing exact-head upgrade proposals and preserve review gates rather than committing directly to customer repositories.
 - The Developer Tools repository's own private Actions quality run still records zero-step runner-allocation failures. The independent public runner is the verified source-validation route; no paid runners, billing changes, permissions expansion, merges or releases were used.
 - The live audit and the saved history files do not replace the pending local owner-authenticated `gh` acceptance for `brightdesk-dev prs` and `brightdesk-dev prs --refresh-history`, dashboard interactive accessibility checks, or owner review. PR #19 remains draft and unmerged.
+
+<a id="superseding-exact-head-cross-platform-result-7-december-2026"></a>
 
 ## Superseding exact-head cross-platform result — 7 December 2026
 
@@ -340,6 +350,8 @@ The live portfolio result repeated on Ubuntu: 29/29 repositories read, 0 unavail
 
 The Developer Tools repository's own private Actions matrix remains independently blocked before its first job step; this is not treated as a code-test failure and is not substituted for the successful public-hosted validation. PR #19 remains draft and unmerged. Saved dashboard history still needs a current observation for this latest head, and owner-authenticated local CLI acceptance and interactive dashboard accessibility acceptance remain outstanding.
  
+<a id="final-exact-head-validation-and-portfolio-result-7-december-2026"></a>
+
 ## Final exact-head validation and portfolio result — 7 December 2026
 
 The latest Developer Tools PR #19 head `f0d2078b1e5bb9cb11ef9babd69dc533cdaeda39` and dashboard PR #18 head `6a8eb80afc40f211baf7e7805c3601dbdc7c12df` were checked out by the exact-head public GitHub-hosted validation run [47804412105](https://github.com/conz20/Brightdesk-Assets/actions/runs/47804412105). Windows, Ubuntu and macOS all completed successfully. The Ubuntu job completed the read-only 29-repository audit stage; the latest separately inspectable detailed audit totals remain those recorded from run 47798951661.
@@ -369,12 +381,16 @@ The issue queue reuses the checked-in repository allowlist and the existing fixe
 The report identifies incomplete repositories separately and never treats an inaccessible or unchecked repository as an empty queue. Similarity is a suggestion, not proof of duplication. The command never creates comments, labels, assignments, closes issues, edits pull requests or merges code. Issue bodies and comments are not persisted or sent to external model providers.
 
 
+<a id="latest-live-audit-8-december-2026"></a>
+
 ## Latest live audit — 8 December 2026
 
 Public GitHub-hosted validation run [47999604261](https://github.com/conz20/Brightdesk-Assets/actions/runs/47999604261) checked out exact Developer Tools PR #19 head `264d5a3e07db64dc7808f465ec3c58989aadc2dd`. The Developer Tools source-validation stage passed on Ubuntu, Windows and macOS. The Ubuntu job also inspected all 29 approved repository `main` trees: 25 repositories had mismatches, 170 checks passed, 216 checks mismatched, 3 checks remained unknown and 0 repositories had incomplete evidence. The portfolio is not clean. The three unknowns are native compiler evidence in Brightdesk-Printing and Brightdesk-Type-Preview, plus CMake runner evidence in Brightdesk-Type-Preview. The audit reads `main`, not proposed PR branches; its detailed results and the six Developer Tools mismatch corrections in PR #19 are recorded in [the toolchain audit record](docs/TOOLCHAIN_AUDIT.md).
 
 The two subsequent PR #19 documentation commits are recorded on its current head `f6f23f3fa5bbb4147becbe586be93ef9bcc5d08f`, and the final exact-head cross-platform validation passed in [run 48038597468](https://github.com/conz20/Brightdesk-Assets/actions/runs/48038597468). The latest PR #19 change also removes the optional self-hosted Mac authentication workflow; brightdesk-dev auth-check remains a local, read-only command.
 
+
+<a id="latest-synced-pr-19-audit-and-validation-8-december-2026"></a>
 
 ## Latest synced PR #19 audit and validation — 8 December 2026
 
