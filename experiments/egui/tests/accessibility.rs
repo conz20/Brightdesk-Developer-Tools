@@ -70,8 +70,7 @@ fn accessibility_preview_displays_matching_sample_repository_rows() {
 
     let harness = Harness::new_ui_state(show_accessibility_controls, initial);
 
-    let _matching_repository =
-        harness.get_by_role_and_label(Role::Label, "Brightdesk-Fonts");
+    let _matching_repository = harness.get_by_role_and_label(Role::Label, "Brightdesk-Fonts");
 }
 
 #[test]
