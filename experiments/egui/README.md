@@ -58,7 +58,7 @@ Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narra
 - GUI dependency: eframe 0.38.0.
 - Accessibility test dependency: egui_kittest 0.38.0, development-only.
 - The egui workflow checks formatting, tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners.
-- The workflow currently generates a temporary Cargo.lock. A reviewed, committed Cargo.lock remains outstanding and is not implied by a successful temporary-lock CI run.
+- `Cargo.lock` is committed and generated with Cargo 1.100.1. CI validates the committed dependency resolution with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`; ordinary CI does not regenerate the lockfile.
 - Default fonts and all transitive dependencies still require an exact licence review before this experiment is used in any distributed Brightdesk binary.
 - Native OS build prerequisites vary. Consult the upstream egui README and eframe documentation before installing platform libraries.
 
