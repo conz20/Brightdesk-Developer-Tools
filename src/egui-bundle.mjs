@@ -121,6 +121,24 @@ function makeWindowsLauncher() {
   ].join('\r\n');
 }
 
+function makeWindowsVbsLauncher() {
+  return [
+    'Option Explicit',
+    'Dim fileSystem, shell, environment, root, command',
+    'Set fileSystem = CreateObject("Scripting.FileSystemObject")',
+    'Set shell = CreateObject("WScript.Shell")',
+    'Set environment = shell.Environment("PROCESS")',
+    'root = fileSystem.GetParentFolderName(WScript.ScriptFullName)',
+    'environment("BRIGHTDESK_DEV_NODE") = root & "\\runtime\\node.exe"',
+    'environment("BRIGHTDESK_DEV_ENTRY") = root & "\\bin\\brightdesk-dev.mjs"',
+    'environment("BRIGHTDESK_DEV_ROOT") = root',
+    'shell.CurrentDirectory = root',
+    'command = Chr(34) & root & "\\app\\brightdesk-egui-experiment.exe" & Chr(34)',
+    'shell.Run command, 0, False',
+    ''
+  ].join("\\r\\n");
+}
+
 function makeMacInfoPlist() {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -279,6 +297,13 @@ export async function createEguiBundle({
     if (platform !== 'win32') {
       await chmod(launcherPath, 0o755);
     }
+    if (platform === 'win32') {
+      await writeFile(
+        path.join(output, 'launch-brightdesk-dev.vbs'),
+        makeWindowsVbsLauncher(),
+        'utf8'
+      );
+    }
   }
 
   if (platform === 'darwin') {
@@ -349,7 +374,11 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   }
 
   const requiredFiles = [nodePath, appPath, cliPath];
+  const windowsVbsPath = platform === 'win32'
+    ? path.join(bundlePath, 'launch-brightdesk-dev.vbs')
+    : null;
   if (launcherPath) requiredFiles.push(launcherPath);
+  if (windowsVbsPath) requiredFiles.push(windowsVbsPath);
   for (const file of requiredFiles) {
     const metadata = await stat(file);
     if (!metadata.isFile()) throw new Error('Bundle file is missing: ' + file);
@@ -375,6 +404,17 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
     for (const variable of ['BRIGHTDESK_DEV_NODE', 'BRIGHTDESK_DEV_ENTRY', 'BRIGHTDESK_DEV_ROOT']) {
       if (!launcher.includes(variable)) {
         throw new Error('Bundle launcher does not set ' + variable + '.');
+      }
+    }
+    if (platform === 'win32') {
+      const hiddenLauncher = await readFile(windowsVbsPath, 'utf8');
+      for (const variable of ['BRIGHTDESK_DEV_NODE', 'BRIGHTDESK_DEV_ENTRY', 'BRIGHTDESK_DEV_ROOT']) {
+        if (!hiddenLauncher.includes(variable)) {
+          throw new Error('Hidden Windows launcher does not set ' + variable + '.');
+        }
+      }
+      if (!hiddenLauncher.includes('shell.Run command, 0, False')) {
+        throw new Error('Hidden Windows launcher does not start the app without a console window.');
       }
     }
   }
