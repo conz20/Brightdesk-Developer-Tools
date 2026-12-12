@@ -3,6 +3,39 @@
 Cross-repository developer diagnostics, pull-request review and portfolio audit tools for Brightdesk.
 
 
+## Repository documents
+
+The links below provide direct access to the repository's key documents. They also appear as separate entries in GitHub's built-in README Outline.
+
+### Code of Conduct
+
+[Open the Code of Conduct](CODE_OF_CONDUCT.md).
+
+### Contributing
+
+[Open the Contributing guide](CONTRIBUTING.md).
+
+### MIT License
+
+[Read the complete MIT License](LICENSE).
+
+### Licensing
+
+[Open the Licensing guide](LICENSING.md) for the licensing approach, third-party licences, acknowledgements and dependency obligations.
+
+### Security
+
+[Open the Security policy](SECURITY.md).
+
+### Accessibility
+
+[Open the Accessibility statement](ACCESSIBILITY.md).
+
+### More
+
+[Open the More documentation index](MORE.md) for additional guides, research, policies and repository resources.
+
+
 ## Start here
 
 **Brightdesk Developer Tools is an engineering toolkit for the people building and maintaining Brightdesk.** It is not one of the ten customer apps, and it does not replace the build, test or release process owned by each repository.
@@ -86,14 +119,6 @@ The repository's community and legal documents remain in their own files at the 
 | [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch and interaction checks. |
 | [egui screen-reader acceptance](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) | Manual NVDA/Narrator, VoiceOver and Orca checks. |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations. |
-
-## Licensing
-
-The [Licensing guide](LICENSING.md) explains the licensing approach for this repository and how separately licensed third-party materials are handled. The complete legal terms for the repository's original materials are in the [MIT License](LICENSE). These are separate documents: the guide explains the approach, while LICENSE contains the legal licence text.
-
-## More
-
-Open the [More documentation index](MORE.md) for Accessibility, supporting guides, research, development resources and the wider repository documentation.
 
 ## Repository purpose and scope
 
@@ -573,7 +598,7 @@ See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy
 
 ## egui experiment and accessibility
 
-The native egui interface is connected to the existing Brightdesk Developer Tools CLI. The current launcher builds the native application with Cargo on the computer that opens the window; Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and platform-native build prerequisites are required. GitHub Actions verifies the code but does not currently publish a prebuilt desktop app. A machine without Cargo cannot launch the GUI yet, and prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
+The native egui interface is connected to the existing Brightdesk Developer Tools CLI. The current launcher builds the native application with Cargo on the computer that opens the window; Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and platform-native build prerequisites are required. The GitHub-hosted EGUI workflow now builds and verifies a release-mode native executable on Windows, macOS and Linux, but keeps it on the temporary runner and does not upload it. This repository is public, so any uploaded Actions artifact would be accessible to people with repository read access. Binary downloads and releases remain gated on the third-party notice bundle and legal review.
 
 It is launched from the Developer Tools repository root with:
 
