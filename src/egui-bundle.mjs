@@ -572,7 +572,13 @@ export async function packageEguiBundleArchive(
     .split(/\r?\n/)
     .map(entry => entry.replace(/\\/g, '/'))
     .filter(Boolean);
-  const rootName = path.posix.basename(bundlePath);
+  const rootName = path.basename(bundlePath);
+  const rootRelative = path.relative(bundlePath, layout.root)
+    .split(path.sep)
+    .join('/');
+  const rootPrefix = rootRelative
+    ? path.posix.join(rootName, rootRelative)
+    : rootName;
   for (const entry of entries) {
     if (entry.startsWith('/') || entry.split('/').includes('..')) {
       throw new Error('Archive contains an unsafe path: ' + entry);
@@ -582,10 +588,10 @@ export async function packageEguiBundleArchive(
     ? path.posix.join('Contents', 'MacOS', layout.appFile)
     : layout.appRelativeFile;
   const requiredEntries = [
-    path.posix.join(rootName, 'bundle-manifest.json'),
-    path.posix.join(rootName, 'DISTRIBUTION_STATUS.txt'),
-    path.posix.join(rootName, 'bin', 'brightdesk-dev.mjs'),
-    path.posix.join(rootName, 'runtime', layout.nodeFile),
+    path.posix.join(rootPrefix, 'bundle-manifest.json'),
+    path.posix.join(rootPrefix, 'DISTRIBUTION_STATUS.txt'),
+    path.posix.join(rootPrefix, 'bin', 'brightdesk-dev.mjs'),
+    path.posix.join(rootPrefix, 'runtime', layout.nodeFile),
     path.posix.join(rootName, archiveAppRelativeFile)
   ];
   for (const requiredEntry of requiredEntries) {
