@@ -66,10 +66,7 @@ impl Default for AccessibilityDemoState {
 /// `Response::labelled_by`. Built-in egui controls provide AccessKit roles and
 /// names through their normal widget APIs. The reset button changes only the
 /// in-memory demonstration state.
-pub fn show_accessibility_controls(
-    ui: &mut egui::Ui,
-    state: &mut AccessibilityDemoState,
-) {
+pub fn show_accessibility_controls(ui: &mut egui::Ui, state: &mut AccessibilityDemoState) {
     ui.group(|ui| {
         ui.heading("Accessible controls");
 
