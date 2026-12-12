@@ -162,3 +162,24 @@ These PRs remain open and unmerged. The Fluent UI runtime integration is not com
 Brightdesk retains its own branding, colours, icons and fonts. Preserve upstream MIT notices. Customer runtime remains local/offline; package registry access is used only in development/build pipelines, never by the installed app.
 
 The 29-repository tracker remains the portfolio scope register. Brightdesk Workspace remains deliberately outside this source-copy work; no Workspace or Google Gemini files were opened, used, or changed.
+
+
+## 10. Source integrity manifest and latest verification — 12 December 2026
+
+All nine existing Fluent UI import branches now contain the same `SOURCE_MANIFEST.json` and the same corrected `tests/fluentui-source-closure.test.js`. The manifest records Microsoft Fluent UI Web Components `3.2.6`, upstream commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0`, MIT licensing, and the Git blob SHA for each of the 25 selected shared/button/checkbox source files. The test recomputes Git blob IDs from the local file bytes, checks the exact manifest file set, checks the Microsoft MIT notice, and verifies the button/checkbox relative imports stay within the local vendor folder. All nine repos have identical manifest blob `8afcec7070b39f788c07c3fdb97862665dac7ec7` and test blob `494d01c87213983ab5390b549d7485fa1a0c24e9`.
+
+Latest exact-head workflow evidence after correcting the test's import-matching expressions:
+
+| Product | Current source-test / quality evidence | Installer evidence |
+|---|---|---|
+| Pages PR #286 | `npm ci` and `npm test` passed; dependency lock, README and archive checks passed | Installer validation passed; platform build and publishing skipped |
+| Sheets PR #77 | `npm ci`, licence verification and `npm test` passed; README passed | Platform build and publishing skipped |
+| Decks PR #74 | `npm ci`, licence verification and `npm test` passed; README passed | Platform build and publishing skipped |
+| Notes PR #64 | Source manifest/test committed; latest README and installer jobs remain queued | No completed test result or installer build verified |
+| Database PR #66 | `npm ci`, licence verification and `npm test` passed; README passed | Platform build and publishing skipped |
+| Forms PR #65 | `npm ci`, licence verification and `npm test` passed; README passed | Platform build and publishing skipped |
+| Lists PR #42 | Quality workflow recorded failure; job logs were unavailable, so the source-test result is unverified. The README workflow was also reported as failed, but its job endpoint still showed queued on recheck; treat that result as unresolved | Installer validation recorded failure; reason unverified; no installer build verified |
+| Planner PR #52 | Full app-quality job passed: Rust formatting/lint/tests/native build, application tests and release preflight; README passed | Installer validation and high-severity audit passed; platform build and publishing skipped |
+| To Do PR #47 | Full app-quality job passed: Rust formatting/lint/tests/native build, application tests and release preflight; README passed | Installer validation and high-severity audit passed; platform build and publishing skipped |
+
+All nine PRs remain open/draft and unmerged. Passing application tests confirms the source-hash test is included in the successful `npm test` runs above; it does not compile or load Fluent UI controls. No new installers are claimed: platform build/publish jobs were skipped. The selected source graph still has an unresolved runtime dependency (`@microsoft/fast-element`), and no local bundle, Brightdesk theme mapping, renderer integration, or network-disabled packaged-app launch has been verified. Workspace and Google Gemini remain outside this work; no Workspace repository was accessed or changed.
