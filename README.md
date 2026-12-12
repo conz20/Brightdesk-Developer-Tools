@@ -2,21 +2,6 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-<table>
-<tr>
-<td>
-<p align="left">
-<a href="README.md"><kbd>README</kbd></a> &nbsp; <a href="docs/README.md"><kbd>Documentation</kbd></a> &nbsp; <a href="docs/COMMAND_REFERENCE.md"><kbd>Command reference</kbd></a> &nbsp; <a href="SUPPORT.md"><kbd>Support</kbd></a> &nbsp; <a href="CONTRIBUTING.md"><kbd>Contributing</kbd></a> &nbsp; <a href="SECURITY.md"><kbd>Security</kbd></a> &nbsp; <a href="LICENSING.md"><kbd>Licensing</kbd></a> &nbsp; <a href="CODE_OF_CONDUCT.md"><kbd>Code of Conduct</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml"><kbd>Report a bug</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml"><kbd>Suggest an improvement</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/issues"><kbd>Issues</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/pulls"><kbd>Open pull requests</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/actions"><kbd>Actions & workflow runs</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/commits/main"><kbd>Commit history</kbd></a> &nbsp; <a href="https://github.com/conz20/Brightdesk-Developer-Tools/branches"><kbd>Branches</kbd></a> &nbsp; <a href="#commands"><kbd>README commands</kbd></a>
-</p>
-</td>
-<td align="right">
-<a href="MORE.md"><kbd>More</kbd></a>
-</td>
-</tr>
-</table>
-
-> **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) and [Licensing guide](LICENSING.md) for the usage restrictions and third-party licence exception.
-
 
 ## Start here
 
@@ -42,6 +27,8 @@ The README contains the overview and practical summaries. The linked Markdown gu
 | [Language strategy](docs/language-strategy.md) | Shared language choices and repository boundaries |
 | [egui experiment](experiments/egui/README.md) | Prototype scope, local run steps, privacy and release status |
 | [egui accessibility](docs/research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible labels, automated tests and manual acceptance |
+| [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) | Locked dependency licence metadata, bundled font inputs and distribution notice gates |
+| [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch/interaction record |
 | [Contributing](CONTRIBUTING.md) | Branch workflow, local checks and pull-request expectations |
 | [Support](SUPPORT.md) | Help, non-sensitive problem reports and response expectations |
 | [Security policy](SECURITY.md) | Vulnerability reporting and developer-tool privacy boundaries |
@@ -348,6 +335,32 @@ See [egui and native Developer Tools](#egui-and-native-developer-tools) for the 
 
 EGUI remains internal to Brightdesk-Developer-Tools. It is not a customer product, does not replace Electron and is not approved for inclusion in any customer installer.
 
+## egui and native Developer Tools
+
+Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+
+Launch it from this repository checkout with:
+
+```sh
+node bin/brightdesk-dev.mjs gui
+```
+
+The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
+
+The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
+
+The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
+
+**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
+
+A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
+
+- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
+- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
+- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
+- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
+
 ## Install and verify
 
 Run these commands from the repository root:
@@ -463,31 +476,17 @@ Other languages should be introduced only for a concrete requirement, with an ow
 
 See [docs/language-strategy.md](docs/language-strategy.md) for the full strategy and inventory commands.
 
-## egui and native Developer Tools
+## egui experiment and accessibility
 
-Brightdesk has an internal native desktop interface built with **egui 0.38.0** and eframe inside this repository's `experiments/egui/` folder. It is connected to the existing Brightdesk Developer Tools CLI and is **not** a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
+The egui application is an isolated local proof of concept for possible internal developer utilities. It is not a customer product, is not part of Brightdesk Suite, does not replace Electron and is not approved for customer distribution.
 
-Launch it from this repository checkout with:
+The prototype uses fixed sample data. It makes no network requests, does not connect to GitHub, does not read customer files, does not collect telemetry and does not invoke Brightdesk-AI or a model provider.
 
-```sh
-node bin/brightdesk-dev.mjs gui
-```
+The experiment enables AccessKit through eframe and has automated tests for accessible widget names and basic interactions. Those tests do not replace manual screen-reader checks. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux still require platform acceptance; no WCAG conformance claim is made.
 
-The window exposes 12 existing operator tools covering local diagnostics, pull requests, issues, dependency and toolchain inventories, GitHub access and portfolio integrity. It reuses the checked-in 29-repository Brightdesk allowlist and the CLI's existing read-only GitHub access. GitHub-backed checks run only when the operator selects **Run this tool**; local diagnostics stay local and the offline queue reads its existing local cache.
-
-The native Rust app does not implement a second GitHub client, store credentials, invoke a shell, access customer documents, or add telemetry, ads, analytics, crash reporting, remote AI, cloud sync or collaboration. It does not add an egui dependency to any of the ten customer products or their runtime.
-
-The application enables AccessKit and includes automated UI tests for named controls. The background-command runner also requests an egui repaint after each command completes, so a result appears without requiring another user event.
-
-**Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
-
-A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
-
-- [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
-- [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
-- [EGUI evaluation](docs/research/EGUI_EVALUATION.md): architecture decision, licensing and repository placement.
-- [EGUI accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): AccessKit, automated tests and manual acceptance requirements.
-- [EGUI dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md): exact locked dependency inventory, bundled font sources and distribution notices.
+- [Experiment guide](experiments/egui/README.md): build/run instructions, privacy boundaries and dependency/release status.
+- [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md): accessible labels, custom-widget metadata, automated tests and manual acceptance requirements.
+- [Evaluation](docs/research/EGUI_EVALUATION.md): suitability, scope decision, licensing and repository placement.
 
 ## Accessibility statement
 
@@ -501,21 +500,6 @@ This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY
 - [Code of Conduct](CODE_OF_CONDUCT.md): expected behaviour and how to report a concern.
 - [Licence notice](LICENSE): Brightdesk proprietary ownership and third-party licence exceptions.
 - [Repository instructions](AGENTS.md): engineering, toolchain, product-boundary, privacy and GitHub-safety requirements.
-
-## Official upstream references
-
-These links point to the upstream documentation for the technologies used by this repository. Check version-specific notes before changing pinned dependencies.
-
-| Area | Official reference |
-| --- | --- |
-| Node.js | [Node.js documentation](https://nodejs.org/docs/latest/api/) · [Node.js releases](https://nodejs.org/en/about/previous-releases) |
-| npm | [npm CLI documentation](https://docs.npmjs.com/cli/v11) |
-| Rust | [The Rust book](https://doc.rust-lang.org/book/) · [Rust release notes](https://doc.rust-lang.org/releases.html) |
-| Cargo and rustup | [Cargo book](https://doc.rust-lang.org/cargo/) · [rustup documentation](https://rust-lang.github.io/rustup/) |
-| Python | [Python documentation](https://docs.python.org/3/) |
-| Git and GitHub | [Git documentation](https://git-scm.com/doc) · [GitHub Actions](https://docs.github.com/actions) · [GitHub REST API](https://docs.github.com/rest) · [GitHub GraphQL API](https://docs.github.com/graphql) |
-| egui and eframe | [egui 0.38.0 release](https://github.com/emilk/egui/releases/tag/0.38.0) · [egui docs](https://docs.rs/egui/0.38.0) · [eframe docs](https://docs.rs/eframe/0.38.0) |
-| Accessibility | [AccessKit](https://accesskit.dev/) · [egui accessibility guide](https://github.com/emilk/egui/blob/0.38.0/docs/accessibility.md) · [egui_kittest 0.38.0](https://docs.rs/egui_kittest/0.38.0/egui_kittest/) |
 
 ## README maintenance
 
