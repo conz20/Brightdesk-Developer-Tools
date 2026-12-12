@@ -15,6 +15,18 @@ This note records the latest evidence for two existing source-import pull reques
 - At the time of this snapshot, README freshness run #380 passed; app quality run #404 and To Do desktop installer workflow run #57 were still in progress. No completed result has been recorded for either in-progress run. No installer artifact or packaged offline launch has been confirmed.
 - **Still outstanding:** pin and lock the selected pilot runtime dependency `@microsoft/fast-element`; verify its complete transitive licence/dependency closure; map Fluent tokens to Brightdesk tokens; compile and bundle locally; connect only the To Do checkbox/action-button pilot to `BrightdeskTodoService`; test keyboard/accessibility and a packaged app with networking disabled. Other copied Fluent UI component families still need their own source-closure audits.
 - The added source test is not evidence of TypeScript compilation or a working runtime control.
+
+## Planner — Microsoft Fluent UI
+
+- Existing import: [Brightdesk-Planner PR #52](https://github.com/conz20/Brightdesk-Planner/pull/52), branch `import/microsoft-fluentui-web-components-3.2.6`.
+- Upstream: Fluent UI Web Components 3.2.6, exact source revision `e94c027c56db4f2b5596fdcec57a2f7486c27ef0`.
+- On 12 December, copied the same **19 additional source files** as the To Do pilot into this existing PR. They provide the shared source dependencies and the button/checkbox definition, TypeScript style, template and registration files. The Git blob hashes match those in the To Do PR and the pinned upstream content.
+- Added `tests/fluentui-source-closure.test.js` with the same local relative-import and licence-presence checks as To Do.
+- Updated the vendor provenance and Microsoft source import map in the same branch.
+- Current PR head: [6ea8183](https://github.com/conz20/Brightdesk-Planner/commit/6ea8183ea82659b3d056b6c8c3c25a11f339135d).
+- At this snapshot, README freshness run #399 passed; app-quality run #426 and Planner desktop-installer workflow run #77 were still in progress. The result of the new source-closure test is therefore not yet verified on Planner.
+- **Still outstanding:** exact runtime dependency pin/lock for `@microsoft/fast-element`, transitive licence verification, Brightdesk token mapping, compile/bundle, renderer integration and offline packaged-app test. No Planner task, schedule or data logic was changed by this source-copy batch.
+
 ## Planner — Frappe Gantt
 
 - Existing import: [Brightdesk-Planner PR #54](https://github.com/conz20/Brightdesk-Planner/pull/54).
