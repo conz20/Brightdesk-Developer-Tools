@@ -166,3 +166,22 @@ After that successful run, PR #32 advanced to merge commit `b79e8b3d88435bf83b56
 The private source was accessed with a short-lived GitHub App token restricted to Contents: Read and stayed in temporary runner workspaces. The one-off public validation workflow was not merged into Brightdesk-Assets; temporary PR #79 was closed without merging, and the workflow was removed from the Assets default branch. No private source or build artifacts were published, and no billing or budget settings were changed.
 
 **Still outstanding:** PR #32 remains open, draft and unmerged. The generated Cargo.lock was used only temporarily during validation and still needs to be generated, committed and reviewed in Developer Tools for reproducible builds. Manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
+
+
+## Latest PR #32 exact-head verification — 12 December 2026
+
+The current native EGUI integration source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed its exact-source GitHub-hosted validation on Ubuntu, macOS and Windows in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
+
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Private source checkout with Contents: Read token | PASS | PASS | PASS |
+| Node.js checks and regression tests | PASS | PASS | PASS |
+| Temporary Cargo.lock generation | PASS | PASS | PASS |
+| Rust formatting | PASS | PASS | PASS |
+| Complete Rust and AccessKit tests | PASS | PASS | PASS |
+| Background repaint regression | PASS | PASS | PASS |
+| Native eframe compilation | PASS | PASS | PASS |
+
+The repaint regression test verifies that a background command completion invokes egui's repaint callback. It does not replace manual screen-reader checks.
+
+**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction testing, the committed Cargo.lock, and the dependency/font licence review also remain outstanding. The successful build and automated tests do not establish WCAG conformance or certify the platform screen-reader experience.
