@@ -164,10 +164,7 @@ fn child_process_path() -> OsString {
         .unwrap_or_default()
 }
 
-fn append_existing_paths(
-    current: Option<OsString>,
-    candidates: &[PathBuf],
-) -> Option<OsString> {
+fn append_existing_paths(current: Option<OsString>, candidates: &[PathBuf]) -> Option<OsString> {
     let mut paths = current
         .map(env::split_paths)
         .map(|paths| paths.collect::<Vec<_>>())
@@ -243,13 +240,10 @@ mod tests {
         fs::create_dir_all(&base).expect("base directory should be created");
         fs::create_dir_all(&extra).expect("extra directory should be created");
 
-        let current = std::env::join_paths([base.as_path()])
-            .expect("base path should be encoded");
-        let result = super::append_existing_paths(
-            Some(current),
-            &[extra.clone(), base.clone(), missing],
-        )
-        .expect("combined PATH should be encoded");
+        let current = std::env::join_paths([base.as_path()]).expect("base path should be encoded");
+        let result =
+            super::append_existing_paths(Some(current), &[extra.clone(), base.clone(), missing])
+                .expect("combined PATH should be encoded");
         let actual = std::env::split_paths(&result).collect::<Vec<_>>();
 
         assert_eq!(actual, vec![base, extra]);
