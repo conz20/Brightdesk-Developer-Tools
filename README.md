@@ -8,16 +8,29 @@ Choose a button to open the page or action you need.
 
 | | |
 | --- | --- |
-| [![README](https://img.shields.io/badge/README-OPEN-1f6feb?style=for-the-badge)](README.md) | [![Documentation](https://img.shields.io/badge/Documentation-OPEN-1f6feb?style=for-the-badge)](docs/README.md) |
-| [![Command reference](https://img.shields.io/badge/Command%20reference-OPEN-1f6feb?style=for-the-badge)](docs/COMMAND_REFERENCE.md) | [![Support](https://img.shields.io/badge/Support-OPEN-1f6feb?style=for-the-badge)](SUPPORT.md) |
-| [![Contributing](https://img.shields.io/badge/Contributing-OPEN-1f6feb?style=for-the-badge)](CONTRIBUTING.md) | [![Security](https://img.shields.io/badge/Security-OPEN-1f6feb?style=for-the-badge)](SECURITY.md) |
-| [![Licensing](https://img.shields.io/badge/Licensing-OPEN-1f6feb?style=for-the-badge)](LICENSE) | [![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-OPEN-1f6feb?style=for-the-badge)](CODE_OF_CONDUCT.md) |
-| [![Report a bug](https://img.shields.io/badge/Report%20a%20bug-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [![Suggest an improvement](https://img.shields.io/badge/Suggest%20an%20improvement-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) |
-| [![Issues](https://img.shields.io/badge/Issues-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/issues) | [![Open pull requests](https://img.shields.io/badge/Open%20pull%20requests-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
-| [![Actions & workflow runs](https://img.shields.io/badge/Actions%20%26%20workflow%20runs-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/actions) | [![Commit history](https://img.shields.io/badge/Commit%20history-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) |
-| [![Branches](https://img.shields.io/badge/Branches-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/branches) | [![README commands](https://img.shields.io/badge/README%20commands-OPEN-1f6feb?style=for-the-badge)](#commands) |
+| [<kbd>README</kbd>](README.md) | [<kbd>Documentation</kbd>](docs/README.md) |
+| [<kbd>Command reference</kbd>](docs/COMMAND_REFERENCE.md) | [<kbd>Support</kbd>](SUPPORT.md) |
+| [<kbd>Contributing</kbd>](CONTRIBUTING.md) | [<kbd>Security</kbd>](SECURITY.md) |
+| [<kbd>Licensing</kbd>](LICENSE) | [<kbd>Code of Conduct</kbd>](CODE_OF_CONDUCT.md) |
+| [<kbd>Report a bug</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [<kbd>Suggest an improvement</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) |
+| [<kbd>Issues</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues) | [<kbd>Open pull requests</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
+| [<kbd>Actions & workflow runs</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/actions) | [<kbd>Commit history</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) |
+| [<kbd>Branches</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/branches) | [<kbd>README commands</kbd>](#commands) |
 
 > **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
+
+## Jump to a README section
+
+Use these buttons to move directly to the section you need.
+
+| | | |
+| --- | --- | --- |
+| [<kbd>Overview</kbd>](#repository-purpose-and-scope) | [<kbd>Supported platforms</kbd>](#supported-platforms) | [<kbd>Contribution</kbd>](#contribution-and-completion-standard) |
+| [<kbd>Portfolio tools</kbd>](#portfolio-inventory-tools) | [<kbd>Implemented foundation</kbd>](#implemented-foundation) | [<kbd>Current portfolio</kbd>](#current-repository-portfolio) |
+| [<kbd>Commands</kbd>](#commands) | [<kbd>PR dashboard</kbd>](#pull-request-review-dashboard) | [<kbd>Safety and limits</kbd>](#safety-and-limits) |
+| [<kbd>Acceptance gates</kbd>](#next-acceptance-gates) | [<kbd>Issue triage</kbd>](#read-only-github-issue-triage) | [<kbd>egui evaluation</kbd>](#egui-evaluation) |
+| [<kbd>Upstream references</kbd>](#official-upstream-references) | [<kbd>README maintenance</kbd>](#readme-maintenance) |  |
+
 
 <details open>
 <summary><strong>More</strong> — all guides, templates, project resources, source code, tests and workflows (click to collapse)</summary>
@@ -26,87 +39,87 @@ Choose a section below. All individual resource names in each section are also c
 
 | | |
 | --- | --- |
-| [![Policies & licence](https://img.shields.io/badge/Policies%20%26%20licence-OPEN-126e82?style=for-the-badge)](#licensing-policies-and-community) | [![Docs & getting started](https://img.shields.io/badge/Docs%20%26%20getting%20started-OPEN-126e82?style=for-the-badge)](#documentation-and-getting-started) |
-| [![Portfolio & audits](https://img.shields.io/badge/Portfolio%20%26%20audits-OPEN-126e82?style=for-the-badge)](#portfolio-toolchain-and-language-audits) | [![PR & issue tools](https://img.shields.io/badge/PR%20%26%20issue%20tools-OPEN-126e82?style=for-the-badge)](#pull-request-review-and-issue-tools) |
-| [![egui & accessibility](https://img.shields.io/badge/egui%20%26%20accessibility-OPEN-126e82?style=for-the-badge)](#egui-experiment-and-accessibility) | [![Workflows & tests](https://img.shields.io/badge/Workflows%20%26%20tests-OPEN-126e82?style=for-the-badge)](#workflows-tests-and-code) |
-| [![GitHub project pages](https://img.shields.io/badge/GitHub%20project%20pages-OPEN-126e82?style=for-the-badge)](#github-project-pages) | [![Upstream references](https://img.shields.io/badge/Upstream%20references-OPEN-126e82?style=for-the-badge)](#official-upstream-reference-index) |
+| [<kbd>Policies & licence</kbd>](#licensing-policies-and-community) | [<kbd>Docs & getting started</kbd>](#documentation-and-getting-started) |
+| [<kbd>Portfolio & audits</kbd>](#portfolio-toolchain-and-language-audits) | [<kbd>PR & issue tools</kbd>](#pull-request-review-and-issue-tools) |
+| [<kbd>egui & accessibility</kbd>](#egui-experiment-and-accessibility) | [<kbd>Workflows & tests</kbd>](#workflows-tests-and-code) |
+| [<kbd>GitHub project pages</kbd>](#github-project-pages) | [<kbd>Upstream references</kbd>](#official-upstream-reference-index) |
 
 ### Licensing, policies and community
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](LICENSE) [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](package.json) [Package licence metadata](package.json) — package is marked `UNLICENSED`.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](SECURITY.md) [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](CODE_OF_CONDUCT.md) [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](CONTRIBUTING.md) [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](SUPPORT.md) [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](AGENTS.md) [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
+- [<kbd>Open</kbd>](LICENSE) [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
+- [<kbd>Open</kbd>](package.json) [Package licence metadata](package.json) — package is marked `UNLICENSED`.
+- [<kbd>Open</kbd>](SECURITY.md) [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
+- [<kbd>Open</kbd>](CODE_OF_CONDUCT.md) [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
+- [<kbd>Open</kbd>](CONTRIBUTING.md) [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
+- [<kbd>Open</kbd>](SUPPORT.md) [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
+- [<kbd>Open</kbd>](AGENTS.md) [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
 
 ### Documentation and getting started
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/README.md) [Documentation home](docs/README.md) — map of developer guides, references and source areas.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/COMMAND_REFERENCE.md) [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](#commands) [Commands in this README](#commands) — quick command examples and CLI usage.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](bin/brightdesk-dev.mjs) [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](package.json) [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/PULL_REQUEST_TEMPLATE.md) [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/ISSUE_TEMPLATE/) [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/ISSUE_TEMPLATE/bug_report.yml) [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/ISSUE_TEMPLATE/feature_request.yml) [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
+- [<kbd>Open</kbd>](docs/README.md) [Documentation home](docs/README.md) — map of developer guides, references and source areas.
+- [<kbd>Open</kbd>](docs/COMMAND_REFERENCE.md) [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
+- [<kbd>Open</kbd>](#commands) [Commands in this README](#commands) — quick command examples and CLI usage.
+- [<kbd>Open</kbd>](bin/brightdesk-dev.mjs) [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
+- [<kbd>Open</kbd>](package.json) [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
+- [<kbd>Open</kbd>](.github/PULL_REQUEST_TEMPLATE.md) [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/) [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/bug_report.yml) [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
+- [<kbd>Open</kbd>](.github/ISSUE_TEMPLATE/feature_request.yml) [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
 
 ### Portfolio, toolchain and language audits
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](config/repository-allowlist.json) [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](config/toolchain-standards.json) [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/TOOLCHAIN_AUDIT.md) [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/PACKAGE_AUDIT.md) [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/language-strategy.md) [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/ISSUE_TRIAGE.md) [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/portfolio-integrity.mjs) [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/github-toolchain-audit.mjs) [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/github-package-audit.mjs) [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](tools/portfolio_audit.py) [Portfolio audit script](tools/portfolio_audit.py) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](tools/language_inventory.py) [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
+- [<kbd>Open</kbd>](config/repository-allowlist.json) [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
+- [<kbd>Open</kbd>](config/toolchain-standards.json) [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
+- [<kbd>Open</kbd>](docs/TOOLCHAIN_AUDIT.md) [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
+- [<kbd>Open</kbd>](docs/PACKAGE_AUDIT.md) [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
+- [<kbd>Open</kbd>](docs/language-strategy.md) [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
+- [<kbd>Open</kbd>](docs/ISSUE_TRIAGE.md) [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
+- [<kbd>Open</kbd>](src/portfolio-integrity.mjs) [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
+- [<kbd>Open</kbd>](src/github-toolchain-audit.mjs) [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
+- [<kbd>Open</kbd>](src/github-package-audit.mjs) [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
+- [<kbd>Open</kbd>](tools/portfolio_audit.py) [Portfolio audit script](tools/portfolio_audit.py) and [<kbd>Open</kbd>](tools/language_inventory.py) [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
 
 ### Pull-request review and issue tools
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/pull-request-status.mjs) [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/pull-request-evidence.mjs) [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/pull-request-priority.mjs) [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/pull-request-dashboard.mjs) [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/pull-request-queue-view.mjs) [PR queue view](src/pull-request-queue-view.mjs) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/issue-queue-view.mjs) [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/dashboard-history.mjs) [Dashboard history store](src/dashboard-history.mjs) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/dashboard-refresh.mjs) [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/github-review-threads.mjs) [GitHub review-thread reader](src/github-review-threads.mjs) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/github-review-rest.mjs) [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/issue-triage.mjs) [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
+- [<kbd>Open</kbd>](src/pull-request-status.mjs) [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
+- [<kbd>Open</kbd>](src/pull-request-evidence.mjs) [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
+- [<kbd>Open</kbd>](src/pull-request-priority.mjs) [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
+- [<kbd>Open</kbd>](src/pull-request-dashboard.mjs) [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
+- [<kbd>Open</kbd>](src/pull-request-queue-view.mjs) [PR queue view](src/pull-request-queue-view.mjs) and [<kbd>Open</kbd>](src/issue-queue-view.mjs) [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
+- [<kbd>Open</kbd>](src/dashboard-history.mjs) [Dashboard history store](src/dashboard-history.mjs) and [<kbd>Open</kbd>](src/dashboard-refresh.mjs) [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
+- [<kbd>Open</kbd>](src/github-review-threads.mjs) [GitHub review-thread reader](src/github-review-threads.mjs) and [<kbd>Open</kbd>](src/github-review-rest.mjs) [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
+- [<kbd>Open</kbd>](src/issue-triage.mjs) [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
 
 ### egui experiment and accessibility
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/research/EGUI_EVALUATION.md) [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/README.md) [egui experiment guide](experiments/egui/README.md) — local build/run instructions and data boundaries.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/Cargo.toml) [egui Cargo manifest](experiments/egui/Cargo.toml) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/rust-toolchain.toml) [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/src/main.rs) [egui application](experiments/egui/src/main.rs) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/src/lib.rs) [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/tests/sample_filter.rs) [egui unit tests](experiments/egui/tests/sample_filter.rs) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](experiments/egui/tests/accessibility.rs) [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
+- [<kbd>Open</kbd>](docs/research/EGUI_EVALUATION.md) [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
+- [<kbd>Open</kbd>](experiments/egui/README.md) [egui experiment guide](experiments/egui/README.md) — local build/run instructions and data boundaries.
+- [<kbd>Open</kbd>](experiments/egui/Cargo.toml) [egui Cargo manifest](experiments/egui/Cargo.toml) and [<kbd>Open</kbd>](experiments/egui/rust-toolchain.toml) [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
+- [<kbd>Open</kbd>](experiments/egui/src/main.rs) [egui application](experiments/egui/src/main.rs) and [<kbd>Open</kbd>](experiments/egui/src/lib.rs) [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
+- [<kbd>Open</kbd>](experiments/egui/tests/sample_filter.rs) [egui unit tests](experiments/egui/tests/sample_filter.rs) and [<kbd>Open</kbd>](experiments/egui/tests/accessibility.rs) [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
+- [<kbd>Open</kbd>](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
 
 ### Workflows, tests and code
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/workflows/quality.yml) [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](.github/workflows/egui-experiment.yml) [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](test/) [Regression tests](test/) — Node.js and Python test coverage.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](src/) [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](scripts/) [Developer scripts](scripts/) and [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](tools/) [audit tools](tools/) — repository-maintenance and inventory utilities.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](config/) [Configuration](config/) — approved allowlist and toolchain standards.
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](docs/research/) [Research documents](docs/research/) — design, evaluation and accessibility notes.
+- [<kbd>Open</kbd>](.github/workflows/quality.yml) [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
+- [<kbd>Open</kbd>](.github/workflows/egui-experiment.yml) [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
+- [<kbd>Open</kbd>](test/) [Regression tests](test/) — Node.js and Python test coverage.
+- [<kbd>Open</kbd>](src/) [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
+- [<kbd>Open</kbd>](scripts/) [Developer scripts](scripts/) and [<kbd>Open</kbd>](tools/) [audit tools](tools/) — repository-maintenance and inventory utilities.
+- [<kbd>Open</kbd>](config/) [Configuration](config/) — approved allowlist and toolchain standards.
+- [<kbd>Open</kbd>](docs/research/) [Research documents](docs/research/) — design, evaluation and accessibility notes.
 
 ### GitHub project pages
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/issues) [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/actions) [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](https://github.com/conz20/Brightdesk-Developer-Tools/branches) [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/issues) [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/actions) [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
+- [<kbd>Open</kbd>](https://github.com/conz20/Brightdesk-Developer-Tools/branches) [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
 
 ### Official upstream reference index
 
-- [![Open](https://img.shields.io/badge/Open-OPEN-1f6feb?style=for-the-badge)](#official-upstream-references) [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
+- [<kbd>Open</kbd>](#official-upstream-references) [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
 
 </details>
 
