@@ -136,7 +136,7 @@ function makeWindowsVbsLauncher() {
     'command = Chr(34) & root & "\\app\\brightdesk-egui-experiment.exe" & Chr(34)',
     'shell.Run command, 0, False',
     ''
-  ].join("\\r\\n");
+  ].join('\r\n');
 }
 
 function makeMacInfoPlist() {
