@@ -4,94 +4,109 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 
 ## Main links
 
-| | | | |
-| --- | --- | --- | --- |
-| [📘 **README**](README.md) | [📚 **Documentation**](docs/README.md) | [⌨️ **Command reference**](docs/COMMAND_REFERENCE.md) | [🆘 **Support**](SUPPORT.md) |
-| [🤝 **Contributing**](CONTRIBUTING.md) | [🛡️ **Security**](SECURITY.md) | [⚖️ **Licensing**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) |
-| [🐞 **Report a bug**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [✨ **Suggest an improvement**](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) | [📋 **Issues**](https://github.com/conz20/Brightdesk-Developer-Tools/issues) | [🔀 **Open pull requests**](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
-| [⚙️ **Actions and workflow runs**](https://github.com/conz20/Brightdesk-Developer-Tools/actions) | [🕘 **Commit history**](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) | [🌿 **Branches**](https://github.com/conz20/Brightdesk-Developer-Tools/branches) | [📖 **README commands**](#commands) |
+Choose a button to open the page or action you need.
+
+| | |
+| --- | --- |
+| [![README](docs/assets/readme-buttons/readme.svg)](README.md) | [![Documentation](docs/assets/readme-buttons/documentation.svg)](docs/README.md) |
+| [![Command reference](docs/assets/readme-buttons/command-reference.svg)](docs/COMMAND_REFERENCE.md) | [![Support](docs/assets/readme-buttons/support.svg)](SUPPORT.md) |
+| [![Contributing](docs/assets/readme-buttons/contributing.svg)](CONTRIBUTING.md) | [![Security](docs/assets/readme-buttons/security.svg)](SECURITY.md) |
+| [![Licensing](docs/assets/readme-buttons/licensing.svg)](LICENSE) | [![Code of Conduct](docs/assets/readme-buttons/code-of-conduct.svg)](CODE_OF_CONDUCT.md) |
+| [![Report a bug](docs/assets/readme-buttons/report-a-bug.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml) | [![Suggest an improvement](docs/assets/readme-buttons/suggest-an-improvement.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml) |
+| [![Issues](docs/assets/readme-buttons/issues.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/issues) | [![Open pull requests](docs/assets/readme-buttons/pull-requests.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) |
+| [![Actions & workflow runs](docs/assets/readme-buttons/actions.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/actions) | [![Commit history](docs/assets/readme-buttons/commit-history.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) |
+| [![Branches](docs/assets/readme-buttons/branches.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/branches) | [![README commands](docs/assets/readme-buttons/readme-commands.svg)](#commands) |
 
 > **Licensing:** Brightdesk proprietary; all rights reserved. This repository does not grant an open-source licence. Read the [LICENSE notice](LICENSE) for the usage restrictions and third-party licence exception.
 
 <details open>
 <summary><strong>More</strong> — all guides, templates, project resources, source code, tests and workflows (click to collapse)</summary>
 
+Choose a section, or use the **OPEN** button beside an individual entry to open that resource.
+
+| | |
+| --- | --- |
+| [![Policies & licence](docs/assets/readme-buttons/more-policies.svg)](#licensing-policies-and-community) | [![Docs & getting started](docs/assets/readme-buttons/more-docs.svg)](#documentation-and-getting-started) |
+| [![Portfolio & audits](docs/assets/readme-buttons/more-audits.svg)](#portfolio-toolchain-and-language-audits) | [![PR & issue tools](docs/assets/readme-buttons/more-pr-tools.svg)](#pull-request-review-and-issue-tools) |
+| [![egui & accessibility](docs/assets/readme-buttons/more-egui.svg)](#egui-experiment-and-accessibility) | [![Workflows & tests](docs/assets/readme-buttons/more-workflows.svg)](#workflows-tests-and-code) |
+| [![GitHub project pages](docs/assets/readme-buttons/more-github.svg)](#github-project-pages) | [![Upstream references](docs/assets/readme-buttons/more-upstream.svg)](#official-upstream-reference-index) |
+
 ### Licensing, policies and community
 
-- [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
-- [Package licence metadata](package.json) — package is marked `UNLICENSED`.
-- [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
-- [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
-- [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
-- [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
-- [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
+- [![Open](docs/assets/readme-buttons/open.svg)](LICENSE) [Brightdesk proprietary licence notice](LICENSE) — copyright, rights reserved and permissions.
+- [![Open](docs/assets/readme-buttons/open.svg)](package.json) [Package licence metadata](package.json) — package is marked `UNLICENSED`.
+- [![Open](docs/assets/readme-buttons/open.svg)](SECURITY.md) [Security policy](SECURITY.md) — security reporting and safe-handling boundaries.
+- [![Open](docs/assets/readme-buttons/open.svg)](CODE_OF_CONDUCT.md) [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
+- [![Open](docs/assets/readme-buttons/open.svg)](CONTRIBUTING.md) [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
+- [![Open](docs/assets/readme-buttons/open.svg)](SUPPORT.md) [Support guide](SUPPORT.md) — help, non-sensitive issue reports and support expectations.
+- [![Open](docs/assets/readme-buttons/open.svg)](AGENTS.md) [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
 
 ### Documentation and getting started
 
-- [Documentation home](docs/README.md) — map of developer guides, references and source areas.
-- [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
-- [Commands in this README](#commands) — quick command examples and CLI usage.
-- [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
-- [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
-- [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
-- [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
-- [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
-- [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/README.md) [Documentation home](docs/README.md) — map of developer guides, references and source areas.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/COMMAND_REFERENCE.md) [Command reference](docs/COMMAND_REFERENCE.md) — install, doctor, PR, issue, package, toolchain and portfolio commands.
+- [![Open](docs/assets/readme-buttons/open.svg)](#commands) [Commands in this README](#commands) — quick command examples and CLI usage.
+- [![Open](docs/assets/readme-buttons/open.svg)](bin/brightdesk-dev.mjs) [CLI entry point](bin/brightdesk-dev.mjs) — command-line entry point.
+- [![Open](docs/assets/readme-buttons/open.svg)](package.json) [Node.js and package metadata](package.json) — scripts, runtime requirement and package configuration.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/PULL_REQUEST_TEMPLATE.md) [Pull request template](.github/PULL_REQUEST_TEMPLATE.md) — scope, verification, documentation and safety checklist.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/ISSUE_TEMPLATE/) [Issue templates](.github/ISSUE_TEMPLATE/) — available issue forms.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/ISSUE_TEMPLATE/bug_report.yml) [Bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) — report a reproducible problem.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/ISSUE_TEMPLATE/feature_request.yml) [Feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) — suggest a focused improvement.
 
 ### Portfolio, toolchain and language audits
 
-- [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
-- [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
-- [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
-- [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
-- [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
-- [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
-- [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
-- [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
-- [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
-- [Portfolio audit script](tools/portfolio_audit.py) and [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
+- [![Open](docs/assets/readme-buttons/open.svg)](config/repository-allowlist.json) [Repository allowlist](config/repository-allowlist.json) — approved Brightdesk repository scope and roles.
+- [![Open](docs/assets/readme-buttons/open.svg)](config/toolchain-standards.json) [Approved toolchain standards](config/toolchain-standards.json) — dated version baselines and source references.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/TOOLCHAIN_AUDIT.md) [Toolchain audit guide and results](docs/TOOLCHAIN_AUDIT.md) — method, limits and portfolio findings.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/PACKAGE_AUDIT.md) [Package audit guide](docs/PACKAGE_AUDIT.md) — dependency declarations and lockfile inventory.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/language-strategy.md) [Language strategy](docs/language-strategy.md) — language inventory and portfolio guidance.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/ISSUE_TRIAGE.md) [Read-only issue triage guide](docs/ISSUE_TRIAGE.md) — issue queue, ranking and duplicate suggestions.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/portfolio-integrity.mjs) [Portfolio integrity implementation](src/portfolio-integrity.mjs) — approved inventory comparison.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/github-toolchain-audit.mjs) [Toolchain audit implementation](src/github-toolchain-audit.mjs) — read-only repository toolchain inspection.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/github-package-audit.mjs) [Package audit implementation](src/github-package-audit.mjs) — dependency manifest and lockfile inspection.
+- [![Open](docs/assets/readme-buttons/open.svg)](tools/portfolio_audit.py) [Portfolio audit script](tools/portfolio_audit.py) and [![Open](docs/assets/readme-buttons/open.svg)](tools/language_inventory.py) [language inventory script](tools/language_inventory.py) — local, allowlist-scoped audit utilities.
 
 ### Pull-request review and issue tools
 
-- [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
-- [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
-- [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
-- [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
-- [PR queue view](src/pull-request-queue-view.mjs) and [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
-- [Dashboard history store](src/dashboard-history.mjs) and [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
-- [GitHub review-thread reader](src/github-review-threads.mjs) and [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
-- [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/pull-request-status.mjs) [PR evidence classifier](src/pull-request-status.mjs) — deterministic readiness classification from supplied evidence.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/pull-request-evidence.mjs) [PR evidence reader](src/pull-request-evidence.mjs) — normalized current-head evidence collection.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/pull-request-priority.mjs) [PR prioritisation](src/pull-request-priority.mjs) — human-review ordering, not merge approval.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/pull-request-dashboard.mjs) [Local PR dashboard](src/pull-request-dashboard.mjs) — self-contained local HTML output.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/pull-request-queue-view.mjs) [PR queue view](src/pull-request-queue-view.mjs) and [![Open](docs/assets/readme-buttons/open.svg)](src/issue-queue-view.mjs) [issue queue view](src/issue-queue-view.mjs) — local presentation layers.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/dashboard-history.mjs) [Dashboard history store](src/dashboard-history.mjs) and [![Open](docs/assets/readme-buttons/open.svg)](src/dashboard-refresh.mjs) [refresh coordinator](src/dashboard-refresh.mjs) — bounded metadata history and sequential refresh.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/github-review-threads.mjs) [GitHub review-thread reader](src/github-review-threads.mjs) and [![Open](docs/assets/readme-buttons/open.svg)](src/github-review-rest.mjs) [REST evidence reader](src/github-review-rest.mjs) — fixed, read-only GitHub evidence access.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/issue-triage.mjs) [Issue triage implementation](src/issue-triage.mjs) — read-only issue ranking and duplicate suggestions.
 
 ### egui experiment and accessibility
 
-- [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
-- [egui experiment guide](experiments/egui/README.md) — local build/run instructions and data boundaries.
-- [egui Cargo manifest](experiments/egui/Cargo.toml) and [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
-- [egui application](experiments/egui/src/main.rs) and [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
-- [egui unit tests](experiments/egui/tests/sample_filter.rs) and [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
-- [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/research/EGUI_EVALUATION.md) [egui evaluation](docs/research/EGUI_EVALUATION.md) — architecture, suitability, compatibility, licensing and scope decision.
+- [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/README.md) [egui experiment guide](experiments/egui/README.md) — local build/run instructions and data boundaries.
+- [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/Cargo.toml) [egui Cargo manifest](experiments/egui/Cargo.toml) and [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/rust-toolchain.toml) [Rust toolchain pin](experiments/egui/rust-toolchain.toml) — dependency and compiler selection.
+- [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/src/main.rs) [egui application](experiments/egui/src/main.rs) and [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/src/lib.rs) [shared controls](experiments/egui/src/lib.rs) — demonstration implementation.
+- [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/tests/sample_filter.rs) [egui unit tests](experiments/egui/tests/sample_filter.rs) and [![Open](docs/assets/readme-buttons/open.svg)](experiments/egui/tests/accessibility.rs) [accessibility tests](experiments/egui/tests/accessibility.rs) — focused automated checks.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/research/EGUI_ACCESSIBILITY.md) [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated checks and manual platform acceptance.
 
 ### Workflows, tests and code
 
-- [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
-- [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
-- [Regression tests](test/) — Node.js and Python test coverage.
-- [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
-- [Developer scripts](scripts/) and [audit tools](tools/) — repository-maintenance and inventory utilities.
-- [Configuration](config/) — approved allowlist and toolchain standards.
-- [Research documents](docs/research/) — design, evaluation and accessibility notes.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/workflows/quality.yml) [Cross-platform CLI quality workflow](.github/workflows/quality.yml) — GitHub-hosted Windows, macOS and Ubuntu checks.
+- [![Open](docs/assets/readme-buttons/open.svg)](.github/workflows/egui-experiment.yml) [egui build and test workflow](.github/workflows/egui-experiment.yml) — GitHub-hosted native validation matrix.
+- [![Open](docs/assets/readme-buttons/open.svg)](test/) [Regression tests](test/) — Node.js and Python test coverage.
+- [![Open](docs/assets/readme-buttons/open.svg)](src/) [Implementation source](src/) — reusable CLI, GitHub, audit and dashboard modules.
+- [![Open](docs/assets/readme-buttons/open.svg)](scripts/) [Developer scripts](scripts/) and [![Open](docs/assets/readme-buttons/open.svg)](tools/) [audit tools](tools/) — repository-maintenance and inventory utilities.
+- [![Open](docs/assets/readme-buttons/open.svg)](config/) [Configuration](config/) — approved allowlist and toolchain standards.
+- [![Open](docs/assets/readme-buttons/open.svg)](docs/research/) [Research documents](docs/research/) — design, evaluation and accessibility notes.
 
 ### GitHub project pages
 
-- [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
-- [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
-- [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
-- [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
-- [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
+- [![Open](docs/assets/readme-buttons/open.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/issues) [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
+- [![Open](docs/assets/readme-buttons/open.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) [Pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+- [![Open](docs/assets/readme-buttons/open.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/actions) [Actions and workflow runs](https://github.com/conz20/Brightdesk-Developer-Tools/actions)
+- [![Open](docs/assets/readme-buttons/open.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) [Commit history](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main)
+- [![Open](docs/assets/readme-buttons/open.svg)](https://github.com/conz20/Brightdesk-Developer-Tools/branches) [Branches](https://github.com/conz20/Brightdesk-Developer-Tools/branches)
 
 ### Official upstream reference index
 
-- [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
+- [![Open](docs/assets/readme-buttons/open.svg)](#official-upstream-references) [Official upstream references](#official-upstream-references) — Node.js, npm, Rust, Python, GitHub, egui and accessibility documentation.
 
 </details>
 
