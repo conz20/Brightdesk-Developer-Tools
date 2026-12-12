@@ -371,7 +371,7 @@ The [egui evaluation](docs/research/EGUI_EVALUATION.md) records how egui works, 
 
 A local-only egui experiment now lives in [experiments/egui](experiments/egui/README.md). It demonstrates a native eframe window, Brightdesk-coloured styling, sample repository filtering and basic interactive controls. It does not call GitHub, access customer files, send network requests, or connect to any customer product.
 
-Run it from the repository root with `cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging; native platform builds, UI accessibility checks and a committed, audited Cargo.lock remain required. The [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) records AccessKit setup, labelled controls, automated UI tests and manual screen-reader acceptance still outstanding.
+Run it from the repository root with `cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging. The committed Cargo.lock has passed locked validation on Ubuntu, Windows and macOS; actual desktop launch/interaction, manual screen-reader checks and dependency/font licence review remain required. The [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) records AccessKit setup, labelled controls, automated UI tests and manual screen-reader acceptance still outstanding.
 
 ## Latest repository checkpoint (12 December 2026)
 
@@ -527,7 +527,7 @@ The application enables AccessKit and includes automated UI tests for named cont
 
 **Exact-head source verification:** source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed Node.js checks, Rust formatting, all Rust/AccessKit tests (including the repaint regression) and native compilation on GitHub-hosted Ubuntu, Windows and macOS in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
 
-A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The current locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) is checking this committed file with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked`. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
+A genuine Cargo 1.100.1-generated `experiments/egui/Cargo.lock` is now committed. It resolves 412 packages and has Git blob SHA `e0ae9faf13c314c93a855eddcbac63f922c2f096`. The exact-source locked cross-platform run [48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708) passed `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on Ubuntu, Windows and macOS. Actual desktop launch/interaction and manual screen-reader acceptance remain outstanding.
 
 - [Native egui application guide](experiments/egui/README.md): launch, panel catalogue and privacy boundaries.
 - [Native egui integration guide](docs/EGUI_INTEGRATION.md): CLI bridge, extension points and technical details.
