@@ -11,7 +11,6 @@ import {
   stat,
   writeFile
 } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 
 const REQUIRED_NODE_VERSION = '26.14.0';
@@ -560,16 +559,28 @@ export async function packageEguiBundleArchive(
   }
 
   await verifyEguiBundle(bundlePath, { platform });
-  await mkdir(path.dirname(archive), { recursive: true });
+  const archiveDirectory = path.dirname(archive);
+  await mkdir(archiveDirectory, { recursive: true });
+  const relativeBundleParent = path.relative(archiveDirectory, path.dirname(bundlePath));
+  if (path.isAbsolute(relativeBundleParent)) {
+    throw new Error('The bundle and archive must be on the same filesystem volume.');
+  }
+  const tarBundleParent = relativeBundleParent
+    ? relativeBundleParent.split(path.sep).join('/')
+    : '.';
+  const archiveFileName = path.basename(archive);
+
+  // Use paths relative to tar's working directory. Absolute drive-letter paths
+  // are parsed as remote-host syntax by Git Bash tar on Windows.
   runTar([
     '-czf',
-    archive,
+    archiveFileName,
     '-C',
-    path.dirname(bundlePath),
+    tarBundleParent,
     path.basename(bundlePath)
-  ]);
+  ], { cwd: archiveDirectory });
 
-  const listing = runTar(['-tzf', archive]);
+  const listing = runTar(['-tzf', archiveFileName], { cwd: archiveDirectory });
   const entries = listing
     .split(/\r?\n/)
     .map(entry => entry.replace(/\\/g, '/'))
@@ -602,10 +613,17 @@ export async function packageEguiBundleArchive(
     }
   }
 
-  const temporaryExtraction = await mkdtemp(path.join(os.tmpdir(), 'brightdesk-egui-archive-'));
+  const temporaryExtraction = await mkdtemp(
+    path.join(archiveDirectory, '.brightdesk-egui-archive-')
+  );
+  const extractionRelative = path.relative(archiveDirectory, temporaryExtraction)
+    .split(path.sep)
+    .join('/');
   let smokeTest;
   try {
-    runTar(['-xzf', archive, '-C', temporaryExtraction]);
+    runTar(['-xzf', archiveFileName, '-C', extractionRelative], {
+      cwd: archiveDirectory
+    });
     const extractedBundle = path.join(temporaryExtraction, rootName);
     smokeTest = await verifyEguiBundle(extractedBundle, { platform });
   } finally {
