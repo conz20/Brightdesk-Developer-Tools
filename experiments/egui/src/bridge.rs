@@ -164,6 +164,30 @@ mod tests {
     }
 
     #[test]
+    fn bridge_runs_existing_brightdesk_doctor_cli() {
+        let repository_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .and_then(|experiments| experiments.parent())
+            .expect("egui manifest should be inside the Developer Tools repository")
+            .to_path_buf();
+        let bridge = CliBridge {
+            node_executable: PathBuf::from("node"),
+            cli_entry: repository_root.join("bin").join("brightdesk-dev.mjs"),
+            repository_root,
+        };
+        let tool = *find_tool("doctor").expect("project doctor should be registered");
+        let result = bridge.run(tool);
+
+        assert!(
+            result.success,
+            "existing brightdesk-dev doctor command should complete: {}",
+            result.output
+        );
+        assert!(result.output.contains("\\\"tool\\\": \\\"brightdesk-dev\\\""));
+        assert!(result.output.contains("\\\"ok\\\": true"));
+    }
+
+    #[test]
     fn bridge_runs_registered_cli_command_with_node_in_repository_root() {
         let unique = SystemTime::now()
             .duration_since(UNIX_EPOCH)
