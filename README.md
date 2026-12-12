@@ -44,6 +44,12 @@ Local developer diagnostics and utilities for Brightdesk repositories.
 - [GitHub Actions workflows](.github/workflows/)
 - [Research documents](docs/research/)
 
+### GitHub actions
+
+- [Report a bug](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=bug_report.yml)
+- [Suggest an improvement](https://github.com/conz20/Brightdesk-Developer-Tools/issues/new?template=feature_request.yml)
+- [Open pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls)
+
 ### GitHub project pages
 
 - [Issues](https://github.com/conz20/Brightdesk-Developer-Tools/issues)
