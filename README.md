@@ -478,7 +478,7 @@ The experiment enables AccessKit through eframe and has automated tests for acce
 
 ## Accessibility statement
 
-This repository has a dedicated [Accessibility page](docs/policies/ACCESSIBILITY.md). GitHub can display it as an **Accessibility** tab alongside the repository's other special-document tabs. It records the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. It does not claim WCAG conformance or certify the customer products.
+The accessibility overview is available from the [More documentation index](MORE.md#accessibility), alongside the detailed [Accessibility policy](docs/policies/ACCESSIBILITY.md). These documents record the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. They do not claim WCAG conformance or certify the customer products.
 
 ## Policies and project boundaries
 
