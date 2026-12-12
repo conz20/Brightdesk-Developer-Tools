@@ -50,6 +50,8 @@ The shared component panel is rendered by both the application and its egui_kitt
 
 See the Brightdesk egui accessibility guide at ../../docs/research/EGUI_ACCESSIBILITY.md. The upstream egui accessibility documentation is also linked from that guide.
 
+Use [the native desktop acceptance record](../../docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) to record actual Windows, macOS and Linux launch and interaction checks.
+
 Automated widget-tree tests do not replace real screen-reader checks. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux still need manual acceptance. No screen-reader acceptance or accessibility conformance claim has been made.
 
 ## Dependencies and verification
