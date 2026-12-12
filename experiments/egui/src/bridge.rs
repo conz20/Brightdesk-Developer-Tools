@@ -1,6 +1,7 @@
 //! Safe local bridge from egui panels to the existing Node.js CLI.
 
 use std::env;
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -92,6 +93,7 @@ impl CliBridge {
         }
 
         let result = Command::new(&self.node_executable)
+            .env("PATH", child_process_path())
             .arg(&self.cli_entry)
             .args(tool.cli_args)
             .current_dir(&self.repository_root)
@@ -145,6 +147,41 @@ impl CliBridge {
     }
 }
 
+fn child_process_path() -> OsString {
+    let candidates = if cfg!(target_os = "macos") {
+        [
+            PathBuf::from("/opt/homebrew/bin"),
+            PathBuf::from("/usr/local/bin"),
+        ]
+        .into_iter()
+        .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
+
+    append_existing_paths(env::var_os("PATH"), &candidates)
+        .or_else(|| env::var_os("PATH"))
+        .unwrap_or_default()
+}
+
+fn append_existing_paths(
+    current: Option<OsString>,
+    candidates: &[PathBuf],
+) -> Option<OsString> {
+    let mut paths = current
+        .map(env::split_paths)
+        .map(Iterator::collect::<Vec<_>>)
+        .unwrap_or_default();
+
+    for candidate in candidates {
+        if candidate.is_dir() && !paths.iter().any(|path| path == candidate) {
+            paths.push(candidate.clone());
+        }
+    }
+
+    env::join_paths(paths).ok()
+}
+
 fn find_bundled_root(executable_path: &Path) -> Option<PathBuf> {
     let executable_directory = executable_path.parent()?;
     let contents_directory = executable_directory.parent()?;
@@ -187,6 +224,35 @@ mod tests {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }
+    }
+
+    #[test]
+    fn appends_only_existing_unique_tool_directories_to_child_path() {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .expect("system clock should be after the Unix epoch")
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!(
+            "brightdesk-egui-path-{}-{unique}",
+            std::process::id()
+        ));
+        let _temporary_repository = TemporaryRepository(root.clone());
+        let base = root.join("base");
+        let extra = root.join("extra");
+        let missing = root.join("missing");
+        fs::create_dir_all(&base).expect("base directory should be created");
+        fs::create_dir_all(&extra).expect("extra directory should be created");
+
+        let current = std::env::join_paths([base.as_path()])
+            .expect("base path should be encoded");
+        let result = super::append_existing_paths(
+            Some(current),
+            &[extra.clone(), base.clone(), missing],
+        )
+        .expect("combined PATH should be encoded");
+        let actual = std::env::split_paths(&result).collect::<Vec<_>>();
+
+        assert_eq!(actual, vec![base, extra]);
     }
 
     #[test]
