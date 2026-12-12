@@ -67,16 +67,7 @@ The tool reports evidence; it does not turn an audit result into approval. Missi
 
 The README is the practical overview. The linked guides contain the full procedures, command options, technical detail and limitations.
 
-### Main repository documents
-
-| Document | Why you might need it |
-| --- | --- |
-| [Code of Conduct](CODE_OF_CONDUCT.md) | Behaviour expectations and how to report a conduct concern. |
-| [Contributing](CONTRIBUTING.md) | Development setup, contribution workflow and pull-request checklist. |
-| [MIT License](LICENSE) | The complete MIT licence text for original repository materials. |
-| [Licensing](LICENSING.md) | Explains third-party software, attribution, notices and licence handling. |
-| [Security](SECURITY.md) | How to report a security vulnerability safely. |
-| [More](MORE.md) | A separate index of accessibility, help, development guides, research and repository resources. |
+The repository's community and legal documents remain in their own files at the repository root. Their contents are not duplicated in this README. Supporting material, including Accessibility, is collected in the separate [More documentation index](MORE.md).
 
 ### Technical guides
 
