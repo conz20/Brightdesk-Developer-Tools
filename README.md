@@ -2,17 +2,27 @@
 
 Local developer diagnostics and utilities for Brightdesk repositories.
 
-## Quick navigation
+## Open a repository page
 
-| Area | Jump to |
+Choose a destination below. These links open separate pages or focused areas of this repository.
+
+| | | |
+| --- | --- | --- |
+| [📘 **Overview / README**](README.md) | [📚 **Documentation home**](docs/README.md) | [⌨️ **Command reference**](docs/COMMAND_REFERENCE.md) |
+| [🤝 **Contributing guide**](CONTRIBUTING.md) | [🧭 **Support and help**](SUPPORT.md) | [🛡️ **Security policy**](SECURITY.md) |
+| [⚖️ **Licence notice**](LICENSE) | [👥 **Code of Conduct**](CODE_OF_CONDUCT.md) | [📝 **Issue and PR templates**](.github/ISSUE_TEMPLATE/) |
+
+### More technical destinations
+
+| Area | Open |
 | --- | --- |
-| Getting started | [Commands](#commands) · [Supported platforms](#supported-platforms) · [Contribution standard](#contribution-and-completion-standard) |
-| Main capabilities | [Implemented foundation](#implemented-foundation) · [Portfolio inventory tools](#portfolio-inventory-tools) · [PR review dashboard](#pull-request-review-dashboard) · [Read-only issue triage](#read-only-github-issue-triage) |
-| Safety and scope | [Repository purpose](#repository-purpose-and-scope) · [Safety and limits](#safety-and-limits) · [Next acceptance gates](#next-acceptance-gates) |
-| Native UI experiment | [egui evaluation](docs/research/EGUI_EVALUATION.md) · [Prototype guide](experiments/egui/README.md) · [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) |
-| Audit and reference material | [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) · [Package audit](docs/PACKAGE_AUDIT.md) · [Issue triage guide](docs/ISSUE_TRIAGE.md) · [Reference index](#documentation-and-reference-index) |
-| Live repository activity | [Open pull requests](https://github.com/conz20/Brightdesk-Developer-Tools/pulls) · [GitHub Actions](https://github.com/conz20/Brightdesk-Developer-Tools/actions) · [Main-branch commits](https://github.com/conz20/Brightdesk-Developer-Tools/commits/main) |
+| Portfolio and repository inventory | [Allowlist](config/repository-allowlist.json) · [Portfolio audit](tools/portfolio_audit.py) · [Language inventory](tools/language_inventory.py) |
+| Toolchain and packages | [Toolchain standards](config/toolchain-standards.json) · [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) · [Package audit](docs/PACKAGE_AUDIT.md) |
+| Pull requests and issue triage | [PR review dashboard](src/pull-request-dashboard.mjs) · [Issue triage guide](docs/ISSUE_TRIAGE.md) |
+| Native UI experiment | [egui guide](experiments/egui/README.md) · [Accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) · [Research evaluation](docs/research/EGUI_EVALUATION.md) |
+| Source, tests and automation | [Source modules](src/) · [Regression tests](test/) · [GitHub Actions](.github/workflows/) |
 
+> GitHub controls the repository's top-level tabs (such as Code, Issues, Pull requests, Actions and Security). The links above provide additional destinations inside the repository; README content cannot create new GitHub top-level tabs.
 
 ## Repository purpose and scope
 
@@ -331,6 +341,16 @@ The egui workflow still generates a temporary Cargo lock during a run. A reviewe
 
 This index groups the most useful in-repository pages and code entry points. Use these links as the starting point when changing a feature; update its documentation and tests in the same pull request.
 
+### Repository pages and community guidance
+
+- [Documentation home](docs/README.md) — a separate landing page for all technical guides and source areas.
+- [Command reference](docs/COMMAND_REFERENCE.md) — a dedicated guide to install, doctor, PR, issue, package, toolchain and portfolio commands.
+- [Contributing guide](CONTRIBUTING.md) — branch, pull-request, testing and safety expectations.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — respectful collaboration and reporting concerns.
+- [Support guide](SUPPORT.md) — where to look for help and how to report non-sensitive issues.
+- [Licence notice](LICENSE) — Brightdesk proprietary, all-rights-reserved notice. This repository does not currently grant an open-source licence.
+- [Bug report template](.github/ISSUE_TEMPLATE/bug_report.yml), [feature request template](.github/ISSUE_TEMPLATE/feature_request.yml) and [pull request template](.github/PULL_REQUEST_TEMPLATE.md) — structured GitHub contribution entry points.
+
 ### Getting started and contributor guidance
 
 - [Repository instructions](AGENTS.md) — repository-specific engineering and contribution guidance.
@@ -404,4 +424,4 @@ These links point to the upstream documentation for the technologies used by thi
 - Keep the internal egui experiment clearly separate from Brightdesk's ten customer products, the Suite and production runtime. Do not imply customer packaging, full platform support or screen-reader acceptance without recorded evidence.
 - Keep all reference links within this repository or to official upstream project documentation. Avoid adding unrelated services or new runtime dependencies just to expand the README.
 
-**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main`.
+**Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** Brightdesk proprietary / all rights reserved.
