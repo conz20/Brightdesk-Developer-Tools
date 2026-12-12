@@ -1,42 +1,43 @@
 # Source integration progress — 12 December 2026
 
-This note records the latest engineering review of two existing source-import pull requests. It does not create duplicate intake PRs or mark an unfinished runtime integration as a working feature.
+This note records the latest evidence for two existing source-import pull requests. It does not create duplicate imports or mark an unconnected source library as a working product feature.
 
 ## To Do — Microsoft Fluent UI
 
 - Existing import: [Brightdesk-To-Do PR #47](https://github.com/conz20/Brightdesk-To-Do/pull/47).
 - Branch: \`import/microsoft-fluentui-web-components-3.2.6\`.
-- Upstream package: \`@fluentui/web-components@3.2.6\), source commit \`e94c027c56db4f2b5596fdcec57a2f7486c27ef0\`.
-- The PR preserves selected Microsoft TypeScript, HTML templates, CSS and the MIT notice.
+- Upstream: \`@fluentui/web-components@3.2.6\`, source commit \`e94c027c56db4f2b5596fdcec57a2f7486c27ef0\`.
+- Preserved selected Microsoft TypeScript, HTML templates, CSS and the MIT notice.
 - Added [the local integration plan](https://github.com/conz20/Brightdesk-To-Do/blob/import/microsoft-fluentui-web-components-3.2.6/docs/FLUENT_UI_LOCAL_INTEGRATION_PLAN.md) and linked it from the product README.
-- The upstream package manifest declares \`@fluentui/tokens\`, \`tslib\`, \`@microsoft/fast-element\` and \`@microsoft/focusgroup-polyfill\` runtime/peer relationships. The full exact dependency lock, notices and offline browser bundle are still outstanding.
-- The To Do task service and local storage remain Brightdesk-owned. The imported Microsoft source is not loaded by the renderer yet.
+- The upstream manifest declares \`@fluentui/tokens\`, \`tslib\`, \`@microsoft/fast-element\` and \`@microsoft/focusgroup-polyfill\` runtime/peer relationships. The exact dependency lock, all notices and offline browser bundle remain outstanding.
+- The Brightdesk task service and local storage remain Brightdesk-owned. The imported Microsoft source is not loaded by the renderer.
 - Latest documented commit: [e4f7093](https://github.com/conz20/Brightdesk-To-Do/commit/e4f709303c563299531fb933c26cdc66878c4507).
-- Latest-head verification: app quality **success**, To Do installer workflow **success**, README freshness **success**. These checks validate the current PR head's repository quality gates; they do not prove Fluent UI runtime integration.
+- That commit's app quality, installer workflow and README freshness checks all completed successfully. Those checks do not prove Fluent UI runtime integration.
 
 ## Planner — Frappe Gantt
 
 - Existing import: [Brightdesk-Planner PR #54](https://github.com/conz20/Brightdesk-Planner/pull/54).
 - Branch: \`vendor/frappe-gantt-1.2.2\`.
-- Upstream package: \`frappe-gantt@1.2.2\), source commit \`5c83708d300a99d9142edea0d4d52f421e3a2e68\`.
-- The PR preserves the upstream JavaScript modules, CSS, MIT licence and exact source provenance.
-- Added [the local integration plan](https://github.com/conz20/Brightdesk-Planner/blob/vendor/frappe-gantt-1.2.2/docs/FRAPPE_GANTT_LOCAL_INTEGRATION_PLAN.md) and linked it from the vendored source README.
-- The Planner service now supports optional, validated schedule start/end dates and a copy-safe \`toGanttTasks\` adapter. Legacy tasks remain unscheduled; dates are not fabricated from creation timestamps or due dates.
-- Focused local test run: \`node --test tests/planner-service.test.js\` — **10 passed, 0 failed**. The new tests cover legacy records, date pairs/order, invalid dates, categorical progress mapping and copy isolation.
-- The upstream package manifest exports browser/ESM distributions and a stylesheet, but the source-only PR does not include the built distribution. Its manifest lists no runtime dependencies; the release package and exact output still need verification.
-- The Gantt component is not loaded by the renderer. Planner still needs user-editable schedule-date controls, a timeline view, local distribution/bundling, date-change persistence tests and packaged offline verification.
-- Latest Planner branch commit: [7d40b42](https://github.com/conz20/Brightdesk-Planner/commit/7d40b4250588fc8f97dd50fe4d4553235c27b022).
-- Latest-head app-quality, installer and README checks were queued/in progress at the last check; they are not yet recorded as passing.
+- Upstream: \`frappe-gantt@1.2.2\`, source commit \`5c83708d300a99d9142edea0d4d52f421e3a2e68\`.
+- The original 9 JavaScript/CSS source file blobs and the MIT licence blob were checked against \`UPSTREAM.json\`; all **10 of 10** hashes match.
+- Added [the local integration plan](https://github.com/conz20/Brightdesk-Planner/blob/vendor/frappe-gantt-1.2.2/docs/FRAPPE_GANTT_LOCAL_INTEGRATION_PLAN.md) and linked it from the vendor README.
+- The Planner service supports optional, validated \`startDate\` and \`endDate\` pairs and a copy-safe \`toGanttTasks\` adapter. Legacy tasks remain unscheduled; no date is inferred from creation time or \`dueDate\`.
+- The Planner task form has optional start/end date inputs. Existing task cards have a keyboard-operable native schedule-edit dialog and distinguish scheduled from unscheduled tasks.
+- Focused local service tests previously passed: **10 passed, 0 failed**, covering legacy records, valid/invalid date pairs, date order, progress mapping and copy isolation. The UI regression tests have been added; full-suite CI remains required.
+- Important renderer constraint: Planner uses Electron \`BrowserWindow.loadFile()\`, \`sandbox: true\`, \`nodeIntegration: false\` and a restrictive Content Security Policy. Direct ESM imports from the local \`file://\` renderer are not assumed safe and are not used. The Gantt chart is **not loaded** by the app.
+- The next chart-integration step is to obtain and verify the exact 1.2.2 UMD browser distribution and CSS, bundle both locally, then test the packaged app offline without weakening Electron security. No CDN, remote runtime or new runtime dependency is introduced.
+- Latest source/provenance restoration commit: [ef3e616](https://github.com/conz20/Brightdesk-Planner/commit/ef3e616767322b3d6cdadc3f5d6087e8cb5869af). A README update followed at [5eeb311](https://github.com/conz20/Brightdesk-Planner/commit/5eeb31188c19ac36d942ba7e0803374a6d8f98c6).
+- For the prior checked commit, README freshness passed while app quality and installer checks were still running. A final result for the latest README-updated commit has not yet been recorded here.
 
 ## Current status and boundaries
 
-| Work item | Source preserved | Data/service groundwork | Runtime UI connected | Latest verification |
+| Work item | Source preserved | Brightdesk data/UI groundwork | Third-party runtime connected | Verification |
 | --- | --- | --- | --- | --- |
-| Microsoft Fluent UI in To Do | Yes, in open PR #47 | Not changed | No | Quality, installer and README checks passed |
-| Frappe Gantt in Planner | Yes, in open PR #54 | Optional dates and tested adapter added | No | Focused 10-test local suite passed; CI queued/in progress |
+| Microsoft Fluent UI in To Do | Yes, open PR #47 | Existing task service kept separate | No | Quality, installer and README checks passed on documented commit |
+| Frappe Gantt in Planner | Yes, open PR #54; 10/10 upstream hashes match | Schedule fields, adapter and date editor added | No | Focused 10-test service run passed locally; latest CI not yet confirmed |
 
-Neither PR has been merged. No customer-facing timeline or Fluent UI feature is marked complete. The next implementation work is to bundle the complete Fluent UI dependencies locally and connect the selected controls; for Planner, it is to add date-entry and timeline UI using the tested adapter.
+Neither PR has been merged. No customer-facing Fluent UI or Gantt timeline feature is marked complete. Continue with verified local bundles and product-level tests before marking either source integration complete.
 
-The Brightdesk brand remains original. Upstream MIT notices must be retained. No Microsoft-hosted runtime, account, Graph API, cloud service or CDN is permitted by the offline product boundary.
+Brightdesk retains its own branding, colours, icons and fonts. Preserve upstream MIT notices. No Microsoft-hosted runtime, account, Graph API, cloud service or CDN is permitted by the offline product boundary.
 
-The existing 29-repository portfolio tracker remains the source of truth for the full repository inventory and the rest of the source-copy programme. The Workspace repository remains outside this source-copy work; no Workspace/Gemini files are included, read or changed by this update.
+The 29-repository tracker remains the portfolio scope register. Brightdesk Workspace remains deliberately outside this source-copy work; no Workspace or Google Gemini files were opened, used, or changed.
