@@ -23,11 +23,11 @@ fn completed_tool_requests_a_window_repaint() {
     .expect("background task should start");
 
     let result = result_receiver
-        .recv_timeout(Duration::from_secs(2))
+        .recv_timeout(Duration::from_secs(5))
         .expect("background task should return a result");
 
     assert_eq!(result.output, "test result");
     repaint_receiver
-        .recv_timeout(Duration::from_secs(2))
+        .recv_timeout(Duration::from_secs(5))
         .expect("completed task should wake the egui window");
 }

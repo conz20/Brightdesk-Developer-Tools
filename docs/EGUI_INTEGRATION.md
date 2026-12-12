@@ -16,7 +16,7 @@ The CLI launches Cargo with the repository's pinned Rust toolchain and the exper
 
 Each GUI panel calls the same Node.js CLI command that already powers the terminal interface. The Rust bridge starts the fixed Node executable and entry point directly with static arguments; it does not invoke a shell, construct commands from user-entered text, implement a second GitHub client or store credentials.
 
-The UI runs commands on background threads so a slow repository check does not freeze the window. When a command completes, its worker calls egui's thread-safe repaint request so the selected panel updates without requiring another click or window event. Results are bounded before display to keep large portfolio responses manageable.
+The UI runs commands on background threads so a slow repository check does not freeze the window. When a command completes, its worker calls egui's thread-safe repaint request so the selected panel updates without requiring another click or window event. Returned output is truncated to 512 KiB before it is shown in the result panel.
 
 ## Available panels
 
