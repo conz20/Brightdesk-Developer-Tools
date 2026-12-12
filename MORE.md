@@ -6,7 +6,7 @@ This page is the central index for supporting documentation and repository resou
 
 ## Accessibility
 
-- [Accessibility overview](docs/accessibility/ACCESSIBILITY.md) — short introduction and links to the detailed policy.
+- [Accessibility statement](ACCESSIBILITY.md) — the GitHub-recognised repository accessibility page, including scope, current implementation, known limitations and how to report a barrier.
 - [Accessibility policy and verification status](docs/policies/ACCESSIBILITY.md) — expectations, current evidence, known limitations and manual testing still required.
 - [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated tests and screen-reader acceptance.
 - [Native egui integration guide](docs/EGUI_INTEGRATION.md) — how the desktop window invokes the existing Developer Tools CLI and displays results.

@@ -578,7 +578,7 @@ The project remains an internal engineering tool. It is not a customer product, 
 The Cargo lockfile is committed and is checked in locked CI mode. Manual desktop launch and assistive-technology checks remain outstanding; automated AccessKit tests do not replace those checks. No WCAG conformance or full platform-accessibility claim is made.
 ## Accessibility statement
 
-The accessibility overview is available from the [More documentation index](MORE.md#accessibility), alongside the detailed [Accessibility policy](docs/policies/ACCESSIBILITY.md). These documents record the accessibility expectations for this engineering toolkit, the evidence in the egui experiment, and the manual screen-reader checks that remain outstanding. They do not claim WCAG conformance or certify the customer products.
+The repository's GitHub-recognised [Accessibility statement](ACCESSIBILITY.md) introduces the scope and current limitations. The [More documentation index](MORE.md#accessibility) and detailed [Accessibility policy](docs/policies/ACCESSIBILITY.md) provide the supporting guides and verification record. Manual screen-reader checks remain outstanding; no WCAG conformance or customer-product certification is claimed.
 
 ## Policies and project boundaries
 
