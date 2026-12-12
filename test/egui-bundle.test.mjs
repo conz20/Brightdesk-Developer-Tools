@@ -118,7 +118,7 @@ test('macOS bundle is a Finder app with the runtime and CLI in Contents/Resource
   const resources = path.join(contents, 'Resources');
   assert.equal(
     await readFile(path.join(contents, 'MacOS', 'BrightdeskDeveloperTools'), 'utf8'),
-    'native app fixture\\n'
+    'native app fixture\n'
   );
   assert.equal(
     await readFile(path.join(resources, 'runtime', 'node')).then(bytes => bytes.length),
