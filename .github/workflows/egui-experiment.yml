@@ -23,9 +23,16 @@ on:
     paths:
       - "experiments/egui/**"
       - "src/egui-launch.mjs"
-      - "bin/brightdesk-dev.mjs"
+      - "src/egui-bundle.mjs"
+      - "scripts/build-egui-bundle.mjs"
+      - "test/egui-bundle.test.mjs"
       - "test/egui-launch.test.mjs"
       - "test/egui-cli.test.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "config/**"
+      - "src/**"
+      - "bin/**"
       - ".github/workflows/egui-experiment.yml"
   workflow_dispatch:
 
@@ -79,7 +86,7 @@ jobs:
       - name: Compile the native desktop prototype
         run: cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
 
-      - name: Build the distributable native executable
+      - name: Build the release-mode native executable
         run: cargo +1.100.1 build --release --manifest-path experiments/egui/Cargo.toml --locked
 
       - name: Verify the native executable exists
