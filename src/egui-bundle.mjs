@@ -239,7 +239,7 @@ export async function verifyEguiBundle(outputDir, { platform = process.platform 
   for (const file of [nodePath, appPath, cliPath, launcherPath]) {
     const metadata = await stat(file);
     if (!metadata.isFile()) throw new Error('Bundle file is missing: ' + file);
-    if (platform !== 'win32' && (metadata.mode & 0o111) === 0 && (file === nodePath || file === appPath || file === launcherPath)) {
+    if (process.platform !== 'win32' && platform !== 'win32' && (metadata.mode & 0o111) === 0 && (file === nodePath || file === appPath || file === launcherPath)) {
       throw new Error('Bundle executable does not have execute permission: ' + file);
     }
   }
