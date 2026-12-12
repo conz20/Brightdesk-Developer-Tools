@@ -147,7 +147,6 @@ fn truncate_output(output: &mut String) {
     output.push_str("\n\n[Output shortened to keep the application responsive.]");
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::CliBridge;
@@ -192,7 +191,11 @@ mod tests {
         let tool = find_tool("doctor").expect("project doctor should be registered");
         let result = bridge.run(tool);
 
-        assert!(result.success, "Node CLI should complete: {}", result.output);
+        assert!(
+            result.success,
+            "Node CLI should complete: {}",
+            result.output
+        );
         assert!(result.output.contains("doctor|--json"));
         assert!(
             result.output.contains(&root.to_string_lossy().to_string()),
