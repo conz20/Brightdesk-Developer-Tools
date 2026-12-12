@@ -241,8 +241,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn child_path_includes_existing_homebrew_directories() {
-        let child_entries =
-            std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
+        let child_entries = std::env::split_paths(&super::child_process_path()).collect::<Vec<_>>();
 
         for candidate in ["/opt/homebrew/bin", "/usr/local/bin"] {
             let path = PathBuf::from(candidate);
