@@ -47,8 +47,8 @@ test('loads the checked-in 29-repository Brightdesk portfolio allowlist', () => 
   const inventory = loadBrightdeskRepositoryAllowlist();
   assert.equal(inventory.owner, 'conz20');
   assert.equal(inventory.repositories.length, 29);
-  assert.equal(inventory.repositories.filter(item => item.visibility === 'public').length, 13);
-  assert.equal(inventory.repositories.filter(item => item.visibility === 'private').length, 16);
+  assert.equal(inventory.repositories.filter(item => item.visibility === 'public').length, 14);
+  assert.equal(inventory.repositories.filter(item => item.visibility === 'private').length, 15);
   assert.equal(inventory.repositories.some(item => item.fullName === 'conz20/Brightdesk-Developer-Tools'), true);
   assert.equal(inventory.repositories.filter(item => item.role === 'application').length, 10);
 });
