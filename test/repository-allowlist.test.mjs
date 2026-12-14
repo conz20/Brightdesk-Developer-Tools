@@ -17,8 +17,8 @@ const currentInventory = parseRepositoryAllowlist(rawInventory);
 test('records all 29 owner-approved Brightdesk repositories without making 29 a code limit', () => {
   assert.equal(currentInventory.repositories.length, 29);
   assert.equal(getAllowedRepositoryNames(currentInventory).length, 29);
-  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'public').length, 13);
-  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'private').length, 16);
+  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'public').length, 14);
+  assert.equal(currentInventory.repositories.filter(item => item.visibility === 'private').length, 15);
 });
 
 test('keeps exactly the ten approved customer products separate from engineering repositories', () => {
