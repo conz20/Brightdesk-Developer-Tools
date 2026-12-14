@@ -111,6 +111,8 @@ The repository's community and legal documents remain in their own files at the 
 | --- | --- |
 | [Documentation home](docs/README.md) | Guide index and source map. |
 | [Command reference](docs/COMMAND_REFERENCE.md) | Setup, commands, options and examples. |
+| [Frequently asked questions](docs/FAQ.md) | Plain-language answers about what the toolkit does and how it works. |
+| [Troubleshooting](docs/TROUBLESHOOTING.md) | Practical fixes for common setup, authentication and command problems. |
 | [Package audit](docs/PACKAGE_AUDIT.md) | Dependency manifests, lockfiles, scope and interpretation limits. |
 | [Toolchain audit](docs/TOOLCHAIN_AUDIT.md) | Approved toolchain checks, result meanings and known limits. |
 | [Issue triage](docs/ISSUE_TRIAGE.md) | Read-only issue listing, prioritisation and duplicate suggestions. |

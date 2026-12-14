@@ -7,21 +7,26 @@ implementation area you need.
 
 | Area | Open |
 | --- | --- |
-| Main document navigation and overview | [Repository README](../README.md) |
+| Main repository overview and getting started | [Repository README](../README.md) |
 | Additional documents and project resources | [More](../MORE.md) |
+| Common questions | [Frequently asked questions](FAQ.md) |
+| Fixing common problems | [Troubleshooting guide](TROUBLESHOOTING.md) |
+| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
+| Support and non-sensitive problem reports | [Support guide](../SUPPORT.md) |
 | Collaboration expectations | [Code of Conduct](../CODE_OF_CONDUCT.md) |
 | Contribution workflow | [Contributing guide](../CONTRIBUTING.md) |
-| MIT licence terms | [MIT License](../LICENSE) |
+| Complete MIT licence terms | [MIT License](../LICENSE) |
 | Licensing approach and third-party notices | [Licensing guide](../LICENSING.md) |
 | Accessibility statement | [Accessibility](../ACCESSIBILITY.md) |
 | Security reporting and safe handling | [Security policy](../SECURITY.md) |
-| Installation, checks and CLI usage | [Command reference](COMMAND_REFERENCE.md) |
-| Support and common questions | [Support guide](../SUPPORT.md) |
 
-## Developer tools
+## Developer tools and technical guides
 
 | Guide | What it covers |
 | --- | --- |
+| [Frequently asked questions](FAQ.md) | Plain-language answers about purpose, setup, access, safety and limitations. |
+| [Troubleshooting](TROUBLESHOOTING.md) | Steps to resolve common setup and command problems. |
+| [Command reference](COMMAND_REFERENCE.md) | CLI installation, commands, options and examples. |
 | [Portfolio package audit](PACKAGE_AUDIT.md) | Dependency manifests, lockfiles, package inventory and audit limits. |
 | [Live toolchain audit](TOOLCHAIN_AUDIT.md) | Approved toolchain standards, read-only checks and result meanings. |
 | [Issue triage](ISSUE_TRIAGE.md) | Read-only issue listing, ranking and duplicate suggestions. |
