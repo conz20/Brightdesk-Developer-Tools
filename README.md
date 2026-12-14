@@ -601,3 +601,9 @@ The accessibility overview is available from the [More documentation index](MORE
 - Keep all reference links within this repository or to official upstream project documentation. Avoid adding unrelated services or new runtime dependencies just to expand the README.
 
 **Last reviewed:** 12 December 2026 · **Repository:** `conz20/Brightdesk-Developer-Tools` · **Default branch:** `main` · **Licence:** MIT (Copyright © 2026 Brightdesk).
+
+## Project #4 activity notifications
+
+This repository's GitHub Actions workflow sends minimal activity notifications to the Brightdesk Project #4 monitor in `Brightdesk-Assets`. It covers approved repository events, including issues, pull requests, reviews, checks, releases and completed workflows. The sender runs on GitHub-hosted runners with read-only `GITHUB_TOKEN` permissions and uses the separate `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` secret only to notify `Brightdesk-Assets`. Payloads contain the approved repository name and activity category, not issue or pull-request text, commit messages, file paths, check output, artifacts or customer content.
+
+This is maintainer-only automation, not a customer-facing feature or runtime dependency. Delivery remains inactive until the owner configures the dispatch secret and verifies an end-to-end event.
