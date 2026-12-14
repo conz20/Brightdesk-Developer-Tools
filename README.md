@@ -283,3 +283,9 @@ The two subsequent PR #19 documentation commits are recorded on its current head
 ## Latest synced PR #19 audit and validation — 8 December 2026
 
 The latest PR #19 documentation and audit commit is `9d9591772cde8e6dfd5a020ade650c53676deb16`. Its current audit record confirms 29/29 repositories read, 25 with mismatches, 170 checks passed, 216 mismatched, 3 unknown and 0 incomplete evidence (1 repository has no applicable checks). This audit reads `main`; it does not declare the portfolio clean or mark candidate PR findings as fixed.
+
+## Project #4 activity notifications
+
+This repository's GitHub Actions workflow can send a minimal activity notification to the Brightdesk Project #4 monitor in `Brightdesk-Assets`. It covers approved repository activity events, including issues, pull requests, reviews, checks, releases and completed workflows. The sender runs on GitHub-hosted runners with read-only `GITHUB_TOKEN` permissions and uses the separate `BRIGHTDESK_PROJECT4_DISPATCH_TOKEN` secret only to notify `Brightdesk-Assets`. Payloads contain the approved repository name and activity category, not issue or pull-request text, commit messages, file paths, check output, artifacts or customer content.
+
+This is maintainer-only automation, not a customer-facing feature or runtime dependency. Delivery remains inactive until the owner configures the dispatch secret and verifies an end-to-end event.
