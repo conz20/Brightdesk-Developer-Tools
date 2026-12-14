@@ -1,4 +1,7 @@
-use brightdesk_egui_experiment::{AccessibilityDemoState, show_accessibility_controls};
+use brightdesk_egui_experiment::{
+    AccessibilityDemoState, SAMPLE_REPOSITORIES, filter_sample_repositories,
+    show_accessibility_controls,
+};
 use eframe::egui::Role;
 use egui_kittest::{Harness, kittest::Queryable};
 
@@ -61,6 +64,30 @@ fn reset_button_is_exposed_with_its_accessible_name() {
     );
 
     let _reset = harness.get_by_role_and_label(Role::Button, "Reset demonstration controls");
+}
+
+#[test]
+fn sample_repository_filter_matches_names_and_descriptions_case_insensitively() {
+    let by_name = filter_sample_repositories(&SAMPLE_REPOSITORIES, " FONTS ");
+    assert_eq!(by_name.len(), 1);
+    assert_eq!(by_name[0].name, "Brightdesk-Fonts");
+
+    let by_description = filter_sample_repositories(&SAMPLE_REPOSITORIES, "SPELLING SUPPORT");
+    assert_eq!(by_description.len(), 1);
+    assert_eq!(by_description[0].name, "Brightdesk-Engine");
+
+    let no_matches = filter_sample_repositories(&SAMPLE_REPOSITORIES, "not-a-repository");
+    assert!(no_matches.is_empty());
+}
+
+#[test]
+fn accessibility_preview_displays_matching_sample_repository_rows() {
+    let mut initial = AccessibilityDemoState::default();
+    initial.filter = "fonts".to_owned();
+
+    let harness = Harness::new_ui_state(show_accessibility_controls, initial);
+
+    let _matching_repository = harness.get_by_role_and_label(Role::Label, "Brightdesk-Fonts");
 }
 
 #[test]

@@ -19,7 +19,6 @@ eframe = { version = "=0.38.0", default-features = false, features = [
     "links",
     "wayland",
     "wgpu",
-    "winit/default",
     "x11",
 ] }
 ```
@@ -68,6 +67,7 @@ The tests in `experiments/egui/tests/accessibility.rs` use the same `show_access
 
 - the harness can build the component panel with its accessibility checks enabled;
 - the linked filter label exposes the text editor under its accessible name;
+- the filter updates visible sample rows using case-insensitive matches against repository names and descriptions, and shows a no-match message when there are no results;
 - the checkbox, slider, progress indicator and reset button can be found by their names;
 - the checkbox can be operated through the test harness and updates state;
 - the reset button restores the sample controls to their documented defaults.
@@ -82,7 +82,7 @@ cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
 
 ## Manual platform acceptance still required
 
-Automated widget-tree tests are not a replacement for testing with real assistive technologies. Before claiming the prototype is accessible on a platform, carry out and record a manual check on that platform.
+Automated widget-tree tests are not a replacement for testing with real assistive technologies. Before claiming the prototype is accessible on a platform, carry out and record a manual check on that platform. Use the [Brightdesk screen-reader acceptance record](../testing/EGUI_SCREEN_READER_ACCEPTANCE.md) so Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca are recorded separately.
 
 | Platform | Suggested screen reader | Important checks |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ The post-merge egui workflow [run 48901731895](https://github.com/conz20/Brightd
 
 These runs did not reach the Rust formatting, compilation or test commands. They therefore do not establish whether the source passes or fails. The available run metadata is insufficient to identify the underlying GitHub Actions runner/account cause, so no billing, permission or source-code cause is assumed here.
 
-**Current verification status:** implementation and test files are present on `main`; automated Rust checks are unverified; a reviewed committed `Cargo.lock` is outstanding; and manual NVDA/Narrator, VoiceOver and Orca acceptance remains outstanding.
+**Historical status at the initial PR #26 merge:** the EGUI implementation was present, but the later native integration and committed lockfile had not yet been completed. The current PR #32 verification is recorded in the latest section at the end of this document.
 
 
 ## Exact-head cross-platform verification — 12 December 2026
@@ -137,7 +137,7 @@ The UI tests now query the accessible role and name separately for the text inpu
 
 The validation used standard GitHub-hosted public runners with a short-lived GitHub App token restricted to Contents: Read on Brightdesk-Developer-Tools. Private source stayed in temporary runner workspaces; no private code or build artifacts were copied into the public validation repository. The one-off workflow and its branch-only trigger were removed after the successful run. No billing or budget settings were changed.
 
-**Still outstanding:** the generated Cargo.lock existed only in the temporary runner and has not yet been committed and reviewed in this repository. Manual NVDA/Narrator, VoiceOver and Orca testing has not been performed. Automated AccessKit tests do not prove the real platform/screen-reader experience, and no WCAG conformance claim is made.
+**Historical status note:** at the time of this earlier checkpoint, the Cargo lockfile was only generated temporarily. The later committed-lock verification section below supersedes that status. Manual NVDA/Narrator, VoiceOver and Orca testing had not been performed, and no WCAG conformance claim was made.
 
 
 ## Draft native GUI integration verification — 12 December 2026
@@ -166,4 +166,57 @@ After that successful run, PR #32 advanced to merge commit `b79e8b3d88435bf83b56
 
 The private source was accessed with a short-lived GitHub App token restricted to Contents: Read and stayed in temporary runner workspaces. The one-off public validation workflow was not merged into Brightdesk-Assets; temporary PR #79 was closed without merging, and the workflow was removed from the Assets default branch. No private source or build artifacts were published, and no billing or budget settings were changed.
 
-**Still outstanding:** PR #32 remains open, draft and unmerged. The generated Cargo.lock was used only temporarily during validation and still needs to be generated, committed and reviewed in Developer Tools for reproducible builds. Manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
+**Historical status note:** this paragraph describes the position before the Cargo lockfile was committed. The later committed-lock verification below supersedes the lockfile statement. PR #32 remains open, draft and unmerged. Manual NVDA/Narrator, VoiceOver and Orca acceptance has not been performed. The prototype does not claim WCAG conformance and has not been added to any of the ten customer products.
+
+
+## Latest PR #32 exact-head verification — 12 December 2026
+
+The current native EGUI integration source commit `124b5a700b0be70a37a396672897c78d90e1e5cc` passed its exact-source GitHub-hosted validation on Ubuntu, macOS and Windows in [run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131).
+
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Private source checkout with Contents: Read token | PASS | PASS | PASS |
+| Node.js checks and regression tests | PASS | PASS | PASS |
+| Temporary Cargo.lock generation | PASS | PASS | PASS |
+| Rust formatting | PASS | PASS | PASS |
+| Complete Rust and AccessKit tests | PASS | PASS | PASS |
+| Background repaint regression | PASS | PASS | PASS |
+| Native eframe compilation | PASS | PASS | PASS |
+
+The repaint regression test verifies that a background command completion invokes egui's repaint callback. It does not replace manual screen-reader checks.
+
+**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction testing and the dependency/font licence review also remain outstanding. The successful build and automated tests do not establish WCAG conformance or certify the platform screen-reader experience.
+
+
+## Committed-lock cross-platform verification — 12 December 2026
+
+The PR #32 native application source and committed `experiments/egui/Cargo.lock` passed exact-head validation on GitHub-hosted Ubuntu, Windows and macOS in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708). The tested private source commit was `063c32b9ea69cebf7da0a63524b0322b1c44dc33`.
+
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Exact private read-only checkout | PASS | PASS | PASS |
+| Committed Cargo.lock and `cargo metadata --locked` | PASS | PASS | PASS |
+| Node.js 26.14.0 checks and regression tests | PASS | PASS | PASS |
+| Rust 1.100.1 formatting | PASS | PASS | PASS |
+| Complete Rust and AccessKit test suite with `--locked` | PASS | PASS | PASS |
+| Background repaint regression test | PASS | PASS | PASS |
+| Native eframe compilation with `--locked` | PASS | PASS | PASS |
+
+The same committed dependency lock was used for tests and native compilation on all three operating systems. The normal private EGUI workflow now verifies the committed lock with `cargo metadata --locked` and no longer generates a new lockfile during ordinary CI.
+
+The validation used short-lived private repository Contents: Read access. Private source, raw logs, Cargo.lock and build outputs were not uploaded to the public validation repository. The temporary validation PR was closed without merging and its one-off workflow file was removed.
+
+**Still NOT RUN:** Windows NVDA, Windows Narrator, macOS VoiceOver and Linux Orca. Actual desktop launch/interaction checks and the transitive dependency, bundled-font and third-party-notice licence review also remain outstanding. Automated AccessKit tests and successful native builds do not establish WCAG conformance or certify the real platform screen-reader experience.
+
+
+## Current PR #32 exact-head verification — 12 December 2026
+
+The current PR #32 head `abd2f1f4ec892a898775b60b8163b6e0bf1451d4` passed the native egui workflow on GitHub-hosted Ubuntu, Windows and macOS in [run 48954335752](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335752). All three jobs passed Node.js 26.14.0 setup, the approved Rust toolchain setup, committed Cargo.lock verification, Rust formatting, the full Rust/AccessKit suite and native eframe compilation.
+
+The Developer Tools quality workflow [run 48954335786](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/48954335786) also passed on Windows, macOS and Ubuntu. The Python portfolio inventory and audit regression job passed as well.
+
+The tested Rust suite includes the local sample filter, fixture-based CLI bridge argument and working-directory checks, the real local `brightdesk-dev doctor --json` command through the Rust bridge, and the background repaint regression.
+
+**Local launch limitation:** the current `brightdesk-dev gui` command builds the native application with Cargo on the computer that opens it. It requires Rustup/Cargo with Rust 1.100.1, Node.js 26.14.0 and platform-native build prerequisites. GitHub Actions validates the code but does not publish a prebuilt desktop application. A computer without Cargo cannot launch the GUI yet. Prebuilt binary distribution remains gated on the third-party notice bundle and legal review.
+
+**Still NOT RUN:** actual desktop launch and interaction on Windows, macOS and Linux; Windows NVDA and Narrator; macOS VoiceOver; Linux Orca. The third-party dependency/font notice bundle and legal review remain incomplete. Automated tests and successful compilation do not establish WCAG conformance or customer-distribution approval.
