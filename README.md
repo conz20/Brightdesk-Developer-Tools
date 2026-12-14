@@ -1,5 +1,8 @@
 # Brightdesk Developer Tools
 
+> **Portfolio contract:** This repository follows the [Brightdesk Portfolio Charter](https://github.com/conz20/Brightdesk-suite/blob/main/docs/architecture/BRIGHTDESK_PORTFOLIO_CHARTER.md) alongside its repository-specific requirements.
+
+
 Cross-repository developer diagnostics, pull-request review and portfolio audit tools for Brightdesk.
 
 ## Repository documents
