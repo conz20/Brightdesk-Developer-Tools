@@ -115,19 +115,24 @@ The audit scans only local checkouts matching the checked-in repository
 allowlist. It does not contact GitHub, install dependencies or execute
 project code.
 
-## egui experiment
+## Native egui interface
 
-From the repository root:
+Launch the native Developer Tools window from the repository root:
 
-```sh
-cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml
-cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
-```
+    node bin/brightdesk-dev.mjs gui
+    node bin/brightdesk-dev.mjs gui --release
+    cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml
 
-The egui application is an isolated local proof of concept using sample data.
-It is not part of a customer product or approved for customer distribution.
-Build and accessibility verification remain subject to the
-[experiment guide](../experiments/egui/README.md) and
+The native egui interface calls the existing read-only CLI commands through a
+local Node.js process bridge. It reuses the existing repository allowlist and
+GitHub read-only transport rather than maintaining a second GitHub client.
+The tool catalogue is designed so another existing read-only CLI command can
+be added by registering one entry and its catalogue regression test.
+
+This remains internal engineering tooling. It does not become a customer
+product or alter the Brightdesk Suite. See the
+[native egui integration guide](EGUI_INTEGRATION.md),
+[application guide](../experiments/egui/README.md) and
 [accessibility guide](research/EGUI_ACCESSIBILITY.md).
 
 ## Important interpretation limits

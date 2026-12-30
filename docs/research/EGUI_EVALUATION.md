@@ -13,7 +13,7 @@ Brightdesk should **not** replace Electron, the existing HTML/CSS product interf
 
 The best existing home for any future prototype is **this repository, Brightdesk-Developer-Tools**, because it contains internal operator-facing engineering tools and is not a customer product. If a prototype is approved later, keep it isolated in this repository (for example, under `experiments/egui/`). Do not create a new repository for it.
 
-This evaluation records the research and the boundaries for a small internal experiment. A separate prototype now exists under `experiments/egui/` in this repository; it adds no dependency or UI migration to the Suite or customer products, and it is not approved for customer distribution.
+This evaluation records research and a possible next step. It does **not** add an egui dependency, copy upstream source, create a runnable prototype, change a product runtime, or approve customer distribution.
 
 ## What egui is
 
@@ -134,7 +134,7 @@ This evaluation does not grant approval to bundle the library, any transitive de
 
 ## Recommended next step if an experiment is approved
 
-The existing proof of concept is a **self-contained experiment in this repository** at:
+If Brightdesk later decides that a small local developer utility would benefit from egui, create a **self-contained experiment in this existing repository**, for example:
 
 ```text
 experiments/
@@ -163,7 +163,7 @@ If these checks show no clear advantage over the existing local HTML interface, 
 
 | Repository | Decision |
 | --- | --- |
-| Brightdesk-Developer-Tools | Owns this evaluation and the existing isolated internal egui prototype. |
+| Brightdesk-Developer-Tools | Owns this evaluation and is the only proposed home for a future internal egui prototype. |
 | Brightdesk-Engine | No change. Keep the Rust engine focused on shared low-level and language capabilities. |
 | Brightdesk-Design-System | No change. It remains the visual authority for the ten customer products. |
 | Brightdesk-suite and the ten product repositories | No egui dependency or UI migration. Preserve the existing Electron and HTML/CSS architecture. |
@@ -183,35 +183,64 @@ This keeps the work entirely within Brightdesk, creates no new repository, and d
 - [eframe documentation](https://docs.rs/eframe)
 
 
-## Prototype implementation update — 12 December 2026
+## Current implementation and verification update — 12 December 2026
 
-The recommended small experiment has now been started in this existing repository at `experiments/egui/`. It is a separate native eframe application, not a customer product and not an Electron integration.
+The internal native EGUI interface is now connected to the existing Brightdesk Developer Tools CLI in this repository. It remains an internal engineering capability, not a customer product or an Electron integration.
 
-The prototype currently includes:
+### Architecture and scope
 
-- A standalone eframe desktop window using egui 0.38.0.
-- A small Brightdesk-coloured dark theme.
-- Overview, Repositories and Components views.
-- Six fixed illustrative repository records and case-insensitive local filtering.
-- Interactive navigation, a sample refresh button, a checkbox, slider and progress indicator.
-- Pure unit tests for empty, case-insensitive, description, whitespace and no-match filtering.
-- A focused GitHub Actions workflow intended to run formatting, unit tests and native compilation on GitHub-hosted Ubuntu, Windows and macOS runners with Rust 1.100.1.
+- Native Rust/eframe window using upstream egui 0.38.0.
+- Launch through `node bin/brightdesk-dev.mjs gui` (or add `--release` for an optimised build).
+- The native UI uses a fixed catalogue of 12 existing CLI operations.
+- Commands run only after an operator selects **Run this tool**. The Rust bridge starts the existing Node.js CLI directly with static arguments and does not invoke a shell.
+- GitHub-backed panels reuse the existing 29-repository Brightdesk allowlist and GET-only CLI transport. No second GitHub client, credential store or write-capable GitHub action was added.
+- Local diagnostics stay local; the offline pull-request queue reads the local cache.
+- No customer files or documents are read. No telemetry, advertising, analytics, crash reporting, remote AI, customer uploads, cloud sync or collaboration was introduced.
+- No egui dependency was added to the Suite or any of the ten customer products.
 
-The prototype does not make GitHub API calls, read customer files, access repository checkouts, call Brightdesk-AI, use remote services or collect telemetry. Visible counts and sample rows are demonstration content, not live portfolio evidence.
+### Available operator panels
 
-**Verification still outstanding:** this environment does not have a Rust compiler, and the earlier Developer Tools Actions run failed before any job steps were recorded. No successful Rust formatting, test, compile, launch, keyboard or screen-reader run has yet been observed. The workflow currently generates a temporary Cargo lock during the run; a generated and reviewed `Cargo.lock` still needs to be committed before relying on reproducible builds. The prototype is not ready for customer installers or a production runtime.
+1. Project doctor
+2. Open pull requests
+3. Pull-request priorities
+4. Saved pull-request history
+5. Offline cached pull-request queue
+6. Open issues
+7. Issue priorities
+8. Similar-issue suggestions
+9. Dependency inventory
+10. Toolchain inventory
+11. GitHub access check
+12. Portfolio integrity
 
-The implementation is intentionally narrow. Do not expand it into the ten customer applications or replace their Electron/HTML/CSS architecture unless a separate, evidence-backed architecture decision is made.
+The background task runner requests an egui repaint when a command completes, so the result appears without requiring another click or window event. A dedicated regression test covers this behavior.
 
+### Exact-head verification
 
-## Accessibility implementation update — 12 December 2026
+The current PR #32 source commit is `124b5a700b0be70a37a396672897c78d90e1e5cc`. It passed all checks on standard GitHub-hosted Ubuntu, macOS and Windows runners in [Brightdesk-Assets run 48919196131](https://github.com/conz20/Brightdesk-Assets/actions/runs/48919196131):
 
-The prototype now enables eframe's native AccessKit support and uses the shared `show_accessibility_controls` panel in both the native app and automated tests.
+| Check | Ubuntu | macOS | Windows |
+| --- | --- | --- | --- |
+| Short-lived read-only private checkout | PASS | PASS | PASS |
+| Node.js 26.14.0 version, syntax and regression checks | PASS | PASS | PASS |
+| Temporary Cargo.lock generation | PASS | PASS | PASS |
+| Rust 1.100.1 formatting | PASS | PASS | PASS |
+| Full Rust and AccessKit test suite | PASS | PASS | PASS |
+| Background repaint regression test | PASS | PASS | PASS |
+| Native eframe compilation | PASS | PASS | PASS |
 
-- The sample filter text editor is explicitly associated with its visible label using `Response::labelled_by`.
-- The checkbox, slider, progress indicator and reset button provide descriptive visible text for their AccessKit names.
-- `egui_kittest = 0.38.0` is included as a development-only dependency.
-- AccessKit-backed UI tests verify that the controls can be found by name, the checkbox can be toggled, and the reset button restores the expected state.
-- Detailed design and manual test requirements are in [EGUI_ACCESSIBILITY.md](EGUI_ACCESSIBILITY.md).
+The hosted validation checked the exact private commit. The private source, raw logs, temporary Cargo.lock and build outputs were kept in temporary runner workspaces; only success/failure summaries were emitted to the public validation log. The temporary validation PRs in Brightdesk-Assets were closed without merging, and their one-off workflow files were removed from their branches.
 
-The native feature is configured; this does not prove real screen-reader acceptance. NVDA/Narrator on Windows, VoiceOver on macOS and Orca on Linux have not yet been tested. No WCAG conformance claim is made. The experiment remains internal-only and must not be added to the ten customer products.
+### Cargo.lock status
+
+A genuine Cargo-generated `experiments/egui/Cargo.lock` was generated from the exact PR #32 manifest with Rust 1.100.1 and validated with `cargo metadata --locked`. It resolves 412 packages. The encrypted export was downloaded, and both its HMAC and plaintext SHA-256 were verified. The plaintext lockfile SHA-256 is `ddd7d50abea68935485d43bd4409bd7c8f8bf9bcfdeeeb106d705304e9589dfd`.
+
+The exact generated lockfile is committed at `experiments/egui/Cargo.lock` in PR #32. Its Git blob SHA is `e0ae9faf13c314c93a855eddcbac63f922c2f096`; it resolves 412 packages. Locked validation passed with `cargo metadata --locked`, `cargo test --locked` and `cargo check --locked` on GitHub-hosted Ubuntu, Windows and macOS in [run 48920469708](https://github.com/conz20/Brightdesk-Assets/actions/runs/48920469708).
+
+### Remaining acceptance gates
+
+- Record actual desktop launch and basic interaction checks on Windows, macOS and Linux.
+- Complete manual Windows NVDA and Narrator, macOS VoiceOver and Linux Orca testing using the screen-reader acceptance record.
+- Complete the package-by-package notice and legal review before any binary distribution. The technical metadata and font inventory is recorded in [EGUI dependency and font licence review](EGUI_LICENSE_REVIEW.md); it is not legal sign-off or distribution approval.
+
+Automated AccessKit tests and successful compilation do not replace manual assistive-technology acceptance. No WCAG conformance claim is made. Keep PR #32 open and draft until the remaining gates are complete.

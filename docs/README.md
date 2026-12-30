@@ -27,8 +27,12 @@ implementation area you need.
 | [Issue triage](ISSUE_TRIAGE.md) | Read-only issue listing, ranking and duplicate suggestions. |
 | [Language strategy](language-strategy.md) | Language inventory and portfolio guidance. |
 | [egui evaluation](research/EGUI_EVALUATION.md) | Suitability, architecture, compatibility, licensing and placement decision. |
+| [Native egui integration](EGUI_INTEGRATION.md) | How the native GUI calls the existing CLI, tool catalogue and safe extension points. |
+| [egui application](../experiments/egui/README.md) | Native Developer Tools interface, connected CLI panels and data boundaries. |
 | [egui accessibility](research/EGUI_ACCESSIBILITY.md) | AccessKit, accessible names, automated checks and manual screen-reader gates. |
-| [egui experiment](../experiments/egui/README.md) | Local-only prototype, build instructions and data boundaries. |
+| [egui licence review](research/EGUI_LICENSE_REVIEW.md) | Locked dependency metadata, bundled font inputs and distribution notice gates. |
+| [egui desktop acceptance](testing/EGUI_DESKTOP_ACCEPTANCE.md) | Manual Windows, macOS and Linux launch/interaction record. |
+| [egui screen-reader acceptance](testing/EGUI_SCREEN_READER_ACCEPTANCE.md) | Manual Windows NVDA/Narrator, macOS VoiceOver and Linux Orca record. |
 
 ## Source map
 
@@ -41,7 +45,8 @@ implementation area you need.
 | Audit and inventory tools | [tools/](../tools/) |
 | GitHub Actions workflows | [Workflows](../.github/workflows/) |
 | Research notes | [Research](research/) |
-| Native UI experiment | [egui experiment](../experiments/egui/) |
+| Native UI launcher | [src/egui-launch.mjs](../src/egui-launch.mjs) |
+| Native UI bridge and application | [egui experiment](../experiments/egui/) |
 
 ## Repository navigation
 

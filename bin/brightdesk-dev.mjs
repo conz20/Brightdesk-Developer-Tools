@@ -18,6 +18,7 @@ import { renderPullRequestDashboard } from '../src/pull-request-dashboard.mjs';
 import { rankGitHubIssues, findPotentialDuplicateIssues } from '../src/issue-triage.mjs';
 import { formatGitHubIssueQueue, formatGitHubIssuePriorityReport, formatPotentialDuplicateIssues } from '../src/issue-queue-view.mjs';
 import { checkBrightdeskPortfolio } from '../src/portfolio-integrity.mjs';
+import { launchEguiDeveloperTools } from '../src/egui-launch.mjs';
 
 function usage() {
   return [
@@ -25,6 +26,7 @@ function usage() {
     '',
     'Usage:',
     '  brightdesk-dev doctor [--root PATH] [--json]',
+    '  brightdesk-dev gui [--release]',
     '  brightdesk-dev prs [--json] [--cache]',
     '  brightdesk-dev prs [--json] --cached',
     '  brightdesk-dev prs [--json] --clear-cache',
@@ -39,6 +41,8 @@ function usage() {
     '  brightdesk-dev --help',
     '',
     'The doctor command is read-only and inspects local metadata only.',
+    'The gui command launches the native egui interface and connects its panels to existing CLI commands.',
+    'Use --release with gui to build an optimised native application.',
     'The packages command reads dependency manifests and lockfiles on main for the approved Brightdesk repositories. It uses GitHub API GET requests only.',
     'The toolchains command checks stable runtime and compiler pins on main across the approved repository allowlist. It uses GitHub API GET requests only and never runs repository code.',
     'The prs and issues commands require the GitHub CLI to be installed and authenticated.',
@@ -90,6 +94,30 @@ function renderText(report) {
 const args = process.argv.slice(2);
 if (args.length === 0 || args[0] === '--help' || args[0] === '-h') {
   console.log(usage());
+} else if (args[0] === 'gui') {
+  const options = args.slice(1);
+  const valid = options.every(option => option === '--release' || option === '--help')
+    && new Set(options).size === options.length
+    && !(options.includes('--release') && options.includes('--help'));
+  if (!valid) {
+    console.error('Use gui with only the optional --release flag.');
+    console.error(usage());
+    process.exitCode = 2;
+  } else if (options.includes('--help')) {
+    console.log('Usage: brightdesk-dev gui [--release]');
+    console.log('Launch the native egui interface connected to the existing Brightdesk Developer Tools CLI.');
+  } else {
+    try {
+      const exitCode = await launchEguiDeveloperTools({
+        release: options.includes('--release')
+      });
+      if (exitCode !== 0) process.exitCode = exitCode;
+    } catch (error) {
+      console.error('Could not launch the native Developer Tools window. Check that Rust 1.100.1 and Cargo are installed.');
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+  }
 } else if (args[0] === 'packages') {
   const options = args.slice(1);
   const allowed = new Set(['--json', '--markdown']);

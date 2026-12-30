@@ -6,10 +6,13 @@ This page is the central index for supporting documentation and repository resou
 
 ## Accessibility
 
-- [Accessibility statement](ACCESSIBILITY.md) — the repository's GitHub-recognised accessibility page, including scope, current implementation, known limitations and how to report a barrier.
+- [Accessibility statement](ACCESSIBILITY.md) — the GitHub-recognised repository accessibility page, including scope, current implementation, known limitations and how to report a barrier.
 - [Accessibility policy and verification status](docs/policies/ACCESSIBILITY.md) — expectations, current evidence, known limitations and manual testing still required.
 - [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) — AccessKit, accessible names, automated tests and screen-reader acceptance.
-- [egui experiment](experiments/egui/README.md) — current local-only prototype scope and limitations.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md) — how the desktop window invokes the existing Developer Tools CLI and displays results.
+- [Native egui application guide](experiments/egui/README.md) — launch instructions, the 12 connected read-only panels and data boundaries.
+- [egui desktop acceptance record](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) — manual launch and interaction checks for Windows, macOS and Linux.
+- [egui screen-reader acceptance record](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) — manual NVDA/Narrator, VoiceOver and Orca checks.
 
 Automated accessibility tests do not replace manual checks with real assistive technologies. The policy records what has and has not been verified.
 
@@ -34,7 +37,7 @@ Automated accessibility tests do not replace manual checks with real assistive t
 
 ## Licensing, dependencies and third-party materials
 
-The main documentation links keep the legal documents separate:
+The main navigation keeps the legal documents separate:
 
 - [MIT License](LICENSE) contains the complete MIT licence text for original repository materials.
 - [Licensing guide](LICENSING.md) explains the repository's licensing approach and the treatment of separately licensed third-party materials.
@@ -50,9 +53,13 @@ Third-party software, fonts, images, icons and other materials must keep their o
 
 - [egui evaluation](docs/research/EGUI_EVALUATION.md) — research, suitability, compatibility, placement and licensing considerations.
 - [egui accessibility research](docs/research/EGUI_ACCESSIBILITY.md) — implementation details and platform acceptance requirements.
-- [egui experiment README](experiments/egui/README.md) — how to run the isolated native prototype and its current limitations.
+- [Native egui integration guide](docs/EGUI_INTEGRATION.md) — the GUI-to-CLI bridge and reusable tool catalogue.
+- [egui dependency and font licence review](docs/research/EGUI_LICENSE_REVIEW.md) — exact locked dependency expressions, bundled font inputs and distribution notice requirements.
+- [egui desktop acceptance](docs/testing/EGUI_DESKTOP_ACCEPTANCE.md) — native desktop launch/interaction record.
+- [egui screen-reader acceptance](docs/testing/EGUI_SCREEN_READER_ACCEPTANCE.md) — manual platform acceptance record.
+- [egui experiment README](experiments/egui/README.md) — how to run the native CLI-connected window and its current limitations.
 
-The egui work is an internal experiment in this repository. It is not a customer product, is not part of the Brightdesk Suite and is not approved for customer distribution.
+The egui work is an internal engineering interface in this repository. It is not a customer product, is not part of the Brightdesk Suite and is not approved for customer distribution.
 
 ## Suggestions, problem reports and contributions
 
