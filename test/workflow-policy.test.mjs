@@ -13,8 +13,8 @@ test('quality workflow checks the CLI on GitHub-hosted Windows macOS and Linux r
 });
 
 test('quality workflow pins the approved Brightdesk Node.js runtime', () => {
-  assert.match(workflow, /name: Set up Node\.js 26\.14\.0/);
-  assert.match(workflow, /node-version:\s*26\.14\.0/);
+  assert.match(workflow, /name: Set up Node\.js 26\.15\.1/);
+  assert.match(workflow, /node-version:\s*26\.15\.1/);
 });
 test('quality workflow pins current verified GitHub Actions releases', () => {
   assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
@@ -43,7 +43,7 @@ test('the canonical toolchain standards record current stable releases and their
   const standards = JSON.parse(fs.readFileSync(new URL('../config/toolchain-standards.json', import.meta.url), 'utf8'));
   assert.equal(standards.policy, 'latest-official-stable-non-prerelease');
   const expected = {
-    node: '26.14.0',
+    node: '26.15.1',
     rust: '1.100.1',
     electron: '45.6.1',
     electronBuilder: '26.18.1',
@@ -65,10 +65,10 @@ test('the canonical toolchain standards record current stable releases and their
 test('repository runtime files and lock metadata match the approved Node.js pin', () => {
   const manifest = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
-  assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(lock.packages[''].engines.node, '26.14.0');
-  assert.equal(fs.readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '26.14.0');
-  assert.equal(fs.readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '26.14.0');
+  assert.equal(manifest.engines.node, '26.15.1');
+  assert.equal(lock.packages[''].engines.node, '26.15.1');
+  assert.equal(fs.readFileSync(new URL('../.nvmrc', import.meta.url), 'utf8').trim(), '26.15.1');
+  assert.equal(fs.readFileSync(new URL('../.node-version', import.meta.url), 'utf8').trim(), '26.15.1');
   assert.equal(fs.readFileSync(new URL('../.npmrc', import.meta.url), 'utf8').trim(), 'engine-strict=true');
 });
 
@@ -81,12 +81,12 @@ test('the remote dependency audit reads Node.js from the canonical toolchain sta
   const packageAudit = fs.readFileSync(new URL('../src/github-package-audit.mjs', import.meta.url), 'utf8');
   assert.match(packageAudit, /config\/toolchain-standards\.json/);
   assert.match(packageAudit, /EXPECTED_NODE_VERSION = TOOLCHAIN_STANDARDS\.toolchains\.node\.version/);
-  assert.doesNotMatch(packageAudit, /EXPECTED_NODE_VERSION = ['"]26\.14\.0['"]/);
+  assert.doesNotMatch(packageAudit, /EXPECTED_NODE_VERSION = ['"]26\.15\.1['"]/);
 });
 
 test('contributor guidance records the latest stable Brightdesk toolchain baselines', () => {
   const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
-  for (const baseline of ['Node.js 26.14.0 LTS', 'Rust 1.100.1', 'Electron 45.6.1', 'electron-builder 26.18.1', 'PowerShell 7.7.0 (stable)']) {
+  for (const baseline of ['Node.js 26.15.1 LTS', 'Rust 1.100.1', 'Electron 45.6.1', 'electron-builder 26.18.1', 'PowerShell 7.7.0 (stable)']) {
     assert.ok(agents.includes(baseline), baseline);
   }
   assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));

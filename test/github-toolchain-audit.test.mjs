@@ -83,7 +83,7 @@ function standardProject() {
   return fixture({
     'package.json': JSON.stringify({
       name: 'brightdesk-project-fixture',
-      engines: { node: '26.14.0' },
+      engines: { node: '26.15.1' },
       devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
     }),
     'package-lock.json': JSON.stringify({
@@ -95,8 +95,8 @@ function standardProject() {
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
-    '.node-version': '26.14.0\n',
-    '.nvmrc': 'v26.14.0\n',
+    '.node-version': '26.15.1\n',
+    '.nvmrc': 'v26.15.1\n',
     '.python-version': '3.15.2\n',
     '.ruby-version': '4.0.10\n',
     '.swift-version': '6.4.3\n',
@@ -201,14 +201,14 @@ test('requires a Rust toolchain pin when Rust source exists without a Cargo mani
 test('does not borrow a root lockfile for a nested independent Electron app', async () => {
   const repository = 'conz20/Brightdesk-Suite';
   const data = fixture({
-    'package.json': JSON.stringify({ name: 'suite', engines: { node: '26.14.0' } }),
+    'package.json': JSON.stringify({ name: 'suite', engines: { node: '26.15.1' } }),
     'package-lock.json': JSON.stringify({
       packages: { 'node_modules/electron': { version: '45.6.1' } }
     }),
-    '.node-version': '26.14.0\n',
+    '.node-version': '26.15.1\n',
     'apps/pages/package.json': JSON.stringify({
       name: 'pages',
-      engines: { node: '26.14.0' },
+      engines: { node: '26.15.1' },
       devDependencies: { electron: '45.6.1' }
     })
   });
@@ -338,7 +338,7 @@ test('rejects prerelease toolchain versions even when incorrectly labelled stabl
       ...standards.toolchains,
       node: {
         ...standards.toolchains.node,
-        version: '26.14.0-rc.1'
+        version: '26.15.1-rc.1'
       }
     }
   };
@@ -358,19 +358,19 @@ test('inherits the root Node.js baseline and lockfile for npm workspace packages
   const data = fixture({
     'package.json': JSON.stringify({
       name: 'suite',
-      engines: { node: '26.14.0' },
+      engines: { node: '26.15.1' },
       workspaces: ['apps/*', 'packages/*']
     }),
     'package-lock.json': JSON.stringify({
       name: 'suite',
       lockfileVersion: 3,
       packages: {
-        '': { engines: { node: '26.14.0' } },
+        '': { engines: { node: '26.15.1' } },
         'node_modules/electron': { version: '45.6.1' },
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
-    '.node-version': '26.14.0',
+    '.node-version': '26.15.1',
     'apps/pages/package.json': JSON.stringify({
       name: '@brightdesk/pages',
       devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
@@ -405,12 +405,12 @@ test('recognizes recursive workspace patterns and respects workspace exclusions'
   const data = fixture({
     'package.json': JSON.stringify({
       name: 'suite',
-      engines: { node: '26.14.0' },
+      engines: { node: '26.15.1' },
       workspaces: {
         packages: ['apps/*', 'packages/*', 'shared/**', '!shared/private/*']
       }
     }),
-    '.node-version': '26.14.0\n',
+    '.node-version': '26.15.1\n',
     'shared/tools/compiler/package.json': JSON.stringify({ name: '@brightdesk/compiler' }),
     'shared/private/internal/package.json': JSON.stringify({ name: '@brightdesk/private-internal' })
   });
@@ -437,10 +437,10 @@ test('does not require a Node.js engine for a browser-only module-type marker', 
   const data = fixture({
     'package.json': JSON.stringify({
       name: 'brightdesk-common-libs',
-      engines: { node: '26.14.0' }
+      engines: { node: '26.15.1' }
     }),
-    '.node-version': '26.14.0\n',
-    '.nvmrc': '26.14.0\n',
+    '.node-version': '26.15.1\n',
+    '.nvmrc': '26.15.1\n',
     'src/browser/package.json': JSON.stringify({ type: 'commonjs' })
   }, ['src/index.mjs', 'src/browser/language-switcher.js']);
   const { run } = createRunner({ [repository]: data });

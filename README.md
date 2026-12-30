@@ -71,7 +71,7 @@ Use this page as the starting point. The README explains what the tools do, how 
 
 You need:
 
-- **Node.js 26.14.0 LTS** for the JavaScript CLI and regression tests. The repository pins this exact version.
+- **Node.js 26.15.1 LTS** for the JavaScript CLI and regression tests. The repository pins this exact version.
 - **Python 3.15.2** for the Python inventory and portfolio-audit tools.
 - **GitHub CLI (`gh`)**, signed in to the appropriate `conz20` account, only for commands that read live GitHub data or explicitly refresh saved history.
 - **Rust 1.100.1** only if you intend to build or test the optional egui experiment.
@@ -136,7 +136,7 @@ Develop changes on a feature branch and review them through a pull request. Keep
 
 > **Status:** The read-only project doctor, deterministic PR status evaluator, allowlist-backed PR queue, GraphQL review-thread reader, fixed-endpoint PR evidence REST client, current-head evidence normalizer, GitHub-backed history read/write store, safe history viewer, sequential refresh coordinator, rate-limit circuit breaker, disposable local queue cache and `brightdesk-dev prs --history` / `--refresh-history` commands are implemented. Earlier historical quality run [43543190985](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543190985) passed **186 tests, 0 failures, 0 skips** on Node.js 24.22.2. It is retained as historical evidence only and does not verify the current toolchain. The owner-only GitHub CLI access smoke [43543191000](https://github.com/conz20/Brightdesk-Developer-Tools/actions/runs/43543191000) verified the real `conz20` CLI identity and read access to all 27 approved repositories at the time of that historical run. This smoke is separate from the Brightdesk-AI Actions audit credential.
 
-The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.14.0 LTS runtime, read-only repository permissions and a 15-minute job limit.
+The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Windows, macOS and Ubuntu runners, and runs the Python portfolio-audit suite in a separate GitHub-hosted Ubuntu job. It does not depend on the owner's Mac or laptop being online. The Node.js checks use the current 26.15.1 LTS runtime, read-only repository permissions and a 15-minute job limit.
 
 <a id="toolchain-alignment"></a>
 
@@ -159,7 +159,7 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 - `brightdesk-dev packages` reads dependency manifests and committed lockfiles from the approved 29-repository Brightdesk inventory through GitHub API GET requests. It separates direct declarations from resolved package versions, reports unsupported lock formats and incomplete evidence, and never clones repositories, installs packages, executes project scripts or modifies repositories.
 - `python3 tools/language_inventory.py` scans local Brightdesk checkouts using the same checked-in allowlist. It reports real source-file language coverage and missing local checkouts separately, excludes generated/dependency folders and does not contact GitHub or execute project code. Use `--json` for machine-readable output and `--strict` to fail when any approved checkout is missing.
 - The language inventory tests run in the GitHub-hosted quality workflow alongside the Node.js regression suite.
-- The package audit compares declared Node.js engine pins against the current exact toolchain target, Node.js 26.14.0. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
+- The package audit compares declared Node.js engine pins against the current exact toolchain target, Node.js 26.15.1. It is an inventory and review aid, not a dependency updater or vulnerability scanner.
 
 - `python3 tools/portfolio_audit.py --root /path/to/brightdesk-checkouts` runs the local read-only security, licence, asset/font, API-contract and release-evidence audit across every checkout in the approved allowlist. Use `--json` for structured output and `--strict` to fail on missing local repositories, high-confidence secret-pattern hits, missing licence/provenance evidence, toolchain pin mismatches or unknown native toolchain evidence.
 - Secret findings report only the repository path, line and finding type; secret values are never printed. The scanner uses high-confidence patterns and is not a complete full-history secret scanner.
