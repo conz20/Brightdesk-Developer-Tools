@@ -22,9 +22,7 @@ Use the latest official stable, non-prerelease release for each supported toolch
 - CMake 4.5.1
 - C/C++/Objective-C compilers: use and record the actual compiler supplied by the relevant native OS runner; do not force one cross-platform compiler pin.
 
-Alpha, Beta, Release Candidate, Nightly and other prerelease builds are not stable production targets. Before each toolchain update, verify the latest official stable release for that tool and refresh every aligned manifest, lockfile, runtime selector, script, test, audit target, workflow and document together. Do not retain an older pin merely because it was approved in an earlier update. Keep the exact versions aligned across all affected files. Use `config/toolchain-standards.json` as the canonical version/source record and update tests, scripts, audit rules and CI from that record. Electron 45.6.1 embeds Node.js 24.23.0; that bundled runtime is distinct from the Node.js 26.14.0 development runtime. Require Python, Ruby, Swift and PowerShell version selectors only in repositories that actually contain the corresponding source or manifests. Require Electron and electron-builder only in projects that use them, Rust pins in Cargo projects or source-only Rust components, and CMake/compiler evidence only where native source requires it.
-
-Do not downgrade, use older versions as workarounds, or change the current stable pins without owner approval. Check the latest accepted repository state and its documentation before changing code. Do not copy older code or API guidance into the current implementation without checking compatibility.
+Alpha, Beta, Release Candidate, Nightly and other prerelease builds are not stable production targets. Before each toolchain update, verify the latest official stable release for that tool and refresh every aligned manifest, lockfile, runtime selector, script, test, audit target, workflow and document together. Do not retain an older pin merely because it was approved in an earlier update. Check the latest accepted repository state and its documentation before changing code. Do not copy older code or API guidance into the current implementation without checking compatibility.
 
 ## Product, privacy and service boundaries
 
@@ -36,7 +34,9 @@ Customer-product internet access remains restricted to official Brightdesk updat
 
 ## Brand, fonts and third-party assets
 
-Brightdesk names, code, interfaces, logos, icons, fonts and artwork must be original or properly licensed for the intended use. Microsoft is a product/workflow reference only; do not copy its branding, code or assets. Adobe may be used as a capability reference only; never install, bundle, depend on, integrate with or require an Adobe application or service.
+Brightdesk names, code, interfaces, logos, icons, fonts and artwork must be original or properly licensed for the intended use. Microsoft may be used as a product/workflow reference, and public Microsoft source code may be copied or adapted only when the exact code is explicitly covered by a licence that permits the intended reuse and redistribution. Do not copy private, unpublished, proprietary or unlicensed Microsoft code. A public Microsoft GitHub repository is not proof that every file, asset or dependency in it is reusable.
+
+For every third-party source, inspect the exact source licence, NOTICE, ATTRIBUTION and per-file asset rules. Retain all required notices. Do not copy Microsoft, Adobe, ArtCraft or other third-party brand marks, logos, product icons, screenshots, fonts, templates or artwork unless their own terms explicitly permit the exact intended redistribution. A code licence does not automatically license related assets or trademarks. Record the upstream repository, pinned commit, copied paths, SPDX licence, notices, excluded files and modifications.
 
 Never assume that a font or image is redistributable because it is free to download. Record the original source, SPDX licence, SHA-256 and explicit redistribution/embedding permissions. Respect reserved font names and upstream notices. Do not overwrite distinct typefaces or styles with near-duplicates.
 
