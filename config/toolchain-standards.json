@@ -4,9 +4,9 @@
   "policy": "latest-official-stable-non-prerelease",
   "toolchains": {
     "node": {
-      "version": "26.14.0",
+      "version": "26.15.1",
       "channel": "LTS",
-      "sourceUrl": "https://nodejs.org/en/blog/release/v26.14.0"
+      "sourceUrl": "https://nodejs.org/en/blog/release/v26.15.1"
     },
     "rust": {
       "version": "1.100.1",

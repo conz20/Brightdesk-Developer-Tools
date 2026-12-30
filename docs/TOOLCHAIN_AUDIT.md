@@ -119,7 +119,7 @@ The audit continues to treat these as unknown rather than passing. The public va
 
 The six mismatches reported for `conz20/Brightdesk-Developer-Tools` on `main` correspond to the checked-in baseline at the time of the audit: the `package.json` Node.js engine pin, the `.node-version` and `.nvmrc` selectors, the missing `.python-version` selector despite Python source being present, and the old Node.js pins in the quality and manual GitHub CLI auth-smoke workflows.
 
-The current PR #19 candidate branch addresses those findings: it aligns the package manifest and lockfile to Node.js 26.14.0; aligns both Node selectors to 26.14.0; adds the Python 3.15.2 selector and uses it in the Python audit job; updates the quality workflow to Node.js 26.14.0; and removes the obsolete manual auth-smoke workflow that depended on an owner-managed self-hosted macOS runner and the old Node.js pin.
+The current PR #19 candidate branch addresses those findings: it aligns the package manifest and lockfile to Node.js 26.15.1; aligns both Node selectors to 26.15.1; adds the Python 3.15.2 selector and uses it in the Python audit job; updates the quality workflow to Node.js 26.15.1; and removes the obsolete manual auth-smoke workflow that depended on an owner-managed self-hosted macOS runner and the old Node.js pin.
 
 This reconciliation is based on direct inspection of the audited `main` files, the audit's check rules, and the exact PR #19 candidate files. **The live portfolio audit itself reads `main`, not pull-request heads**, so the six candidate corrections are not represented as a fresh live audit of PR #19. The PR's cross-platform source-validation stages passed on the three GitHub-hosted operating systems in run 47999604261.
 
