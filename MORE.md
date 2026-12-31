@@ -17,6 +17,8 @@ Automated accessibility tests do not replace manual checks with real assistive t
 
 - [Documentation home](docs/README.md) — index of the technical guides and source areas.
 - [Command reference](docs/COMMAND_REFERENCE.md) — CLI installation, commands, options and examples.
+- [Frequently asked questions](docs/FAQ.md) — plain-language answers about purpose, setup, access, safety, audits and saved history.
+- [Troubleshooting guide](docs/TROUBLESHOOTING.md) — practical steps for common setup, authentication, CI, cache, audit and accessibility problems.
 - [Support and help](SUPPORT.md) — finding help and reporting non-sensitive problems.
 - [Issue triage guide](docs/ISSUE_TRIAGE.md) — read-only issue listing, prioritisation and duplicate suggestions.
 - [Repository instructions](AGENTS.md) — engineering rules, approved scope, safety boundaries and completion requirements.
