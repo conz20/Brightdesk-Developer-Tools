@@ -51,7 +51,7 @@ test('the canonical toolchain standards record current stable releases and their
     ruby: '4.1.0',
     swift: '6.4.4',
     powershell: '7.7.1',
-    cmake: '4.5.1'
+    cmake: '4.5.2'
   };
   for (const [name, version] of Object.entries(expected)) {
     assert.equal(standards.toolchains[name].version, version, name);
