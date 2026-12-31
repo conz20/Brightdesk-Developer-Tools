@@ -84,24 +84,24 @@ function standardProject() {
     'package.json': JSON.stringify({
       name: 'brightdesk-project-fixture',
       engines: { node: '26.15.1' },
-      devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
+      devDependencies: { electron: '45.8.3', 'electron-builder': '26.18.1' }
     }),
     'package-lock.json': JSON.stringify({
       name: 'brightdesk-project-fixture',
       lockfileVersion: 3,
       packages: {
         '': {},
-        'node_modules/electron': { version: '45.6.1' },
+        'node_modules/electron': { version: '45.8.3' },
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
     '.node-version': '26.15.1\n',
     '.nvmrc': 'v26.15.1\n',
-    '.python-version': '3.15.2\n',
-    '.ruby-version': '4.0.10\n',
-    '.swift-version': '6.4.3\n',
-    '.powershell-version': '7.7.0\n',
-    'rust-toolchain.toml': '[toolchain]\nchannel = "1.100.1"\n',
+    '.python-version': '3.15.3\n',
+    '.ruby-version': '4.1.0\n',
+    '.swift-version': '6.4.4\n',
+    '.powershell-version': '7.7.1\n',
+    'rust-toolchain.toml': '[toolchain]\nchannel = "1.101.0"\n',
     'Cargo.toml': '[package]\nname = "fixture"\nversion = "0.1.0"\n',
     'CMakeLists.txt': 'cmake_minimum_required(VERSION 4.0)\n',
     '.github/workflows/quality.yml': [
@@ -203,13 +203,13 @@ test('does not borrow a root lockfile for a nested independent Electron app', as
   const data = fixture({
     'package.json': JSON.stringify({ name: 'suite', engines: { node: '26.15.1' } }),
     'package-lock.json': JSON.stringify({
-      packages: { 'node_modules/electron': { version: '45.6.1' } }
+      packages: { 'node_modules/electron': { version: '45.8.3' } }
     }),
     '.node-version': '26.15.1\n',
     'apps/pages/package.json': JSON.stringify({
       name: 'pages',
       engines: { node: '26.15.1' },
-      devDependencies: { electron: '45.6.1' }
+      devDependencies: { electron: '45.8.3' }
     })
   });
   const { run } = createRunner({ [repository]: data });
@@ -258,7 +258,7 @@ test('fails closed when the Git tree is truncated', async () => {
 test('rejects unsafe toolchain file symlinks and malformed blob identifiers', async () => {
   const repository = 'conz20/Brightdesk-Engine';
   const linked = fixture({
-    'rust-toolchain.toml': '[toolchain]\nchannel = "1.100.1"\n',
+    'rust-toolchain.toml': '[toolchain]\nchannel = "1.101.0"\n',
     'Cargo.toml': '[package]\nname="fixture"\n'
   });
   linked.tree.find(item => item.path === 'rust-toolchain.toml').mode = '120000';
@@ -270,7 +270,7 @@ test('rejects unsafe toolchain file symlinks and malformed blob identifiers', as
   }).auditPortfolio();
   assert.deepEqual(firstReport.repositories[0].warnings, ['toolchain-file-symlink']);
 
-  const malformed = fixture({ '.python-version': '3.15.2\n' }, ['tool.py']);
+  const malformed = fixture({ '.python-version': '3.15.3\n' }, ['tool.py']);
   malformed.tree.find(item => item.path === '.python-version').sha = 'not-a-sha';
   const second = createRunner({ [repository]: malformed });
   const secondReport = await createGitHubToolchainAuditClient({
@@ -283,7 +283,7 @@ test('rejects unsafe toolchain file symlinks and malformed blob identifiers', as
 
 test('rejects a Git blob whose returned size differs from the tree entry', async () => {
   const repository = 'conz20/Brightdesk-Assets';
-  const data = fixture({ '.python-version': '3.15.2\\n' }, ['tools/audit.py']);
+  const data = fixture({ '.python-version': '3.15.3\\n' }, ['tools/audit.py']);
   const original = data.blobPayload;
   data.blobPayload = sha => ({ ...original(sha), size: 0 });
   const { run } = createRunner({ [repository]: data });
@@ -366,14 +366,14 @@ test('inherits the root Node.js baseline and lockfile for npm workspace packages
       lockfileVersion: 3,
       packages: {
         '': { engines: { node: '26.15.1' } },
-        'node_modules/electron': { version: '45.6.1' },
+        'node_modules/electron': { version: '45.8.3' },
         'node_modules/electron-builder': { version: '26.18.1' }
       }
     }),
     '.node-version': '26.15.1',
     'apps/pages/package.json': JSON.stringify({
       name: '@brightdesk/pages',
-      devDependencies: { electron: '45.6.1', 'electron-builder': '26.18.1' }
+      devDependencies: { electron: '45.8.3', 'electron-builder': '26.18.1' }
     })
   }, ['apps/pages/src/index.js']);
   const { run } = createRunner({ [repository]: data });
