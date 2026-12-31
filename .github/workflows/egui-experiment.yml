@@ -40,16 +40,16 @@ jobs:
             libxcb-xinerama0-dev libxcb-cursor-dev libvulkan1 mesa-vulkan-drivers
 
       - name: Install the approved Rust toolchain
-        run: rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt
+        run: rustup toolchain install 1.101.0 --profile minimal --component clippy --component rustfmt
 
       - name: Generate a temporary dependency lock for this verification run
-        run: cargo +1.100.1 generate-lockfile --manifest-path experiments/egui/Cargo.toml
+        run: cargo +1.101.0 generate-lockfile --manifest-path experiments/egui/Cargo.toml
 
       - name: Check Rust formatting
-        run: cargo +1.100.1 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
+        run: cargo +1.101.0 fmt --manifest-path experiments/egui/Cargo.toml --all -- --check
 
       - name: Run prototype unit tests
-        run: cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml --locked
+        run: cargo +1.101.0 test --manifest-path experiments/egui/Cargo.toml --locked
 
       - name: Compile the native desktop prototype
-        run: cargo +1.100.1 check --manifest-path experiments/egui/Cargo.toml --locked
+        run: cargo +1.101.0 check --manifest-path experiments/egui/Cargo.toml --locked
