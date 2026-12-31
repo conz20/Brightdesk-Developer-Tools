@@ -260,18 +260,18 @@ class PortfolioAuditTests(unittest.TestCase):
         package = pages / "package.json"
         package.write_text(json.dumps({
             "engines": {"node": "26.15.1"},
-            "devDependencies": {"electron": "45.6.1", "electron-builder": "26.18.1"},
+            "devDependencies": {"electron": "45.8.3", "electron-builder": "26.18.1"},
         }), encoding="utf-8")
         (pages / ".node-version").write_text("26.15.1\n", encoding="utf-8")
         (pages / ".nvmrc").write_text("v26.15.1\n", encoding="utf-8")
         (pages / "package-lock.json").write_text(json.dumps({
             "packages": {
-                "node_modules/electron": {"version": "45.6.1"},
+                "node_modules/electron": {"version": "45.8.3"},
                 "node_modules/electron-builder": {"version": "26.18.1"},
             }
         }), encoding="utf-8")
         (pages / "Cargo.toml").write_text("[package]\nname='native'\n", encoding="utf-8")
-        (pages / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.100.1"\n', encoding="utf-8")
+        (pages / "rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.101.0"\n', encoding="utf-8")
         workflows = pages / ".github" / "workflows"
         workflows.mkdir(parents=True)
         (workflows / "quality.yml").write_text(
@@ -335,23 +335,23 @@ class PortfolioAuditTests(unittest.TestCase):
         (pages / "Sources" ).mkdir()
         (pages / "Sources" / "main.swift").write_text("print(1)\\n", encoding="utf-8")
         (pages / "tools" / "release.ps1").write_text("Write-Output ready\\n", encoding="utf-8")
-        (pages / ".python-version").write_text("3.15.2\n", encoding="utf-8")
-        (pages / ".ruby-version").write_text("4.0.10\n", encoding="utf-8")
-        (pages / ".swift-version").write_text("6.4.3\n", encoding="utf-8")
-        (pages / ".powershell-version").write_text("7.7.0\n", encoding="utf-8")
+        (pages / ".python-version").write_text("3.15.3\n", encoding="utf-8")
+        (pages / ".ruby-version").write_text("4.1.0\n", encoding="utf-8")
+        (pages / ".swift-version").write_text("6.4.4\n", encoding="utf-8")
+        (pages / ".powershell-version").write_text("7.7.1\n", encoding="utf-8")
 
         files = [path for path in pages.rglob("*") if path.is_file()]
         result = toolchain_evidence(pages, files)
         checks = {item["id"]: item for item in result["checks"]}
 
         self.assertEqual(checks["python-version"]["status"], "pass")
-        self.assertEqual(checks["python-version"]["expected"], "3.15.2")
+        self.assertEqual(checks["python-version"]["expected"], "3.15.3")
         self.assertEqual(checks["ruby-version"]["status"], "pass")
-        self.assertEqual(checks["ruby-version"]["expected"], "4.0.10")
+        self.assertEqual(checks["ruby-version"]["expected"], "4.1.0")
         self.assertEqual(checks["swift-version"]["status"], "pass")
-        self.assertEqual(checks["swift-version"]["expected"], "6.4.3")
+        self.assertEqual(checks["swift-version"]["expected"], "6.4.4")
         self.assertEqual(checks["powershell-version"]["status"], "pass")
-        self.assertEqual(checks["powershell-version"]["expected"], "7.7.0")
+        self.assertEqual(checks["powershell-version"]["expected"], "7.7.1")
 
     def test_language_toolchain_audit_flags_missing_and_outdated_pins(self) -> None:
         pages = self.repo("Brightdesk-Pages")
