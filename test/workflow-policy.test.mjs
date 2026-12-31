@@ -36,7 +36,7 @@ test('the Python audit regression suite is run on a GitHub-hosted Linux worker',
 test('the Python audit suite uses the pinned stable Python runtime and action', () => {
   assert.match(workflow, /actions\/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/);
   assert.match(workflow, /python-version-file:\s*\.python-version/);
-  assert.equal(fs.readFileSync(new URL('../.python-version', import.meta.url), 'utf8').trim(), '3.15.2');
+  assert.equal(fs.readFileSync(new URL('../.python-version', import.meta.url), 'utf8').trim(), '3.15.3');
 });
 
 test('the canonical toolchain standards record current stable releases and their sources', () => {
@@ -44,13 +44,13 @@ test('the canonical toolchain standards record current stable releases and their
   assert.equal(standards.policy, 'latest-official-stable-non-prerelease');
   const expected = {
     node: '26.15.1',
-    rust: '1.100.1',
-    electron: '45.6.1',
+    rust: '1.101.0',
+    electron: '45.8.3',
     electronBuilder: '26.18.1',
-    python: '3.15.2',
-    ruby: '4.0.10',
-    swift: '6.4.3',
-    powershell: '7.7.0',
+    python: '3.15.3',
+    ruby: '4.1.0',
+    swift: '6.4.4',
+    powershell: '7.7.1',
     cmake: '4.5.1'
   };
   for (const [name, version] of Object.entries(expected)) {
@@ -58,7 +58,7 @@ test('the canonical toolchain standards record current stable releases and their
     assert.ok(standards.toolchains[name].sourceUrl.startsWith('https://'), name + ' source URL');
     assert.ok(['LTS', 'stable'].includes(standards.toolchains[name].channel), name + ' stable channel');
   }
-  assert.equal(standards.toolchains.electron.bundledNodeVersion, '24.23.0');
+  assert.equal(standards.toolchains.electron.bundledNodeVersion, '24.24.0');
   assert.equal(standards.toolchains.cCpp.versionPolicy, 'runner-managed');
 });
 
@@ -86,7 +86,7 @@ test('the remote dependency audit reads Node.js from the canonical toolchain sta
 
 test('contributor guidance records the latest stable Brightdesk toolchain baselines', () => {
   const agents = fs.readFileSync(new URL('../AGENTS.md', import.meta.url), 'utf8');
-  for (const baseline of ['Node.js 26.15.1 LTS', 'Rust 1.100.1', 'Electron 45.6.1', 'electron-builder 26.18.1', 'PowerShell 7.7.0 (stable)']) {
+  for (const baseline of ['Node.js 26.15.1 LTS', 'Rust 1.101.0', 'Electron 45.8.3', 'electron-builder 26.18.1', 'PowerShell 7.7.1 (stable)']) {
     assert.ok(agents.includes(baseline), baseline);
   }
   assert.ok(agents.includes('Alpha, Beta, Release Candidate, Nightly'));
