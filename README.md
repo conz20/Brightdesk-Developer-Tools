@@ -156,7 +156,7 @@ The canonical audit standard follows the latest official stable, non-prerelease 
 | Ruby | 4.1.0 |
 | Swift | 6.4.4 |
 | PowerShell | 7.7.1 |
-| CMake | 4.5.1 |
+| CMake | 4.5.2 |
 
 Electron-builder 27 remains a prerelease, so the stable 26.18.1 line is retained. Node.js 26.15.1 includes the upstream critical JSON.parse security fix; Node.js 26.14.0 and earlier 26.x releases must not be used as the baseline. The canonical source URLs and verification date are kept in `config/toolchain-standards.json`.
 
@@ -164,7 +164,7 @@ This change refreshes the Developer Tools audit baseline and the toolchains used
 
 ## Historical toolchain alignment — 7 December 2026
 
-- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
+- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.2**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
 
 - The latest live read-only audit on 7 December 2026 completed in Brightdesk-Assets validation run [47779034383](https://github.com/conz20/Brightdesk-Assets/actions/runs/47779034383): all 29 repositories were readable; 27 reported mismatches (236 checks), 3 checks remain unknown, and 1 repository has no applicable toolchain checks. The mismatches include direct Node/runtime/workflow pins, Electron and electron-builder package declarations/resolutions, PowerShell, Rust, Python, Ruby and native compiler/runtime evidence. This is an inventory, not an acceptance pass; the outstanding repository changes remain tracked in their existing PRs.
 - `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, both GitHub Actions workflows, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to Node.js 26.14.0.
