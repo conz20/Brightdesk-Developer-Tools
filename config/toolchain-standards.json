@@ -40,9 +40,9 @@
       "sourceUrl": "https://forums.swift.org/t/announcing-swift-6-4-4/91745"
     },
     "cmake": {
-      "version": "4.5.1",
+      "version": "4.5.2",
       "channel": "stable",
-      "sourceUrl": "https://github.com/Kitware/CMake/releases/tag/v4.5.1"
+      "sourceUrl": "https://github.com/Kitware/CMake/releases/tag/v4.5.2"
     },
     "cCpp": {
       "versionPolicy": "runner-managed",
