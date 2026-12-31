@@ -72,9 +72,9 @@ Use this page as the starting point. The README explains what the tools do, how 
 You need:
 
 - **Node.js 26.15.1 LTS** for the JavaScript CLI and regression tests. The repository pins this exact version.
-- **Python 3.15.2** for the Python inventory and portfolio-audit tools.
+- **Python 3.15.3** for the Python inventory and portfolio-audit tools.
 - **GitHub CLI (`gh`)**, signed in to the appropriate `conz20` account, only for commands that read live GitHub data or explicitly refresh saved history.
-- **Rust 1.100.1** only if you intend to build or test the optional egui experiment.
+- **Rust 1.101.0** only if you intend to build or test the optional egui experiment.
 
 From the repository root, run:
 
@@ -142,9 +142,29 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 
 <a id="approved-toolchain-alignment-7-december-2026"></a>
 
-## Approved toolchain alignment — 7 December 2026
+## Current approved toolchain baseline — 31 December 2026
 
-- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.1**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
+The canonical audit standard follows the latest official stable, non-prerelease release for each supported toolchain. The baseline has been refreshed against the official release records:
+
+| Toolchain | Approved stable version |
+|---|---:|
+| Node.js (LTS) | 26.15.1 |
+| Rust | 1.101.0 |
+| Electron | 45.8.3 (bundled Node.js 24.24.0) |
+| electron-builder | 26.18.1 |
+| Python | 3.15.3 |
+| Ruby | 4.1.0 |
+| Swift | 6.4.4 |
+| PowerShell | 7.7.1 |
+| CMake | 4.5.2 |
+
+Electron-builder 27 remains a prerelease, so the stable 26.18.1 line is retained. Node.js 26.15.1 includes the upstream critical JSON.parse security fix; Node.js 26.14.0 and earlier 26.x releases must not be used as the baseline. The canonical source URLs and verification date are kept in `config/toolchain-standards.json`.
+
+This change refreshes the Developer Tools audit baseline and the toolchains used by this repository's own Python audit and optional egui experiment. It does **not** bulk-upgrade the other 28 repositories. Repository-specific migrations remain separate changes and must pass their own native platform tests before being considered complete.
+
+## Historical toolchain alignment — 7 December 2026
+
+- The approved stable toolchain baselines are **Node.js 26.14.0 LTS, Rust 1.100.1, Electron 45.6.1, electron-builder 26.18.1, Python 3.15.2, Ruby 4.0.10, Swift 6.4.3, PowerShell 7.7.0 and CMake 4.5.2**. Node.js 27 and Electron 46 remain prerelease lines, so neither is used as a stable production target.
 
 - The latest live read-only audit on 7 December 2026 completed in Brightdesk-Assets validation run [47779034383](https://github.com/conz20/Brightdesk-Assets/actions/runs/47779034383): all 29 repositories were readable; 27 reported mismatches (236 checks), 3 checks remain unknown, and 1 repository has no applicable toolchain checks. The mismatches include direct Node/runtime/workflow pins, Electron and electron-builder package declarations/resolutions, PowerShell, Rust, Python, Ruby and native compiler/runtime evidence. This is an inventory, not an acceptance pass; the outstanding repository changes remain tracked in their existing PRs.
 - `package.json`, `package-lock.json`, `scripts/check-node-version.mjs`, test fixtures, both GitHub Actions workflows, `.nvmrc`, `.node-version`, `.npmrc` and the portfolio audit target are aligned to Node.js 26.14.0.
@@ -167,7 +187,7 @@ The quality workflow runs the Developer Tools CLI checks on GitHub-hosted Window
 - API checks compare contract-file paths against a local Git base ref (default `main`). They validate the supplied Git ref, run a bounded read-only `git diff`, disable external diff and text-conversion helpers, and flag files needing human compatibility review; they do not claim semantic compatibility.
 - Release checks report README/licence/test/CI/release evidence and operating-system labels found in workflow files. Static labels are not successful native builds: the report always sets `nativeBuildsVerified` to false unless a separate verified platform-run evidence feature is added.
 - The same audit reads its current standards from `config/toolchain-standards.json`. It checks Node.js engine/runtime selectors, Electron and electron-builder declarations and lock resolutions, Rust toolchain files for Cargo projects or source-only Rust components, and Python/Ruby/Swift/PowerShell version selectors when their source languages are present. For npm workspaces, it inherits the root Node.js engine and resolves dependencies from the workspace lockfile only when the child package matches a declared workspace pattern; independent nested projects do not borrow the root lockfile. It reports CMake and C/C++/Objective-C compiler versions as unknown until native CI evidence is available; it never treats a static source scan as a compiler test. Unknown results are counted separately and make `--strict` fail.
-- The Developer Tools Node.js quality suite now runs on GitHub-hosted Windows, macOS and Linux runners. Python 3.15.2 audit regression tests run in a separate Ubuntu job. This verifies the Developer Tools tests on those systems; it does not prove the ten product applications build successfully on all platforms.
+- The Developer Tools Node.js quality suite now runs on GitHub-hosted Windows, macOS and Linux runners. Python 3.15.3 audit regression tests run in a separate Ubuntu job. This verifies the Developer Tools tests on those systems; it does not prove the ten product applications build successfully on all platforms.
 - The audit scans only allowlisted local checkouts, ignores generated/dependency folders and symlinks, does not install or execute project code, and never writes to any inspected repository.
 
 ## Implemented foundation
@@ -432,7 +452,7 @@ The [egui evaluation](docs/research/EGUI_EVALUATION.md) records how egui works, 
 
 A local-only egui experiment now lives in [experiments/egui](experiments/egui/README.md). It demonstrates a native eframe window, Brightdesk-coloured styling, sample repository filtering and basic interactive controls. It does not call GitHub, access customer files, send network requests, or connect to any customer product.
 
-Run it from the repository root with `cargo +1.100.1 run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo +1.100.1 test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging; native platform builds, UI accessibility checks and a committed, audited Cargo.lock remain required. The [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) records AccessKit setup, labelled controls, automated UI tests and manual screen-reader acceptance still outstanding.
+Run it from the repository root with `cargo +1.101.0 run --manifest-path experiments/egui/Cargo.toml`. Run its unit tests with `cargo +1.101.0 test --manifest-path experiments/egui/Cargo.toml`. The prototype is not approved for customer packaging; native platform builds, UI accessibility checks and a committed, audited Cargo.lock remain required. The [egui accessibility guide](docs/research/EGUI_ACCESSIBILITY.md) records AccessKit setup, labelled controls, automated UI tests and manual screen-reader acceptance still outstanding.
 
 ## Latest repository checkpoint (12 December 2026)
 
