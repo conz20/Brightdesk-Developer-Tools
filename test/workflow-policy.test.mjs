@@ -109,3 +109,21 @@ test('the optional auth-check command remains local and read-only', () => {
   assert.ok(readme.includes('brightdesk-dev auth-check'));
   assert.ok(readme.includes('Run it locally from a terminal with an authenticated GitHub CLI session'));
 });
+
+
+test('quality checks run before merge without duplicate post-merge runner usage', () => {
+  assert.match(workflow, /on:\s*\n\s+pull_request:/);
+  assert.match(workflow, /workflow_dispatch:/);
+  assert.doesNotMatch(workflow, /^\s+push:/m);
+  assert.match(workflow, /concurrency:\s*\n\s+group:/);
+  assert.match(workflow, /cancel-in-progress:\s*true/);
+});
+
+test('egui experiment checks run before merge and cancel superseded PR runs', () => {
+  const experimentWorkflow = fs.readFileSync(new URL('../.github/workflows/egui-experiment.yml', import.meta.url), 'utf8');
+  assert.match(experimentWorkflow, /pull_request:/);
+  assert.match(experimentWorkflow, /workflow_dispatch:/);
+  assert.doesNotMatch(experimentWorkflow, /^\s+push:/m);
+  assert.match(experimentWorkflow, /concurrency:\s*\n\s+group:/);
+  assert.match(experimentWorkflow, /cancel-in-progress:\s*true/);
+});

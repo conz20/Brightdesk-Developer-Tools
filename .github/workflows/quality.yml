@@ -3,9 +3,12 @@ name: Brightdesk Developer Tools quality
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [main]
   workflow_dispatch:
+
+# Verify each change before merge and avoid repeating the same matrix after merge.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
