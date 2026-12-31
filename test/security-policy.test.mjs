@@ -13,7 +13,7 @@ test('contributor guidance uses the current approved stable toolchain pins', () 
   assert.match(agents, /electron-builder 26\.18\.1/);
   assert.match(agents, /Python 3\.15\.3/);
   assert.match(agents, /PowerShell 7\.7\.1/);
-  assert.match(agents, /CMake 4\.5\.1/);
+  assert.match(agents, /CMake 4\.5\.2/);
   assert.doesNotMatch(agents, /Node\.js 24\.22\.2/);
 });
 
